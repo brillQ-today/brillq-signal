@@ -1,0 +1,262 @@
+"""Terminal output shared by the commands of this tool.
+
+Colour and symbols when the terminal can show them, plain text in pipes and
+files (NO_COLOR turns colour off, FORCE_COLOR turns it on). Also the entry
+wrapper: a welcome screen when no command is given, the built-in demo, and one
+line instead of a traceback when the input is wrong.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import re
+import sys
+import tempfile
+import textwrap
+from collections.abc import Callable, Iterator, Sequence
+from pathlib import Path
+
+ACCENT = "cyan"
+SITE = "https://brillq.today"
+_CODES = {"bold": "1", "dim": "2", "red": "31", "green": "32", "yellow": "33", "blue": "34",
+          "magenta": "35", "cyan": "36"}
+_SYMBOLS = {"ok": ("✓", "+"), "bad": ("✗", "x"), "warn": ("▲", "!"), "dot": ("•", "*"),
+            "arrow": ("→", "->"), "full": ("█", "#"), "empty": ("░", "."), "rule": ("─", "-")}
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_LEVELS = [
+    (re.compile(r"(?<![A-Za-z])(ERROR|FAILED|FAIL|REJECTED|DENY|DENIED|CRITICAL|INVALID)(?![A-Za-z])"), ("red", "bold")),
+    (re.compile(r"(?<![A-Za-z])(WARNING|WARN|ASK|RELOCATED|MERGED|UNKNOWN)(?![A-Za-z])"), ("yellow",)),
+    (re.compile(r"(?<![A-Za-z])(OK|PASS|PASSED|VERIFIED|ALLOW|ALLOWED|VALID)(?![A-Za-z])"), ("green",)),
+    (re.compile(r"(?<![A-Za-z])(INFO|NOTE)(?![A-Za-z])"), ("cyan",)),
+]
+
+
+def _windows_terminal() -> bool:
+    try:
+        import ctypes
+
+        kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        handle = kernel.GetStdHandle(-11)
+        mode = ctypes.c_uint32()
+        if not kernel.GetConsoleMode(handle, ctypes.byref(mode)):
+            return False
+        return bool(kernel.SetConsoleMode(handle, mode.value | 0x0004))
+    except Exception:
+        return False
+
+
+def colour_on(stream: object | None = None) -> bool:
+    """Whether to write colour to the stream (standard output by default)."""
+    if os.environ.get("NO_COLOR"):
+        return False
+    if os.environ.get("FORCE_COLOR") or os.environ.get("CLICOLOR_FORCE"):
+        return True
+    stream = sys.stdout if stream is None else stream
+    try:
+        if not stream.isatty() or os.environ.get("TERM") == "dumb":  # type: ignore[attr-defined]
+            return False
+    except Exception:
+        return False
+    return _windows_terminal() if os.name == "nt" else True
+
+
+def sym(name: str) -> str:
+    """A symbol the output encoding can show, or its plain replacement."""
+    fancy, plain = _SYMBOLS[name]
+    try:
+        fancy.encode(getattr(sys.stdout, "encoding", None) or "ascii")
+    except (UnicodeEncodeError, LookupError):
+        return plain
+    return fancy
+
+
+def paint(text: object, *styles: str) -> str:
+    codes = [_CODES[style] for style in styles if style in _CODES]
+    if not codes or not colour_on():
+        return str(text)
+    return f"\x1b[{';'.join(codes)}m{text}\x1b[0m"
+
+
+def width(text: str) -> int:
+    """Length of the text as shown, without colour codes."""
+    return len(_ANSI.sub("", text))
+
+
+def clip(text: str, limit: int = 90) -> str:
+    """The text, shortened with three dots when it is longer than the limit."""
+    return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
+
+
+def say(text: object = "") -> None:
+    print(text)
+
+
+def title(name: str, tagline: str, label: str = "") -> None:
+    say(paint(name, "bold", ACCENT) + (f"  {paint(label, 'dim')}" if label else ""))
+    say(tagline)
+    say(paint(sym("rule") * 72, "dim"))
+
+
+def heading(text: str) -> None:
+    say()
+    say(paint(text, "bold"))
+
+
+def ok(text: str) -> None:
+    say(f"  {paint(sym('ok'), 'green', 'bold')} {text}")
+
+
+def bad(text: str) -> None:
+    say(f"  {paint(sym('bad'), 'red', 'bold')} {text}")
+
+
+def warn(text: str) -> None:
+    say(f"  {paint(sym('warn'), 'yellow')} {text}")
+
+
+def item(text: str) -> None:
+    say(f"  {paint(sym('dot'), 'dim')} {text}")
+
+
+def quote(text: str, style: str = "dim", limit: int = 84) -> None:
+    """Show sample input, indented and set apart from the tool's own words; long lines are wrapped."""
+    for line in text.splitlines():
+        lead = " " * (len(line) - len(line.lstrip(" ")))
+        pieces = textwrap.wrap(line, limit, subsequent_indent=lead + "  ", break_long_words=False,
+                               break_on_hyphens=False) or [""]
+        for piece in pieces:
+            say(paint(f"    {piece}", style))
+
+
+def bar(value: float, top: float = 100.0, size: int = 24, good_high: bool = True) -> str:
+    """A bar for a score: green when good, yellow in between, red when bad."""
+    share = 0.0 if top <= 0 else max(0.0, min(1.0, value / top))
+    filled = round(share * size)
+    quality = share if good_high else 1 - share
+    colour = "green" if quality >= 0.8 else "yellow" if quality >= 0.5 else "red"
+    return paint(sym("full") * filled, colour) + paint(sym("empty") * (size - filled), "dim")
+
+
+def table(rows: Sequence[Sequence[object]], indent: int = 2) -> None:
+    """Print rows in aligned columns (colour codes do not count toward the width)."""
+    cells = [[str(c) for c in row] for row in rows]
+    if not cells:
+        return
+    sizes = [max(width(row[i]) for row in cells if i < len(row)) for i in range(max(len(r) for r in cells))]
+    for row in cells:
+        padded = [cell + " " * (sizes[i] - width(cell)) for i, cell in enumerate(row)]
+        say(" " * indent + "  ".join(padded).rstrip())
+
+
+def command(text: str) -> None:
+    """Show the command whose output follows."""
+    say(f"  {paint('$', 'dim')} {paint(text, 'bold')}")
+
+
+@contextlib.contextmanager
+def sample_files(files: dict[str, str]) -> Iterator[Path]:
+    """Write sample files to a temporary folder and work inside it until the block ends."""
+    before = os.getcwd()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        for name, text in files.items():
+            path = Path(folder, name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        os.chdir(folder)
+        try:
+            yield Path(folder)
+        finally:
+            os.chdir(before)
+
+
+def verdict(text: str, tone: str = "good") -> None:
+    colour = {"good": "green", "bad": "red", "warn": "yellow"}.get(tone, ACCENT)
+    say()
+    say(paint(text, "bold", colour))
+
+
+def try_it(*commands: str, lead: str = "Try it on your own project:") -> None:
+    say()
+    say(paint(lead, "bold"))
+    for command in commands:
+        say(f"  {paint('$', 'dim')} {command}")
+
+
+def welcome(name: str, version: str, tagline: str, commands: Sequence[tuple[str, str]]) -> int:
+    """The screen shown when the tool is started without a command."""
+    say(paint(name, "bold", ACCENT) + " " + paint(version, "dim"))
+    say(tagline)
+    say()
+    table([(paint(command, "bold"), paint(what, "dim")) for command, what in commands])
+    say()
+    say(paint(SITE, "dim"))
+    return 0
+
+
+def echo(*values: object, sep: str = " ", end: str = "\n", file: object | None = None, flush: bool = False) -> None:
+    """``print`` that colours level words (ERROR, WARNING, OK ...) on a terminal. JSON is left alone."""
+    text = sep.join(str(v) for v in values)
+    if file in (None, sys.stdout) and colour_on() and not (text.lstrip()[:1] in "{[" and text.rstrip()[-1:] in "}]"):
+        for pattern, styles in _LEVELS:
+            text = pattern.sub(lambda m, s=styles: paint(m.group(0), *s), text)
+    print(text, end=end, file=file, flush=flush)  # type: ignore[arg-type]
+
+
+def explain(error: BaseException) -> str:
+    """One line a person can act on, for the errors that wrong input causes."""
+    name = getattr(error, "filename", None)
+    if isinstance(error, FileNotFoundError):
+        return f"no such file or folder: {name}"
+    if isinstance(error, IsADirectoryError):
+        return f"{name} is a folder, a file is expected"
+    if isinstance(error, NotADirectoryError):
+        return f"{name} is not a folder"
+    if isinstance(error, PermissionError):
+        return f"no permission to open {name}"
+    if isinstance(error, json.JSONDecodeError):
+        return f"the input is not valid JSON ({error.msg} at line {error.lineno}, column {error.colno})"
+    if isinstance(error, UnicodeDecodeError):
+        return "the input is not UTF-8 text (a binary file, or text in another encoding)"
+    if isinstance(error, ModuleNotFoundError):
+        return f"cannot import {error.name!r}; give module:function for code that Python can import from this folder"
+    if type(error).__module__ == "sqlite3":
+        return f"this file cannot be used as the tool's database ({error})"
+    if isinstance(error, OSError):
+        return f"{error.strerror or error}" + (f": {name}" if name else "")
+    if isinstance(error, ValueError) and str(error):
+        return str(error)
+    return f"the input does not have the expected structure ({type(error).__name__}: {error})"
+
+
+def run_cli(main: Callable[[list[str]], int], prog: str, argv: Sequence[str] | None = None,
+            intro: Callable[[], int] | None = None, demo: Callable[[], int] | None = None) -> int:
+    """Run a command line entry point and answer bad input with a message instead of a traceback."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    debug = prog.split("-")[0].upper() + "_DEBUG"
+    for stream in (sys.stdout, sys.stderr):  # a character the output cannot show becomes "?", never an error
+        with contextlib.suppress(Exception):
+            if "utf" not in (getattr(stream, "encoding", "") or "").lower():
+                stream.reconfigure(errors="replace")
+    try:
+        if not args and intro is not None:
+            return intro()
+        if args[:1] == ["demo"] and demo is not None:
+            return demo()
+        return main(args)
+    except KeyboardInterrupt:
+        print(file=sys.stderr)
+        return 130
+    except BrokenPipeError:
+        with contextlib.suppress(Exception):  # the reader closed the pipe (for example `| head`): leave quietly
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
+    except Exception as error:
+        if os.environ.get(debug):
+            raise
+        message = explain(error)
+        print(f"{prog}: {message}", file=sys.stderr)
+        if message.startswith("the input does not have the expected structure"):
+            print(f"{prog}: set {debug}=1 to see the full error", file=sys.stderr)
+        return 2

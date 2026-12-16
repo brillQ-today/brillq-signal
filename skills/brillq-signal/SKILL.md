@@ -1,0 +1,26 @@
+---
+name: brillq-signal
+description: Check and fix the OpenTelemetry GenAI instrumentation of an AI agent or LLM application with the brillq-signal command. Use when adding or reviewing tracing for model calls, agents, tools or MCP, when token or cost data is missing from traces, or when asked whether telemetry follows the GenAI semantic conventions.
+license: Apache-2.0
+compatibility: Requires Python 3.10+ and the brillq-signal package (pip install brillq-signal).
+---
+
+# Checking GenAI telemetry
+
+## Steps
+
+1. Get an OTLP JSON export of a representative run (OpenTelemetry Collector `file` exporter, or the JSON export of the tracing tool in use).
+2. Run `brillq-signal check traces.json --markdown`.
+3. Fix in this order:
+   - errors: missing required attributes (`gen_ai.operation.name`, `gen_ai.provider.name`), wrong attribute types, failed spans without `error.type`;
+   - deprecated attributes: rename to the replacement given;
+   - unknown attributes with a suggested name: usually a typo;
+   - span names and kinds: follow the template shown (`{operation} {model}`, `execute_tool {tool}`);
+   - missing recommended attributes, above all token usage (`gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`).
+4. Treat `content-captured` notes as a question for a person: recording prompts and answers may expose personal data.
+5. Add `brillq-signal check ... --min-coverage <current score>` to CI so the score does not go down.
+
+## Notes
+
+- `brillq-signal conventions` lists span types and name templates.
+- Use `make_span` and `lint_span` in unit tests of custom instrumentation.

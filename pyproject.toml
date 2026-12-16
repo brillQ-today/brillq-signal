@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brillq-signal"
+version = "0.1.0"
+description = "Check that the telemetry of AI agents is complete and follows the OpenTelemetry GenAI semantic conventions: attributes, span names and kinds, deprecations, errors, token usage and trace structure."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "brillQ sp. z o.o.", email = "hello@brillq.today" }]
+keywords = ["opentelemetry", "otel", "genai", "semantic conventions", "observability", "tracing", "agents", "llm", "lint"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://brillq.today"
+Repository = "https://github.com/brillQ824/brillq-signal"
+Issues = "https://github.com/brillQ824/brillq-signal/issues"
+Changelog = "https://github.com/brillQ824/brillq-signal/blob/main/CHANGELOG.md"
+
+[project.scripts]
+brillq-signal = "brillq_signal.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+brillq_signal = ["py.typed", "conventions.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "B905"]

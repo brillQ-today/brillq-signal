@@ -1,0 +1,94 @@
+"""Welcome screen, demo, colour and error messages of the command line entry point."""
+
+from __future__ import annotations
+
+import json
+import re
+import runpy
+import sys
+
+import pytest
+
+from brillq_signal._console import explain, run_cli
+from brillq_signal.cli import main
+
+PROG = "brillq-signal"
+DEBUG = "BRILLQ_DEBUG"
+PHRASES = ['From 54 to 91 out of 100']
+ESCAPE = "\x1b["
+
+
+def _plain(text: str) -> str:
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+
+
+@pytest.fixture(autouse=True)
+def plain_environment(monkeypatch):
+    for name in ("FORCE_COLOR", "CLICOLOR_FORCE", "NO_COLOR", DEBUG):
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_welcome_screen_points_to_the_demo(capsys):
+    assert main([]) == 0
+    out = capsys.readouterr().out
+    assert f"{PROG} demo" in out and f"{PROG} --help" in out and ESCAPE not in out
+
+
+def test_demo_runs_on_built_in_data(capsys):
+    assert main(["demo"]) == 0
+    captured = capsys.readouterr()
+    for phrase in PHRASES:
+        assert phrase in captured.out
+    assert ESCAPE not in captured.out
+    assert "Traceback (most recent call last)" not in captured.out + captured.err
+
+
+def test_colour_only_when_asked_for(capsys, monkeypatch):
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    assert main([]) == 0
+    assert ESCAPE in capsys.readouterr().out
+    assert main(["demo"]) == 0
+    coloured = capsys.readouterr().out
+    assert ESCAPE in coloured
+    for phrase in PHRASES:
+        assert phrase in _plain(coloured)
+    monkeypatch.setenv("NO_COLOR", "1")
+    assert main([]) == 0
+    assert ESCAPE not in capsys.readouterr().out
+
+
+def test_python_dash_m_runs_the_same_tool(capsys, monkeypatch):
+    monkeypatch.setattr(sys, "argv", [PROG, "--version"])
+    with pytest.raises(SystemExit) as stop:
+        runpy.run_module("brillq_signal", run_name="__main__")
+    assert stop.value.code == 0
+    assert capsys.readouterr().out.startswith(PROG)
+
+
+def test_output_that_cannot_show_a_character_does_not_fail(monkeypatch):
+    import io
+
+    stream = io.TextIOWrapper(io.BytesIO(), encoding="ascii")
+    monkeypatch.setattr(sys, "stdout", stream)
+    assert run_cli(lambda args: print("café “quoted”") or 0, PROG, ["x"]) == 0
+    stream.flush()
+    assert stream.buffer.getvalue().decode("ascii").strip() == "caf? ?quoted?"
+
+
+def test_wrong_input_gives_a_message_not_a_traceback(capsys, monkeypatch):
+    def missing(args):
+        raise FileNotFoundError(2, "No such file or directory", "missing.json")
+
+    def odd(args):
+        raise KeyError("results")
+
+    assert run_cli(missing, PROG, ["x"]) == 2
+    error = capsys.readouterr().err
+    assert error.startswith(f"{PROG}: no such file or folder: missing.json") and "Traceback" not in error
+    assert run_cli(odd, PROG, ["x"]) == 2
+    assert f"set {DEBUG}=1" in capsys.readouterr().err
+    assert "not valid JSON" in explain(json.JSONDecodeError("Expecting value", "", 0))
+    assert "UTF-8" in explain(UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte"))
+    monkeypatch.setenv(DEBUG, "1")
+    with pytest.raises(KeyError):
+        run_cli(odd, PROG, ["x"])

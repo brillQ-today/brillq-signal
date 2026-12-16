@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0
+
+First public release.
+
+- Bundled data from OpenTelemetry semantic-conventions-genai v0.1.0: attributes, deprecations, span types and provider refinements, with a generator script.
+- Span checks: required and recommended attributes, types, well-known values, deprecated and unknown attributes, span names and kinds, error type, content capture.
+- Trace checks: orphan spans, tool spans outside agents, missing service name.
+- Coverage score and `brillq-signal check` with text, Markdown and JSON output, `--strict` and `--min-coverage`.
+- `make_span` and `lint_span` for tests of custom instrumentation.
+- Agent Skill in `skills/brillq-signal`.
+- `brillq-signal demo`: a tour on built-in sample data that needs no setup, and an overview when the command is run without arguments.
+- Coloured output on terminals (switched off by `NO_COLOR`), one-line messages instead of tracebacks for wrong input, and `python -m brillq_signal` as a second way to start the tool.
