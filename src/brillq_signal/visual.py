@@ -10,7 +10,8 @@ from .lint import Finding, Report, Span, conventions, lint_span
 _SAID = {"missing-required": "required, not there", "missing-error-type": "failed, and nobody knows why", "wrong-type": "wrong type",
          "deprecated-attribute": "outdated name", "unknown-attribute": "no such attribute", "missing-recommended": "gaps in the record",
          "span-name": "misnamed", "span-kind": "wrong kind", "enum-case": "misspelt value", "missing-conditional": "a piece is missing",
-         "content-captured": "message text recorded"}
+         "wrong-content": "content breaks its schema", "missing-error-status": "an error without the status",
+         "status-ok": "OK is not for libraries", "content-captured": "message text recorded"}
 _ORDER = {"error": 0, "warning": 1, "info": 2}
 
 

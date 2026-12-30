@@ -14,6 +14,8 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from .content import problem
+
 KINDS = {0: "unspecified", 1: "internal", 2: "server", 3: "client", 4: "producer", 5: "consumer"}
 INFERENCE = {"chat", "generate_content", "text_completion"}
 MEMORY = {"search_memory", "create_memory", "update_memory", "upsert_memory", "delete_memory",
@@ -24,6 +26,13 @@ CONTENT = {"gen_ai.input.messages", "gen_ai.output.messages", "gen_ai.system_ins
            "gen_ai.memory.query.text", "gen_ai.prompt", "gen_ai.completion"}
 # The form in which older instrumentations record each message, such as gen_ai.prompt.0.content.
 NUMBERED_CONTENT = re.compile(r"gen_ai\.(prompt|completion)\.\d+\.")
+# The names that belong to the conventions. An attribute of anybody else is left alone.
+NAMESPACES = ("gen_ai.", "mcp.", "a2a.", "openai.", "aws.bedrock.")
+# Recommended or required without a condition, although only the caller or the provider can give the value: a request
+# without a temperature is complete. When one of these is missing, the span is not at fault.
+ONLY_WHEN_GIVEN = {"gen_ai.request.temperature", "gen_ai.request.top_p", "gen_ai.request.top_k", "gen_ai.request.max_tokens",
+                   "gen_ai.request.stop_sequences", "gen_ai.request.presence_penalty", "gen_ai.request.frequency_penalty",
+                   "openai.response.system_fingerprint", "aws.bedrock.guardrail.id", "aws.bedrock.knowledge_base.id"}
 # Refinements of span types for each provider. A refinement applies to the span type it names.
 REFINEMENTS = {"openai": ("openai.gen_ai.client.inference", "openai.fetch_response.client"),
                "anthropic": ("anthropic.gen_ai.client.inference",),
@@ -58,6 +67,7 @@ class Finding:
     message: str
     span: str = ""
     span_id: str = ""
+    attribute: str = ""
 
     def __str__(self) -> str:
         where = f"[{self.span}] " if self.span else ""
@@ -75,6 +85,7 @@ class Span:
     trace_id: str = ""
     error: bool = False
     resource: dict[str, Any] = field(default_factory=dict)
+    ok: bool = False  # the status was set to OK, which is something else than leaving it unset
 
 
 def _field(item: Any, *names: str) -> Any:
@@ -147,10 +158,11 @@ def spans_from_otlp(data: dict[str, Any]) -> list[Span]:
         for scope in _items(resource, "scopeSpans", "scope_spans", "instrumentationLibrarySpans"):
             for raw in _items(scope, "spans"):
                 attrs, types = _attributes(_items(raw, "attributes"))
-                error = _field(_field(raw, "status"), "code") in (2, "2", "STATUS_CODE_ERROR", "ERROR")
+                status = str(_field(_field(raw, "status"), "code")).upper().removeprefix("STATUS_CODE_")
                 out.append(Span(str(_field(raw, "name") or ""), _kind(_field(raw, "kind")), attrs, types,
                                 str(_field(raw, "spanId", "span_id") or ""), _parent(raw),
-                                str(_field(raw, "traceId", "trace_id") or ""), error, res_attrs))
+                                str(_field(raw, "traceId", "trace_id") or ""), status in ("2", "ERROR"), res_attrs,
+                                status in ("1", "OK")))
     return out
 
 
@@ -244,26 +256,35 @@ def _expected_type(kind: str) -> set[str]:
     return set()
 
 
-def _expected_name(span: Span, templates: list[str]) -> str | None:
-    """The span name that the most specific template with known values gives."""
-    attrs = span.attributes
-    values = {name: str(value) for name, value in attrs.items() if value not in (None, "")}
-    target = values.get("gen_ai.tool.name") or values.get("gen_ai.prompt.name")
-    if target:
-        values["target"] = target
-    for template in templates:
-        if all(name in values for name in re.findall(r"\{([^}]+)\}", template)):
-            return re.sub(r"\{([^}]+)\}", lambda match: values[match[1]], template)
-    return None
+def _fill(span: Span, template: str) -> tuple[str, bool]:
+    """A name template with the values of the span, and whether all of them are known. What is not known is left out."""
+    words = []
+    for word in template.split(" "):
+        if word.startswith("{"):
+            keys = ("gen_ai.tool.name", "gen_ai.prompt.name") if word == "{target}" else (word[1:-1],)
+            word = next((str(span.attributes[key]) for key in keys if span.attributes.get(key) not in (None, "")), "")
+        words.append(word)
+    return " ".join(filter(None, words)), all(words)
+
+
+def _expected_name(span: Span, templates: list[str]) -> str:
+    """The span name that the most specific template with known values gives. When no template has them all, the
+    name is the operation alone."""
+    filled = [_fill(span, template) for template in templates]
+    return next((name for name, complete in filled if complete), filled[-1][0] if filled else "")
 
 
 def _name_is_free(span: Span, expected: str) -> bool:
-    """Whether another name is fine: an A2A request recorded on the HTTP or RPC span that carried it, or an MCP
-    span named after a target that no attribute gives."""
+    """Whether another name is fine: an A2A request recorded on the HTTP or RPC span that carried it, an MCP span
+    named after a target that no attribute gives, or a tool that adds its skill, resource or program to the name."""
     attrs = span.attributes
     if "a2a.method.name" in attrs and any(key.startswith(("http.", "rpc.")) for key in attrs):
         return True
-    return expected == attrs.get("mcp.method.name") and span.name.startswith(expected + " ")
+    if expected == attrs.get("mcp.method.name"):
+        return span.name.startswith(expected + " ")
+    return _operation(attrs) == "execute_tool" and any(
+        (span.name, True) == _fill(span, template)
+        for refinement in conventions()["refinements"].values() for template in refinement.get("name_templates", ()))
 
 
 @lru_cache(maxsize=4096)
@@ -286,8 +307,6 @@ def _intended(key: str) -> str | None:
 def _applies(key: str, rule: dict[str, str], span: Span) -> bool | None:
     """Whether the condition of a requirement holds, or None when the span does not tell."""
     attrs, condition = span.attributes, rule["condition"]
-    if key == "error.type":
-        return span.error
     if not condition:
         return True
     for address in ("server.address", "client.address"):
@@ -312,44 +331,56 @@ def lint_span(span: Span) -> tuple[list[Finding], dict[str, Any]]:
     findings: list[Finding] = []
     label, sid = span.name, span.span_id
 
-    def add(level: str, code: str, message: str) -> None:
-        findings.append(Finding(level, code, message, label, sid))
+    def add(level: str, code: str, message: str, attribute: str = "") -> None:
+        findings.append(Finding(level, code, message, label, sid, attribute))
 
-    for key in span.attributes:
+    for key, value in span.attributes.items():
         meta = registry.get(key)
         if meta is not None and "deprecated" in meta:
             replacement = meta["deprecated"].get("replacement")
             add("warning", "deprecated-attribute",
-                f"{key} is deprecated" + (f"; use {replacement}" if replacement else ""))
-        elif meta is None and key.startswith(("gen_ai.", "mcp.", "a2a.")):
+                f"{key} is deprecated" + (f"; use {replacement}" if replacement else ""), key)
+        elif meta is None and key.startswith(NAMESPACES):
             close = None if NUMBERED_CONTENT.match(key) else _intended(key)
             hint = f"; did you mean {close}?" if close else ""
-            add("warning" if close else "info", "unknown-attribute", f"{key} is not in the conventions{hint}")
+            add("warning" if close else "info", "unknown-attribute", f"{key} is not in the conventions{hint}", key)
         elif meta is not None:
             expected = _expected_type(meta["type"])
             actual = span.types.get(key)
-            if expected and actual and actual not in expected:
-                add("error", "wrong-type", f"{key} should be {'string' if meta['type'] == 'enum' else meta['type']}, found {actual}")
+            if expected and actual not in (None, "empty") and actual not in expected:  # one without a value counts as missing
+                add("error", "wrong-type", f"{key} should be {'string' if meta['type'] == 'enum' else meta['type']}, found {actual}", key)
+            schema = conv["content"].get(key)
+            wrong = problem(value, schema) if schema and value is not None else None
+            if wrong:
+                add("error", "wrong-content", f"{key} does not follow its JSON schema: {wrong}", key)
             members = meta.get("members")
-            value = span.attributes[key]
             if members and isinstance(value, str) and value not in members:
                 lower = {m.lower(): m for m in members}
                 if value.lower() in lower:
-                    add("warning", "enum-case", f"{key} is {value!r}; the conventions use {lower[value.lower()]!r}")
+                    add("warning", "enum-case", f"{key} is {value!r}; the conventions use {lower[value.lower()]!r}", key)
                 elif key == "gen_ai.operation.name":
-                    add("warning", "unknown-operation", f"{key} {value!r} is not a known operation")
+                    add("warning", "unknown-operation", f"{key} {value!r} is not a known operation", key)
                 else:
-                    add("info", "custom-value", f"{key} {value!r} is not one of the well-known values")
+                    add("info", "custom-value", f"{key} {value!r} is not one of the well-known values", key)
         if key in CONTENT or (NUMBERED_CONTENT.match(key) and key.endswith(".content")):
-            add("info", "content-captured", f"{key} records message content; check that this is intended")
+            add("info", "content-captured", f"{key} records message content; check that this is intended", key)
 
     kind_name = span_type(span)
     counts: dict[str, Any] = {"type": kind_name, "required": 0, "required_present": 0,
                               "recommended": 0, "recommended_present": 0}
-    if kind_name == "unknown" and not _operation(span.attributes):
-        counts["required"] = 1
-        add("error", "missing-required", "gen_ai.operation.name is required on GenAI spans")
-    if kind_name in (None, "unknown"):
+    if kind_name is None:
+        return findings, counts
+    reason = span.attributes.get("error.type")
+    if span.error and not reason:
+        add("error", "missing-error-type", "the span failed (status ERROR) but has no error.type", "error.type")
+    elif reason and not span.error:
+        add("warning", "missing-error-status", "the span has an error.type, but its status is not ERROR", "error.type")
+    if span.ok:
+        add("warning", "status-ok", "the status is OK; the conventions leave it unset when nothing failed")
+    if kind_name == "unknown":
+        if not _operation(span.attributes):
+            counts["required"] = 1
+            add("error", "missing-required", "gen_ai.operation.name is required on GenAI spans", "gen_ai.operation.name")
         return findings, counts
     spec = conv["spans"][kind_name]
     rules = dict(spec["attributes"])
@@ -359,6 +390,8 @@ def lint_span(span: Span) -> tuple[list[Finding], dict[str, Any]]:
             rules.update(conv["refinements"][name]["attributes"])
     templates = spec.get("name_templates", [])
     for key, rule in rules.items():
+        if key in ONLY_WHEN_GIVEN:
+            continue
         level = rule["level"]
         present = span.attributes.get(key) not in (None, "", [])
         applies = _applies(key, rule, span)
@@ -366,25 +399,25 @@ def lint_span(span: Span) -> tuple[list[Finding], dict[str, Any]]:
             counts["required"] += 1
             counts["required_present"] += present
             if not present:
-                add("error", "missing-required", f"{key} is required on {kind_name} spans")
+                add("error", "missing-required", f"{key} is required on {kind_name} spans", key)
         elif level == "recommended" and applies:
             counts["recommended"] += 1
             counts["recommended_present"] += present
             if not present:
-                add("warning", "missing-recommended", f"{key} is recommended on {kind_name} spans")
+                add("warning", "missing-recommended", f"{key} is recommended on {kind_name} spans", key)
         elif level == "conditionally_required" and not present:
-            if key == "error.type" and applies:
-                add("error", "missing-error-type", "the span failed (status ERROR) but has no error.type")
-            elif key == "server.port" and applies:
-                add("warning", "missing-conditional", "server.port is required when server.address is set")
+            if key == "server.port" and applies:
+                add("warning", "missing-conditional", "server.port is required when server.address is set", key)
             elif key == "gen_ai.request.model" and any(key in template for template in templates):
-                add("warning", "missing-conditional", "gen_ai.request.model is missing (required if available)")
+                add("warning", "missing-conditional", "gen_ai.request.model is missing (required if available)", key)
             elif applies:
-                add("warning", "missing-conditional", f"{key} is required on {span.attributes['mcp.method.name']} spans")
+                add("warning", "missing-conditional", f"{key} is required on {span.attributes['mcp.method.name']} spans", key)
     expected_kind = spec.get("kind")
-    if expected_kind and span.kind != expected_kind and not (
-        kind_name == "gen_ai.client.inference" and span.kind == "internal"
-    ):
+    # A model or a memory in the same process may be an internal span, but the providers in the list all answer from
+    # another one.
+    same_process = kind_name in ("gen_ai.client.inference", "gen_ai.memory.client") and \
+        provider not in registry["gen_ai.provider.name"]["members"]
+    if expected_kind and span.kind != expected_kind and not (same_process and span.kind == "internal"):
         add("warning", "span-kind", f"span kind is {span.kind}; {kind_name} spans should be {expected_kind}")
     right_name = _expected_name(span, templates)
     if right_name and span.name != right_name and not _name_is_free(span, right_name):
@@ -502,7 +535,7 @@ def _python_type(value: Any) -> str:
     return "map" if isinstance(value, dict) else "empty" if value is None else "string"
 
 
-def make_span(name: str, attributes: dict[str, Any], *, kind: str = "client", error: bool = False) -> Span:
-    """A span from plain Python values, for tests of your own instrumentation."""
+def make_span(name: str, attributes: dict[str, Any], *, kind: str = "client", error: bool = False, ok: bool = False) -> Span:
+    """A span from plain Python values, for tests of your own instrumentation. Without error and ok its status is unset."""
     types = {key: _python_type(value) for key, value in attributes.items()}
-    return Span(name, _kind(kind), dict(attributes), types, error=error, resource={"service.name": "test"})
+    return Span(name, _kind(kind), dict(attributes), types, error=error, resource={"service.name": "test"}, ok=ok)

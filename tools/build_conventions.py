@@ -8,8 +8,9 @@ Usage (development only, needs PyYAML):
         semantic-conventions/model/gen-ai/deprecated/registry-deprecated.yaml
 
 The output lists every attribute (type, stability, enum members, deprecation
-and replacement) and every span type (kind, span name template, and the
-requirement level of each attribute after resolving attribute groups).
+and replacement), every span type (kind, span name template, and the
+requirement level of each attribute after resolving attribute groups), and the
+JSON schemas of the attributes that hold messages, tools and documents.
 """
 
 from __future__ import annotations
@@ -42,6 +43,22 @@ CORE = {
 MOVED = {"gen_ai.usage.cache_creation.input_tokens": "gen_ai.usage.cache_write.input_tokens"}
 
 
+# Attributes with a JSON schema that says how the value is built. The other schemas only ask for an object.
+CONTENT = ("gen_ai.input.messages", "gen_ai.output.messages", "gen_ai.system_instructions", "gen_ai.tool.definitions",
+           "gen_ai.retrieval.documents", "gen_ai.memory.records")
+WORDS = {"$schema", "title", "description", "default", "examples", "deprecated", "format"}  # they do not decide anything
+
+
+def _without_words(schema, names: bool = False):
+    """The schema without the parts that are only read by people. Below "properties" and "$defs" the keys are names."""
+    if isinstance(schema, list):
+        return [_without_words(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    return {key: _without_words(value, key in ("properties", "$defs")) for key, value in schema.items()
+            if names or key not in WORDS}
+
+
 def _type(raw) -> tuple[str, list[str] | None]:
     if isinstance(raw, dict) and "members" in raw:
         return "enum", [str(m.get("value")) for m in raw["members"]]
@@ -71,6 +88,7 @@ def main(model_dir: str, deprecated_file: str | None = None) -> int:
     groups: dict[str, list] = {}
     spans: dict[str, dict] = {}
     refinements: dict[str, dict] = {}
+    content: dict[str, dict] = {}
     manifest = yaml.safe_load((root / "manifest.yaml").read_text(encoding="utf-8"))
     for path in sorted(root.glob("*/*.yaml")):
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -83,6 +101,9 @@ def main(model_dir: str, deprecated_file: str | None = None) -> int:
             if attr.get("deprecated"):
                 entry["deprecated"] = {"replacement": _replacement(attr["deprecated"], r"`([a-z0-9_.]+)`")}
             attributes[attr["key"]] = entry
+            if attr["key"] in CONTENT:
+                schema = root.parent / attr["annotations"]["type"]["json_schema"]
+                content[attr["key"]] = _without_words(json.loads(schema.read_text(encoding="utf-8")))
         for group in data.get("attribute_groups", []) or []:
             groups[group["id"]] = group.get("attributes", [])
         for span in data.get("spans", []) or []:
@@ -136,7 +157,12 @@ def main(model_dir: str, deprecated_file: str | None = None) -> int:
         base = span_out.get(ref.get("ref"), {}).get("attributes", {})
         explicit = {item.get("ref") for item in ref.get("attributes", []) if "requirement_level" in item}
         kept = {key: rule for key, rule in resolved.items() if key in explicit or key not in base}
+        note = (ref.get("name") or {}).get("note", "")
         refinement_out[name] = {"span": ref.get("ref"), "attributes": kept}
+        # Tools that load skills or run commands may carry more in their name.
+        templates = [t for t in re.findall(r"`([^`]*\{[^`]+)`", note) if ref.get("ref") == "gen_ai.execute_tool"]
+        if len(templates) > 1:
+            refinement_out[name]["name_templates"] = templates
     out = {
         "source": "open-telemetry/semantic-conventions-genai",
         "schema_url": manifest.get("schema_url"),
@@ -144,6 +170,7 @@ def main(model_dir: str, deprecated_file: str | None = None) -> int:
         "attributes": dict(sorted(attributes.items())),
         "spans": span_out,
         "refinements": refinement_out,
+        "content": {key: content[key] for key in CONTENT},
     }
     target = Path(__file__).resolve().parent.parent / "src" / "brillq_signal" / "conventions.json"
     target.write_text(json.dumps(out, indent=1, sort_keys=False) + "\n", encoding="utf-8")

@@ -12,7 +12,8 @@ compatibility: Requires Python 3.10+ and the brillq-signal package (pip install 
 1. Get an OTLP JSON export of a representative run (OpenTelemetry Collector `file` exporter, or the JSON export of the tracing tool in use).
 2. Run `brillq-signal check traces.json --markdown`.
 3. Fix in this order:
-   - errors: missing required attributes (`gen_ai.operation.name`, `gen_ai.provider.name`), wrong attribute types, failed spans without `error.type`;
+   - errors: missing required attributes (`gen_ai.operation.name`, `gen_ai.provider.name`), wrong attribute types, failed spans without `error.type`, and message content that breaks its JSON schema (`wrong-content` names the place, such as `[0].parts is missing`);
+   - the status: `ERROR` together with `error.type` when the operation failed, otherwise unset, never `OK`;
    - deprecated attributes: rename to the replacement given;
    - unknown attributes with a suggested name: usually a typo;
    - span names and kinds: follow the template shown (`{operation} {model}`, `execute_tool {tool}`);

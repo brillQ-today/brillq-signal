@@ -4,8 +4,8 @@
 
 First public release.
 
-- Bundled data from OpenTelemetry semantic-conventions-genai v0.1.0: attributes, deprecations, span types and provider refinements, with a generator script.
-- Span checks: required and recommended attributes, types, well-known values, deprecated and unknown attributes, span names and kinds, error type, content capture.
+- Bundled data from OpenTelemetry semantic-conventions-genai v0.1.0: attributes, deprecations, span types, provider refinements and the JSON schemas of message content, with a generator script.
+- Span checks: required and recommended attributes, types, well-known values, deprecated and unknown attributes, span names and kinds, status and error type, message content by its official JSON schema, content capture.
 - Trace checks: orphan spans, tool spans outside agents, missing service name.
 - Coverage score and `brillq-signal check` with text, Markdown and JSON output, `--strict` and `--min-coverage`.
 - `make_span` and `lint_span` for tests of custom instrumentation.

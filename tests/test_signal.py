@@ -16,6 +16,7 @@ from brillq_signal import (
     spans_from_otlp,
 )
 from brillq_signal.cli import main
+from brillq_signal.lint import ONLY_WHEN_GIVEN
 
 
 def attr(key, value):
@@ -28,6 +29,9 @@ def attr(key, value):
     if isinstance(value, list):
         return {"key": key, "value": {"arrayValue": {"values": [{"stringValue": v} for v in value]}}}
     return {"key": key, "value": {"stringValue": value}}
+
+
+MESSAGES = '[{"role": "user", "parts": [{"type": "text", "content": "My card number is ..."}]}]'
 
 
 def span(name, span_id, parent, kind, attrs, error=False):
@@ -105,6 +109,16 @@ def test_enum_case_and_span_kind():
     findings, _ = lint_span(make_span("chat gpt-x", attrs, kind="server"))
     codes = {f.code for f in findings}
     assert "enum-case" in codes and "span-kind" in codes
+
+
+@pytest.mark.parametrize(("operation", "provider", "kind", "fine"), [
+    ("chat", "openai", "client", True), ("chat", "openai", "internal", False), ("chat", "Ollama", "internal", False),
+    ("chat", "my_model", "internal", True), ("chat", None, "internal", True), ("chat", "my_model", "server", False),
+    ("search_memory", None, "internal", True), ("search_memory", "aws.bedrock", "internal", False),
+    ("embeddings", "my_model", "internal", False), ("execute_tool", None, "internal", True), ("execute_tool", None, "client", False)])
+def test_a_model_in_the_same_process_may_be_an_internal_span(operation, provider, kind, fine):
+    findings, _ = lint_span(make_span(operation, {"gen_ai.operation.name": operation, "gen_ai.provider.name": provider}, kind=kind))
+    assert ("span-kind" not in {f.code for f in findings}) == fine
 
 
 def test_tool_span_and_trace_level_checks(tmp_path):
@@ -290,8 +304,8 @@ def test_coverage_is_the_documented_formula():
     required = {"gen_ai.operation.name": "chat", "gen_ai.request.model": "m"}
     report = lint([make_span("chat m", required)])
     assert report.coverage == 30  # one of two required attributes, none of the recommended ones
-    recommended = sum(1 for rule in conventions()["spans"]["gen_ai.client.inference"]["attributes"].values()
-                      if rule["level"] == "recommended" and not rule["condition"])
+    recommended = sum(1 for key, rule in conventions()["spans"]["gen_ai.client.inference"]["attributes"].items()
+                      if rule["level"] == "recommended" and not rule["condition"] and key not in ONLY_WHEN_GIVEN)
     half = lint([make_span("chat m", {**required, "gen_ai.provider.name": "x_ai", "gen_ai.usage.input_tokens": 0})])
     assert half.coverage == math.floor(10 * (60 + 40 / recommended)) / 10
     tool = lint([make_span("execute_tool", {"gen_ai.operation.name": "execute_tool"}, kind="internal")])
@@ -316,12 +330,12 @@ def test_rules_of_the_providers():
     assert ("missing-required", "gen_ai.request.model is required on gen_ai.client.inference spans") in found(without_model)
     assert ("missing-conditional", "gen_ai.request.model is missing (required if available)") in found(
         {**without_model, "gen_ai.provider.name": "x_ai"})
-    top_k = ("missing-recommended", "gen_ai.request.top_k is recommended on gen_ai.client.inference spans")
-    guardrail = ("missing-required", "aws.bedrock.guardrail.id is required on gen_ai.client.inference spans")
-    assert found(chat(gen_ai__provider__name="anthropic"), "chat gpt-x") == {top_k}
-    assert {top_k, guardrail} < found(chat(gen_ai__provider__name="aws.bedrock"))
-    assert guardrail in found(chat(gen_ai__provider__name="AWS.Bedrock"))
     assert found(GOOD_CHAT, "chat gpt-x") == set()
+    for key in ("openai.api.type", "server.address"):
+        without = {k: v for k, v in GOOD_CHAT.items() if k not in (key, "server.port")}
+        for provider in ("openai", "OpenAI"):
+            told = found({**without, "gen_ai.provider.name": provider}, "chat gpt-x")
+            assert ("missing-recommended", f"{key} is recommended on gen_ai.client.inference spans") in told
     fetch = {"gen_ai.operation.name": "fetch_response", "gen_ai.response.id": "1"}
     api_type = ("missing-recommended", "openai.api.type is recommended on gen_ai.fetch_response.client spans")
     assert api_type in found({**fetch, "gen_ai.provider.name": "openai"})
@@ -414,8 +428,9 @@ def test_types_of_values():
     assert wrong("gen_ai.request.max_tokens", 1.0) and wrong("gen_ai.request.stream", "true")
     assert wrong("gen_ai.response.model", {"a": 1}) == {"gen_ai.response.model should be string, found map"}
     assert wrong("gen_ai.operation.name", b"chat") == {"gen_ai.operation.name should be string, found bytes"}
-    assert wrong("gen_ai.response.model", None) == {"gen_ai.response.model should be string, found empty"}
-    assert wrong("gen_ai.input.messages", [{"role": "user"}]) == set()
+    assert wrong("gen_ai.response.model", None) == set()  # an attribute without a value counts as missing
+    missing = "gen_ai.response.model is recommended on gen_ai.client.inference spans"
+    assert ("missing-recommended", missing) in found(chat(gen_ai__response__model=None))
 
 
 def test_message_content_in_every_form():
@@ -423,6 +438,127 @@ def test_message_content_in_every_form():
                 "gen_ai.retrieval.query.text", "gen_ai.memory.query.text", "gen_ai.tool.call.arguments"):
         assert "content-captured" in {f.code for f in lint_span(make_span("x", {key: "My card number is"}))[0]}, key
     assert "content-captured" not in {f.code for f in lint_span(make_span("x", {"gen_ai.prompt.0.role": "user"}))[0]}
+
+
+def test_a_request_without_optional_settings_is_complete():
+    """Nobody has to set a temperature, use a guardrail or get a fingerprint, so a span without them is not at fault."""
+    bare = {k: v for k, v in GOOD_CHAT.items() if k not in ONLY_WHEN_GIVEN}
+    assert len(bare) == len(GOOD_CHAT) - 7
+    for provider in ("openai", "anthropic", "aws.bedrock", "x_ai"):
+        attributes = {**bare, "gen_ai.provider.name": provider}
+        assert found(attributes, "chat gpt-x") == set()
+        assert lint([make_span("chat gpt-x", attributes)]).coverage == 100
+
+
+def test_the_name_without_the_value_that_belongs_to_it():
+    def name_for(attributes, name="x", **options):
+        return [m for code, m in found(attributes, name, **options) if code == "span-name"]
+
+    for operation, kind in (("chat", "client"), ("embeddings", "client"), ("create_agent", "client"), ("execute_tool", "internal"),
+                            ("retrieval", "client"), ("plan", "internal")):
+        assert name_for({"gen_ai.operation.name": operation}, kind=kind) == [f"span name should be {operation!r}"]
+        assert name_for({"gen_ai.operation.name": operation}, operation, kind=kind) == []
+
+
+@pytest.mark.parametrize(("more", "name", "fine"), [
+    ({"gen_ai.skill.name": "pdf"}, "execute_tool t pdf", True), ({"gen_ai.skill.name": "pdf"}, "execute_tool t", True),
+    ({"gen_ai.skill.name": "pdf", "gen_ai.skill.resource.name": "a.md"}, "execute_tool t pdf a.md", True),
+    ({"gen_ai.skill.resource.name": "a.md"}, "execute_tool t a.md", True), ({"process.executable.name": "ls"}, "execute_tool t ls", True),
+    ({}, "execute_tool t pdf", False), ({"gen_ai.skill.name": "pdf"}, "execute_tool t doc", False),
+    ({"gen_ai.skill.name": "pdf"}, "execute_tool pdf", False)])
+def test_names_of_tools_with_skills_and_programs(more, name, fine):
+    tool = {"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": "t", **more}
+    assert ("span-name" not in {code for code, _ in found(tool, name, kind="internal")}) == fine
+
+
+def test_the_status_and_the_error_type_agree():
+    def codes(**options):
+        attributes = options.pop("attributes", GOOD_CHAT)
+        return {code for code, _ in found(attributes, "chat gpt-x", **options)}
+
+    failed = {**GOOD_CHAT, "error.type": "timeout"}
+    assert codes(error=True) == {"missing-error-type"} and codes(error=True, attributes=failed) == set()
+    assert codes(attributes=failed) == {"missing-error-status"} and codes(ok=True) == {"status-ok"}
+    for attributes in ({"gen_ai.operation.name": "divine"}, {"gen_ai.request.model": "m"}):  # no rules, but the status counts
+        assert "missing-error-type" in codes(attributes=attributes, error=True)
+    assert codes(attributes={"http.request.method": "GET"}, error=True, ok=True) == set()
+    statuses = [spans_from_otlp(trace([{"status": {"code": c}}]))[0] for c in (0, 1, 2, "STATUS_CODE_OK", "STATUS_CODE_ERROR", None)]
+    assert [(s.ok, s.error) for s in statuses] == [(False, False), (True, False), (False, True), (True, False), (False, True), (False, False)]
+
+
+def test_names_of_the_providers():
+    for name in ("openai.agent.handoffs", "aws.bedrock.region", "mcp.tool", "a2a.agent"):
+        [finding] = [f for f in lint_span(make_span("x", {name: 1}))[0] if f.code == "unknown-attribute"]
+        assert finding.level == "info" and finding.attribute == name
+    assert found({"openai.response.service_teir": "default"}) == {
+        ("unknown-attribute", "openai.response.service_teir is not in the conventions; did you mean openai.response.service_tier?")}
+    assert found({"aws.request_id": "1", "openai_model": "x"}) == set()
+
+
+def test_every_finding_about_an_attribute_names_it():
+    attributes = {"gen_ai.operation.name": "Chat", "gen_ai.system": "x", "gen_ai.usage.input_token": 1, "gen_ai.request.max_tokens": "5",
+                  "gen_ai.input.messages": "x", "server.address": "a", "error.type": "x"}
+    for finding in lint_span(make_span("chat", attributes, kind="server"))[0]:
+        expected = "" if finding.code in ("span-name", "span-kind") else "error.type" if "error" in finding.code else finding.message.split(" ")[0]
+        assert finding.attribute == expected, finding
+    assert "attribute" in lint([make_span("x", attributes)]).to_dict()["findings"][0]
+
+
+PART = {"type": "text", "content": "Hi"}
+
+
+@pytest.mark.parametrize(("key", "value", "reason"), [
+    ("gen_ai.input.messages", [{"role": "user", "parts": [PART, {"type": "image_url", "url": "x"}]}], None),
+    ("gen_ai.input.messages", [{"role": "narrator", "name": None, "parts": []}], None),
+    ("gen_ai.input.messages", ({"role": "user", "parts": (PART,)},), None),
+    ("gen_ai.input.messages", [{"role": "user", "parts": [{"type": "blob", "modality": "smell", "content": None}]}], None),
+    ("gen_ai.input.messages", [], None),
+    ("gen_ai.input.messages", "Hi", "the text is not JSON"),
+    ("gen_ai.input.messages", "[" * 100_000, "the text is not JSON"),
+    ("gen_ai.retrieval.documents", '[{"id": "d", "score": NaN}]', "the text is not JSON"),
+    ("gen_ai.system_instructions", r'[{"type": "text", "content": "\ud83d\ude00 \\ud800"}]', None),
+    ("gen_ai.system_instructions", r'[{"type": "text", "content": "\ud83d"}]', "the text has half of a surrogate pair, which is no character"),
+    ("gen_ai.input.messages", {"role": "user", "parts": [PART]}, "the value should be array, found object"),
+    ("gen_ai.input.messages", ["Hi"], "[0] should be object, found string"),
+    ("gen_ai.input.messages", [{"role": "user", "parts": [PART]}, {"role": "user", "content": "Hi"}], "[1].parts is missing"),
+    ("gen_ai.input.messages", [{"role": 1, "parts": []}], "[0].role should be string, found number"),
+    ("gen_ai.input.messages", [{"role": "user", "parts": ["Hi"]}], "[0].parts[0] should be object, found string"),
+    ("gen_ai.input.messages", [{"role": "user", "parts": [{"text": "Hi"}]}], "[0].parts[0].type is missing"),
+    ("gen_ai.input.messages", [{"role": "user", "parts": [{"type": "text", "text": "Hi"}]}], "[0].parts[0].content is missing"),
+    ("gen_ai.input.messages", [{"role": "user", "parts": [{"type": 5}]}], "[0].parts[0].type should be string, found number"),
+    ("gen_ai.input.messages", [{"role": "tool", "parts": [{"type": "tool_call_response", "id": "1"}]}], "[0].parts[0].response is missing"),
+    ("gen_ai.input.messages", [{"role": "user", "name": 5, "parts": []}], "[0].name should be string or null, found number"),
+    ("gen_ai.output.messages", [{"role": "assistant", "parts": [PART], "finish_reason": "stop"}], None),
+    ("gen_ai.system_instructions", [PART], None),
+    ("gen_ai.system_instructions", '"Be brief."', "the value should be array, found string"),
+    ("gen_ai.tool.definitions", [{"type": "function", "name": "f", "parameters": {"type": "object"}}, {"type": "mcp", "name": "m"}], None),
+    ("gen_ai.tool.definitions", [{"type": "function", "function": {"name": "f"}}], "[0].name is missing"),
+    ("gen_ai.tool.definitions", [{"type": "function", "name": "f", "parameters": True}], "[0].parameters should be object or null, found boolean"),
+    ("gen_ai.retrieval.documents", [{"id": "d", "score": 0.5}, {"id": "e", "score": 1}], None),
+    ("gen_ai.retrieval.documents", [{"id": "d", "score": "high"}], "[0].score should be number or null, found string"),
+    ("gen_ai.memory.records", [{"id": "m"}], "[0].content is missing"),
+])
+def test_recorded_content_follows_its_schema(key, value, reason):
+    forms = [value] if isinstance(value, (str, tuple)) else [value, json.dumps(value)]
+    for form in forms:
+        told = [f for f in lint_span(make_span("x", {key: form}))[0] if f.code == "wrong-content"]
+        assert [(f.level, f.message) for f in told] == ([("error", f"{key} does not follow its JSON schema: {reason}")] if reason else [])
+
+
+def test_the_schemas_of_the_conventions_use_only_what_is_checked():
+    known = {"type", "$ref", "anyOf", "properties", "required", "additionalProperties", "const", "enum", "items", "$defs", "not"}
+
+    def words(schema, names=False):
+        for key, value in schema.items():
+            yield from () if names else (key,)
+            if key == "additionalProperties":
+                assert value is True
+            for part in value if isinstance(value, list) else [value]:
+                if isinstance(part, dict):
+                    yield from words(part, key in ("properties", "$defs"))
+
+    for schema in conventions()["content"].values():
+        assert set(words(schema)) <= known
 
 
 # Traces --------------------------------------------------------------------------------------
@@ -470,7 +606,7 @@ def test_names_from_a_trace_are_printed_on_one_line(tmp_path, capsys):
 
 
 def test_strict_and_info(tmp_path, capsys):
-    path = save(tmp_path, json.dumps(trace([span("other", "1", None, 3, {**GOOD_CHAT, "gen_ai.input.messages": "x"})])))
+    path = save(tmp_path, json.dumps(trace([span("other", "1", None, 3, {**GOOD_CHAT, "gen_ai.input.messages": MESSAGES})])))
     assert main(["check", str(path), "--show-info"]) == 0
     assert "content-captured" in capsys.readouterr().out
     assert main(["check", str(path), "--strict"]) == 1

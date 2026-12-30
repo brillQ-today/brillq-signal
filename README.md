@@ -29,7 +29,7 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top"><b>📋 Checks every GenAI span</b><br>Required and recommended attributes, types, values, names and kinds, by the official conventions.</td>
+    <td width="50%" valign="top"><b>📋 Checks every GenAI span</b><br>Attributes, types, values, names, kinds, errors and message content, by the official conventions.</td>
     <td width="50%" valign="top"><b>🗓️ Knows the old names</b><br>Deprecated and misspelled attributes come with the name that replaces them.</td>
   </tr>
   <tr>
@@ -74,15 +74,18 @@ brillq-signal demo --report demo.html
 
 ## 🆚 Side by side
 
-| | Looking at a trace viewer | Checking that the OTLP file is valid | brillQ Signal |
+| | Looking at a trace viewer | OpenTelemetry's own checker | brillQ Signal |
 |---|:---:|:---:|:---:|
 | Shows single spans | ✅ | — | ✅ |
-| Reports attributes that are missing | — | — | ✅ |
-| Reports deprecated names and their replacement | — | — | ✅ |
-| Reports failed spans without an error type | — | — | ✅ |
-| Reports recorded message content | — | — | ✅ |
-| Gives a score and fails a build | — | fails a build | ✅ |
-| Works on a file, without a backend | — | ✅ | ✅ |
+| Reports deprecated names, wrong types and values | — | ✅ | ✅ |
+| Reports failed spans without an error type | — | ✅ | ✅ |
+| Reports attributes that are missing | — | in part | ✅ |
+| Warns that message content is recorded | — | — | ✅ |
+| Reads the file that the Collector exports | — | — | ✅ |
+| Fails a build | — | ✅ | ✅, also below a score |
+| Checks events and metrics | — | ✅ | — |
+
+OpenTelemetry's checker is [weaver](https://github.com/open-telemetry/weaver) with the rules of the [conformance project](https://github.com/open-telemetry/semantic-conventions-conformance). It receives a stream of telemetry and suits those who write instrumentations.
 
 ## 💡 In plain words
 
@@ -98,10 +101,11 @@ What it checks in every GenAI span:
 
 - 📋 required and recommended attributes for each span type (inference, embeddings, retrieval, agent creation and invocation, tool execution, planning, memory, MCP, A2A), including provider-specific rules for OpenAI, Anthropic, AWS Bedrock and Azure;
 - 🔤 attribute types and well-known values (`OpenAI` instead of `openai` is reported);
+- 🧾 recorded messages, instructions, tool definitions, documents and memories, by their official JSON schemas;
 - 🗓️ deprecated attributes, with their replacements;
 - ❓ attribute names that are not in the conventions, with the likely intended name;
 - 🏷️ span names (`chat gpt-x`, `execute_tool search`) and span kinds;
-- ❌ failed spans without `error.type`;
+- ❌ failed spans without `error.type`, an `error.type` without the error status, and a status of OK, which the conventions leave unset;
 - 🔒 recorded message content (`gen_ai.input.messages` and similar), as a privacy note;
 - 🌳 trace structure: spans whose parent is missing, tool spans outside any agent, resources without `service.name`.
 
@@ -133,13 +137,14 @@ brillq-signal conventions                                        # span types an
 Example output:
 
 ```text
-5 spans, 4 GenAI spans, coverage 89.5/100, 3 errors, 4 warnings (conventions v0.1.0).
+5 spans, 4 GenAI spans, coverage 86.9/100, 4 errors, 4 warnings (conventions v0.1.0).
   gen_ai.client.inference: 1
   gen_ai.execute_tool: 2
   gen_ai.invoke_agent.internal: 1
-ERROR   wrong-type: [openai.chat] gen_ai.request.max_tokens should be int, found string
 WARNING deprecated-attribute: [openai.chat] gen_ai.system is deprecated; use gen_ai.provider.name
+ERROR   wrong-type: [openai.chat] gen_ai.request.max_tokens should be int, found string
 WARNING unknown-attribute: [openai.chat] gen_ai.usage.input_token is not in the conventions; did you mean gen_ai.usage.input_tokens?
+ERROR   wrong-content: [openai.chat] gen_ai.input.messages does not follow its JSON schema: [0].parts is missing
 ERROR   missing-required: [openai.chat] gen_ai.provider.name is required on gen_ai.client.inference spans
 WARNING missing-recommended: [openai.chat] gen_ai.usage.input_tokens is recommended on gen_ai.client.inference spans
 WARNING span-name: [openai.chat] span name should be 'chat gpt-x'
@@ -165,7 +170,9 @@ def test_my_chat_span():
 
 ## ⚠️ Limitations
 
-- Conditional requirements are checked where the condition can be read from the span (an error status, `server.address` set); the others cannot be judged from telemetry alone and are not reported.
+- Conditional requirements are checked where the span tells whether the condition holds (`server.address` is set, the request was streamed). The others are not reported, except a missing `gen_ai.request.model`, because without it no cost can be computed.
+- Settings that only the caller can choose, such as the temperature, are not asked for. A request without them is complete.
+- A span that carries nothing but the name of its agent or conversation counts as one of the application and is not judged.
 - Only spans are checked, not events and metrics.
 - The conventions are still in development upstream; the bundled data follows release v0.1.0.
 
@@ -193,6 +200,7 @@ Ten small tools for people who build with AI agents. Each works on its own, has 
 | **Tests** | [run on GitHub](https://github.com/brillQ824/brillq-signal/actions/workflows/ci.yml) after every change and every week: Linux with Python 3.10 to 3.15, Windows and macOS with Python 3.13, together with checks of types and style |
 | **The family** | [one agent that uses all ten](https://github.com/brillQ824/brillQ/tree/main/integration): after every push this library [runs together with the nine others](https://github.com/brillQ824/brillq-signal/actions/workflows/family.yml) |
 | **Coverage** | [a public page](https://github.com/brillQ824/brillq-signal/tree/coverage) shows for every file which lines and branches the tests run |
+| **Validation** | [validation/](validation/README.md): the library measured on data and labels made by others, with what it misses; [repeated on GitHub](https://github.com/brillQ824/brillq-signal/actions/workflows/validation.yml) after every change of the code |
 | **Security** | [SECURITY.md](SECURITY.md): what the library touches, its known limits, and how to report a vulnerability |
 | **Contributions** | [CONTRIBUTING.md](CONTRIBUTING.md): where to start, how to set up, and what we look for |
 | **Citation** | [CITATION.cff](CITATION.cff), also behind "Cite this repository" on GitHub |

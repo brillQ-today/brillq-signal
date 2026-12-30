@@ -57,6 +57,7 @@ GitHub runs the same checks for every pull request, on Linux with Python 3.10 to
 | | |
 |---|---|
 | [`cli.py`](src/brillq_signal/cli.py) | Command line interface |
+| [`content.py`](src/brillq_signal/content.py) | Recorded messages, tool definitions and documents, checked against the JSON schemas of the conventions |
 | [`lint.py`](src/brillq_signal/lint.py) | Checking spans against the OpenTelemetry GenAI semantic conventions |
 | [`visual.py`](src/brillq_signal/visual.py) | The picture and the report of checked traces: which attributes each span carries and which are missing |
 | [`tools/`](tools) | how the bundled data is made |

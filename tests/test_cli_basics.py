@@ -14,7 +14,7 @@ from brillq_signal.cli import main
 
 PROG = "brillq-signal"
 DEBUG = "BRILLQ_DEBUG"
-PHRASES = ['From 54 to 91 out of 100']
+PHRASES = ['From 58 to 100 out of 100']
 ESCAPE = "\x1b["
 
 

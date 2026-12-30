@@ -2370,7 +2370,11 @@
      "level": "recommended",
      "condition": "If the skill source URI is available."
     }
-   }
+   },
+   "name_templates": [
+    "execute_tool {gen_ai.tool.name} {gen_ai.skill.name}",
+    "execute_tool {gen_ai.tool.name}"
+   ]
   },
   "gen_ai.execute_tool.read_skill_resource": {
    "span": "gen_ai.execute_tool",
@@ -2391,7 +2395,12 @@
      "level": "recommended",
      "condition": "If the skill source URI is available."
     }
-   }
+   },
+   "name_templates": [
+    "execute_tool {gen_ai.tool.name} {gen_ai.skill.name} {gen_ai.skill.resource.name}",
+    "execute_tool {gen_ai.tool.name} {gen_ai.skill.resource.name}",
+    "execute_tool {gen_ai.tool.name}"
+   ]
   },
   "gen_ai.execute_tool.command": {
    "span": "gen_ai.execute_tool",
@@ -2424,7 +2433,1172 @@
      "level": "conditionally_required",
      "condition": "If the tool reports a single command or process exit code."
     }
-   }
+   },
+   "name_templates": [
+    "execute_tool {gen_ai.tool.name} {gen_ai.skill.name} {gen_ai.skill.resource.name}",
+    "execute_tool {gen_ai.tool.name} {gen_ai.skill.resource.name}",
+    "execute_tool {gen_ai.tool.name} {process.executable.name}",
+    "execute_tool {gen_ai.tool.name}"
+   ]
+  }
+ },
+ "content": {
+  "gen_ai.input.messages": {
+   "$defs": {
+    "BlobPart": {
+     "properties": {
+      "type": {
+       "const": "blob",
+       "type": "string"
+      },
+      "mime_type": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "modality": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Modality"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "content": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "type",
+      "modality"
+     ],
+     "type": "object"
+    },
+    "ChatMessage": {
+     "additionalProperties": true,
+     "properties": {
+      "role": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Role"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "parts": {
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/TextPart"
+         },
+         {
+          "$ref": "#/$defs/ToolCallRequestPart"
+         },
+         {
+          "$ref": "#/$defs/ToolCallResponsePart"
+         },
+         {
+          "$ref": "#/$defs/ServerToolCallPart"
+         },
+         {
+          "$ref": "#/$defs/ServerToolCallResponsePart"
+         },
+         {
+          "$ref": "#/$defs/BlobPart"
+         },
+         {
+          "$ref": "#/$defs/FilePart"
+         },
+         {
+          "$ref": "#/$defs/UriPart"
+         },
+         {
+          "$ref": "#/$defs/TranscriptionPart"
+         },
+         {
+          "$ref": "#/$defs/ReasoningPart"
+         },
+         {
+          "$ref": "#/$defs/CompactionPart"
+         },
+         {
+          "$ref": "#/$defs/GenericPart"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      "name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "role",
+      "parts"
+     ],
+     "type": "object"
+    },
+    "CompactionPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "compaction",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "content": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "FilePart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "file",
+       "type": "string"
+      },
+      "mime_type": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "modality": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Modality"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "file_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "modality",
+      "file_id"
+     ],
+     "type": "object"
+    },
+    "GenericPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "not": {
+        "enum": [
+         "text",
+         "tool_call",
+         "tool_call_response",
+         "server_tool_call",
+         "server_tool_call_response",
+         "blob",
+         "file",
+         "uri",
+         "transcription",
+         "reasoning",
+         "compaction"
+        ]
+       },
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "GenericServerToolCall": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "GenericServerToolCallResponse": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "Modality": {
+     "enum": [
+      "image",
+      "video",
+      "audio",
+      "document"
+     ],
+     "type": "string"
+    },
+    "ReasoningPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "reasoning",
+       "type": "string"
+      },
+      "content": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "content"
+     ],
+     "type": "object"
+    },
+    "Role": {
+     "enum": [
+      "system",
+      "user",
+      "assistant",
+      "tool"
+     ],
+     "type": "string"
+    },
+    "ServerToolCallPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "server_tool_call",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "name": {
+       "type": "string"
+      },
+      "server_tool_call": {
+       "$ref": "#/$defs/GenericServerToolCall"
+      }
+     },
+     "required": [
+      "type",
+      "name",
+      "server_tool_call"
+     ],
+     "type": "object"
+    },
+    "ServerToolCallResponsePart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "server_tool_call_response",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "server_tool_call_response": {
+       "$ref": "#/$defs/GenericServerToolCallResponse"
+      }
+     },
+     "required": [
+      "type",
+      "server_tool_call_response"
+     ],
+     "type": "object"
+    },
+    "TextPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "text",
+       "type": "string"
+      },
+      "content": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "content"
+     ],
+     "type": "object"
+    },
+    "ToolCallRequestPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "tool_call",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "name": {
+       "type": "string"
+      },
+      "arguments": {}
+     },
+     "required": [
+      "type",
+      "name"
+     ],
+     "type": "object"
+    },
+    "ToolCallResponsePart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "tool_call_response",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "response": {}
+     },
+     "required": [
+      "type",
+      "response"
+     ],
+     "type": "object"
+    },
+    "TranscriptionPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "transcription",
+       "type": "string"
+      },
+      "content": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "content"
+     ],
+     "type": "object"
+    },
+    "UriPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "uri",
+       "type": "string"
+      },
+      "mime_type": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "modality": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Modality"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "uri": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "modality",
+      "uri"
+     ],
+     "type": "object"
+    }
+   },
+   "items": {
+    "$ref": "#/$defs/ChatMessage"
+   },
+   "type": "array"
+  },
+  "gen_ai.output.messages": {
+   "$defs": {
+    "BlobPart": {
+     "properties": {
+      "type": {
+       "const": "blob",
+       "type": "string"
+      },
+      "mime_type": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "modality": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Modality"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "content": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "type",
+      "modality"
+     ],
+     "type": "object"
+    },
+    "CompactionPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "compaction",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "content": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "FilePart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "file",
+       "type": "string"
+      },
+      "mime_type": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "modality": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Modality"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "file_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "modality",
+      "file_id"
+     ],
+     "type": "object"
+    },
+    "FinishReason": {
+     "enum": [
+      "stop",
+      "length",
+      "content_filter",
+      "tool_call",
+      "compaction",
+      "error"
+     ],
+     "type": "string"
+    },
+    "GenericPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "not": {
+        "enum": [
+         "text",
+         "tool_call",
+         "tool_call_response",
+         "server_tool_call",
+         "server_tool_call_response",
+         "blob",
+         "file",
+         "uri",
+         "transcription",
+         "reasoning",
+         "compaction"
+        ]
+       },
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "GenericServerToolCall": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "GenericServerToolCallResponse": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "Modality": {
+     "enum": [
+      "image",
+      "video",
+      "audio",
+      "document"
+     ],
+     "type": "string"
+    },
+    "OutputMessage": {
+     "additionalProperties": true,
+     "properties": {
+      "role": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Role"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "parts": {
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/TextPart"
+         },
+         {
+          "$ref": "#/$defs/ToolCallRequestPart"
+         },
+         {
+          "$ref": "#/$defs/ToolCallResponsePart"
+         },
+         {
+          "$ref": "#/$defs/ServerToolCallPart"
+         },
+         {
+          "$ref": "#/$defs/ServerToolCallResponsePart"
+         },
+         {
+          "$ref": "#/$defs/BlobPart"
+         },
+         {
+          "$ref": "#/$defs/FilePart"
+         },
+         {
+          "$ref": "#/$defs/UriPart"
+         },
+         {
+          "$ref": "#/$defs/TranscriptionPart"
+         },
+         {
+          "$ref": "#/$defs/ReasoningPart"
+         },
+         {
+          "$ref": "#/$defs/CompactionPart"
+         },
+         {
+          "$ref": "#/$defs/GenericPart"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      "name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "finish_reason": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/FinishReason"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "role",
+      "parts"
+     ],
+     "type": "object"
+    },
+    "ReasoningPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "reasoning",
+       "type": "string"
+      },
+      "content": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "content"
+     ],
+     "type": "object"
+    },
+    "Role": {
+     "enum": [
+      "system",
+      "user",
+      "assistant",
+      "tool"
+     ],
+     "type": "string"
+    },
+    "ServerToolCallPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "server_tool_call",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "name": {
+       "type": "string"
+      },
+      "server_tool_call": {
+       "$ref": "#/$defs/GenericServerToolCall"
+      }
+     },
+     "required": [
+      "type",
+      "name",
+      "server_tool_call"
+     ],
+     "type": "object"
+    },
+    "ServerToolCallResponsePart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "server_tool_call_response",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "server_tool_call_response": {
+       "$ref": "#/$defs/GenericServerToolCallResponse"
+      }
+     },
+     "required": [
+      "type",
+      "server_tool_call_response"
+     ],
+     "type": "object"
+    },
+    "TextPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "text",
+       "type": "string"
+      },
+      "content": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "content"
+     ],
+     "type": "object"
+    },
+    "ToolCallRequestPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "tool_call",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "name": {
+       "type": "string"
+      },
+      "arguments": {}
+     },
+     "required": [
+      "type",
+      "name"
+     ],
+     "type": "object"
+    },
+    "ToolCallResponsePart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "tool_call_response",
+       "type": "string"
+      },
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "response": {}
+     },
+     "required": [
+      "type",
+      "response"
+     ],
+     "type": "object"
+    },
+    "TranscriptionPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "transcription",
+       "type": "string"
+      },
+      "content": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "content"
+     ],
+     "type": "object"
+    },
+    "UriPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "uri",
+       "type": "string"
+      },
+      "mime_type": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "modality": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Modality"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "uri": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "modality",
+      "uri"
+     ],
+     "type": "object"
+    }
+   },
+   "items": {
+    "$ref": "#/$defs/OutputMessage"
+   },
+   "type": "array"
+  },
+  "gen_ai.system_instructions": {
+   "$defs": {
+    "GenericSystemInstructionPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "not": {
+        "enum": [
+         "text"
+        ]
+       },
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "TextPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "text",
+       "type": "string"
+      },
+      "content": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "content"
+     ],
+     "type": "object"
+    }
+   },
+   "items": {
+    "anyOf": [
+     {
+      "$ref": "#/$defs/TextPart"
+     },
+     {
+      "$ref": "#/$defs/GenericSystemInstructionPart"
+     }
+    ]
+   },
+   "type": "array"
+  },
+  "gen_ai.tool.definitions": {
+   "$defs": {
+    "FunctionToolDefinition": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "function",
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "description": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "parameters": {
+       "anyOf": [
+        {
+         "$ref": "http://json-schema.org/draft-07/schema#"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "type",
+      "name"
+     ],
+     "type": "object"
+    },
+    "GenericToolDefinition": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "not": {
+        "enum": [
+         "function"
+        ]
+       },
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "name"
+     ],
+     "type": "object"
+    }
+   },
+   "items": {
+    "anyOf": [
+     {
+      "$ref": "#/$defs/FunctionToolDefinition"
+     },
+     {
+      "$ref": "#/$defs/GenericToolDefinition"
+     }
+    ]
+   },
+   "type": "array"
+  },
+  "gen_ai.retrieval.documents": {
+   "$defs": {
+    "RetrievalDocument": {
+     "additionalProperties": true,
+     "properties": {
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "score": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "type": "object"
+    }
+   },
+   "items": {
+    "$ref": "#/$defs/RetrievalDocument"
+   },
+   "type": "array"
+  },
+  "gen_ai.memory.records": {
+   "$defs": {
+    "MemoryRecord": {
+     "additionalProperties": true,
+     "properties": {
+      "content": {},
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "metadata": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "score": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "content"
+     ],
+     "type": "object"
+    }
+   },
+   "items": {
+    "$ref": "#/$defs/MemoryRecord"
+   },
+   "type": "array"
   }
  }
 }
