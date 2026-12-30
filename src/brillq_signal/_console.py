@@ -243,8 +243,8 @@ def explain(error: BaseException) -> str:
     name = getattr(error, "filename", None)
     if isinstance(error, FileNotFoundError):
         return f"no such file or folder: {name}"
-    if isinstance(error, IsADirectoryError):
-        return f"{name} is a folder, a file is expected"
+    if isinstance(error, IsADirectoryError) or (isinstance(error, PermissionError) and name and os.path.isdir(name)):
+        return f"{name} is a folder, a file is expected"  # Windows calls it a missing permission
     if isinstance(error, NotADirectoryError):
         return f"{name} is not a folder"
     if isinstance(error, PermissionError):

@@ -92,3 +92,10 @@ def test_wrong_input_gives_a_message_not_a_traceback(capsys, monkeypatch):
     monkeypatch.setenv(DEBUG, "1")
     with pytest.raises(KeyError):
         run_cli(odd, PROG, ["x"])
+
+
+def test_a_missing_file_and_a_folder_in_its_place_are_named_in_one_line(tmp_path, capsys):
+    for path, words in ((str(tmp_path / "none"), "no such file or folder: "), (str(tmp_path), "is a folder, a file is expected")):
+        assert main(["check", path]) == 2
+        out, error = capsys.readouterr()
+        assert out == "" and error.startswith(f"{PROG}: ") and words in error and error.count("\n") == 1

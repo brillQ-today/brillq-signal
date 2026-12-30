@@ -6,7 +6,6 @@ import argparse
 import glob
 import json
 import os
-import sys
 
 from . import __version__
 from ._console import echo, report_option, run_cli, save_report
@@ -51,13 +50,7 @@ def _main(argv: list[str] | None = None) -> int:
         for name, spec in conv["spans"].items():
             echo(f"  {name} ({spec['kind']}): {', '.join(spec['name_templates'])}")
         return 0
-    spans = []
-    try:
-        for path in _expand(args.files):
-            spans.extend(load_spans(path))
-    except (OSError, ValueError) as error:
-        echo(f"brillq-signal: {error}", file=sys.stderr)
-        return 2
+    spans = [span for path in _expand(args.files) for span in load_spans(path)]
     report = lint(spans)
     if args.report:
         from . import visual

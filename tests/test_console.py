@@ -223,6 +223,11 @@ def test_every_error_is_explained_in_one_line(error, words):
     assert words in said and "\n" not in said
 
 
+def test_a_folder_that_windows_refuses_to_open_is_called_a_folder(tmp_path):
+    said = console.explain(PermissionError(13, "Permission denied", str(tmp_path)))
+    assert said == f"{tmp_path} is a folder, a file is expected"
+
+
 def test_the_entry_point_answers_interruptions_and_closed_pipes(capsys, monkeypatch):
     def interrupted(args):
         raise KeyboardInterrupt
