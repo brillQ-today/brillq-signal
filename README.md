@@ -48,7 +48,7 @@ What it checks in every GenAI span:
 
 It ends with a coverage score from 0 to 100 (60% required attributes, 40% recommended ones), so instrumentation quality can be tracked and enforced in CI.
 
-The conventions are bundled as data generated from the official [semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) repository, release v0.1.0 (127 attributes, 17 span types, 11 provider refinements). `tools/build_conventions.py` regenerates the data for a newer release.
+The conventions are bundled as data generated from the official [semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) repository, release v0.1.0 (127 attributes, 17 span types, 11 refinements). `tools/build_conventions.py` regenerates the data for a newer release.
 
 ## 🚀 Quick start
 

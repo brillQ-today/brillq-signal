@@ -1,6 +1,20 @@
 import json
+import math
+import re
+import time
 
-from brillq_signal import conventions, lint, lint_span, load_spans, make_span, span_type
+import pytest
+
+from brillq_signal import (
+    Span,
+    conventions,
+    lint,
+    lint_span,
+    load_spans,
+    make_span,
+    span_type,
+    spans_from_otlp,
+)
 from brillq_signal.cli import main
 
 
@@ -140,3 +154,324 @@ def test_cli(tmp_path, capsys):
     assert data["errors"] >= 1 and data["conventions"] == "v0.1.0"
     assert main(["conventions"]) == 0
     assert "gen_ai.client.inference" in capsys.readouterr().out
+
+
+# Reading exports -----------------------------------------------------------------------------
+
+def save(tmp_path, content):
+    path = tmp_path / "export.json"
+    path.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
+    return path
+
+
+CHAT = [span("chat gpt-x", "c1", "a1", 3, GOOD_CHAT)]
+
+
+@pytest.mark.parametrize("encode", [
+    lambda doc: json.dumps(doc),
+    lambda doc: json.dumps(doc, indent=2).replace("\n", "\r\n"),
+    lambda doc: json.dumps(doc).encode("utf-8-sig"),
+    lambda doc: json.dumps(doc).encode("utf-16"),
+    lambda doc: json.dumps([doc]),
+    lambda doc: "\n\n" + json.dumps(doc) + "\n",
+])
+def test_encodings_and_layouts_of_an_export(tmp_path, encode):
+    [loaded] = load_spans(save(tmp_path, encode(trace(CHAT))))
+    assert (loaded.name, loaded.kind, loaded.span_id, loaded.parent_id, loaded.trace_id) == ("chat gpt-x", "client", "c1", "a1", "t1")
+    assert loaded.attributes == GOOD_CHAT and loaded.resource == {"service.name": "support-bot"}
+
+
+@pytest.mark.parametrize("text", ["\u0085", "\u2028", "\x1c"])
+def test_several_requests_in_a_file(tmp_path, text):
+    docs = [trace([span(f"a{text}b", "1", None, 3, {})]), {"resourceLogs": []}, trace([span("c", "2", None, 3, {})])]
+    for separator, indent in (("\n", None), ("\r\n", None), ("\n", 1), ("", None)):
+        content = separator.join(json.dumps(doc, ensure_ascii=text < " ", indent=indent) for doc in docs)
+        assert [s.name for s in load_spans(save(tmp_path, content))] == [f"a{text}b", "c"]
+
+
+def snake(value):
+    if isinstance(value, dict):
+        return {re.sub("[A-Z]", lambda m: "_" + m[0].lower(), key): snake(item) for key, item in value.items()}
+    return [snake(item) for item in value] if isinstance(value, list) else value
+
+
+def test_field_names_in_snake_case():
+    values = [{"stringValue": "s"}, {"boolValue": False}, {"intValue": "9007199254740993"}, {"intValue": 5}, {"doubleValue": 0.5},
+              {"doubleValue": 1}, {"bytesValue": "AA=="}, {"arrayValue": {"values": [{"intValue": "1"}, {"intValue": 2}]}},
+              {"arrayValue": {"values": [{"intValue": 1}, {"stringValue": "a"}]}}, {"arrayValue": {}}, {}, None,
+              {"kvlistValue": {"values": [{"key": "k", "value": {"arrayValue": {"values": [{"boolValue": True}]}}}]}},
+              {"intValue": "many"}, {"stringValue": ""}]
+    doc = trace([{**span("x", "2", "1", 2, {}, error=True), "attributes": [{"key": str(i), "value": v} for i, v in enumerate(values)]}])
+    for data in (doc, snake(doc)):
+        [loaded] = spans_from_otlp(data)
+        assert loaded.error and loaded.parent_id == "1" and loaded.kind == "server"
+        assert list(loaded.attributes.values()) == [
+            "s", False, 9007199254740993, 5, 0.5, 1, "AA==", [1, 2], [1, "a"], [], None, None, {"k": [True]}, "many", ""]
+        assert list(loaded.types.values()) == ["string", "boolean", "int", "int", "double", "double", "bytes", "int[]", "mixed[]",
+                                               "array", "empty", "empty", "map", "string", "string"]
+
+
+@pytest.mark.parametrize("data", [
+    {"resourceSpans": None}, {"resourceSpans": {}}, {"resourceSpans": [None, 5]}, {"resourceSpans": [{"scopeSpans": None}]},
+    {"resourceSpans": [{"resource": None, "scopeSpans": [{"spans": None}]}]}])
+def test_unset_fields_mean_no_spans(data):
+    assert spans_from_otlp(data) == []
+
+
+def test_spans_with_unset_fields():
+    raw = {"name": None, "kind": None, "status": None, "attributes": None, "parentSpanId": None, "traceId": None}
+    [empty] = spans_from_otlp({"resourceSpans": [{"instrumentationLibrarySpans": [{"spans": [raw]}]}]})
+    assert (empty.name, empty.kind, empty.attributes, empty.error, empty.parent_id) == ("", "unspecified", {}, False, "")
+    kinds = [spans_from_otlp(trace([{"kind": k}]))[0].kind for k in (0, 1, "3", "SPAN_KIND_CLIENT", "Server", 9)]
+    assert kinds == ["unspecified", "internal", "client", "client", "server", "unspecified"]
+    codes = [spans_from_otlp(trace([{"status": {"code": c}}]))[0].error for c in (0, 1, 2, "STATUS_CODE_ERROR", "STATUS_CODE_OK")]
+    assert codes == [False, False, True, True, False]
+    assert spans_from_otlp(trace([{"parentSpanId": "0000000000000000"}]))[0].parent_id == ""
+
+
+@pytest.mark.parametrize(("content", "message"), [
+    ("", "holds no OTLP traces"), ("{}", "holds no OTLP traces"), ('[{"name": "x"}]', "holds no OTLP traces"), ("5", "holds no OTLP traces"),
+    ('{"resourceSpans": []}\n{"resourceSp', "is not valid JSON (Unterminated string starting at at line 2, column 2)"),
+    (b"\xff\xfe\xfd", "is not"), (b'{"a": "\xe9"}', "is not UTF-8 text")])
+def test_files_that_are_not_an_export_do_not_pass(tmp_path, capsys, content, message):
+    path = save(tmp_path, content)
+    assert main(["check", str(path)]) == 2
+    error = capsys.readouterr().err
+    assert message in error and str(path) in error
+
+
+def test_patterns_are_filled_in(tmp_path, capsys):
+    for name in ("b.json", "a.json", "[x].json"):
+        (tmp_path / name).write_text(json.dumps(trace(CHAT)), encoding="utf-8")
+    assert main(["check", str(tmp_path / "?.json")]) == 0
+    assert capsys.readouterr().out.startswith("2 spans")
+    assert main(["check", str(tmp_path / "[x].json")]) == 0
+    assert capsys.readouterr().out.startswith("1 spans")
+    assert main(["check", str(tmp_path / "none*.json")]) == 2
+
+
+# Rules ---------------------------------------------------------------------------------------
+
+def found(attributes, name="x", **options):
+    """The findings above info for one span, as (code, message)."""
+    return {(f.code, f.message) for f in lint_span(make_span(name, attributes, **options))[0] if f.level != "info"}
+
+
+def chat(**changes):
+    return {**GOOD_CHAT, **{key.replace("__", "."): value for key, value in changes.items()}}
+
+
+def test_a_span_without_an_operation_is_reported():
+    bare = {k: v for k, v in GOOD_CHAT.items() if k != "gen_ai.operation.name"}
+    report = lint([make_span("chat gpt-x", bare), make_span("GET /", {"gen_ai.conversation.id": "1", "http.request.method": "GET"})])
+    assert report.genai_spans == 1 and report.coverage == 0 and report.by_type == {"unknown": 1}
+    assert [f.message for f in report.errors] == ["gen_ai.operation.name is required on GenAI spans"]
+    both = lint([make_span("chat gpt-x", bare), make_span("chat gpt-x", GOOD_CHAT)])
+    assert both.coverage == 85  # three of four required attributes, all recommended ones
+
+
+def test_an_unknown_operation_has_no_score():
+    report = lint([make_span("x", {"gen_ai.operation.name": "divine"})])
+    assert report.coverage == 0 and {f.code for f in report.warnings} == {"unknown-operation"}
+    assert lint([make_span("x", {"gen_ai.operation.name": "divine"}), make_span("chat gpt-x", GOOD_CHAT)]).coverage == 100
+
+
+def test_every_operation_of_the_conventions_has_a_span_type():
+    conv = conventions()
+    for operation in conv["attributes"]["gen_ai.operation.name"]["members"]:
+        for kind in ("client", "internal"):
+            for spelling in (operation, operation.upper()):
+                assert span_type(make_span("x", {"gen_ai.operation.name": spelling}, kind=kind)) in conv["spans"], operation
+    assert span_type(make_span("x", {"a2a.method.name": "GetTask"}, kind="server")) == "a2a.server"
+    assert span_type(make_span("x", {"gen_ai.operation.name": ["chat"]})) == "unknown"
+
+
+def test_coverage_is_the_documented_formula():
+    required = {"gen_ai.operation.name": "chat", "gen_ai.request.model": "m"}
+    report = lint([make_span("chat m", required)])
+    assert report.coverage == 30  # one of two required attributes, none of the recommended ones
+    recommended = sum(1 for rule in conventions()["spans"]["gen_ai.client.inference"]["attributes"].values()
+                      if rule["level"] == "recommended" and not rule["condition"])
+    half = lint([make_span("chat m", {**required, "gen_ai.provider.name": "x_ai", "gen_ai.usage.input_tokens": 0})])
+    assert half.coverage == math.floor(10 * (60 + 40 / recommended)) / 10
+    tool = lint([make_span("execute_tool", {"gen_ai.operation.name": "execute_tool"}, kind="internal")])
+    assert tool.coverage == 50  # nothing is recommended without a condition, so the required ones decide
+
+
+def test_the_printed_score_can_be_used_as_the_limit(tmp_path, capsys):
+    path = save(tmp_path, json.dumps(trace([span("chat m", "1", None, 3, {"gen_ai.operation.name": "chat", "gen_ai.request.model": "m",
+                                                                          "gen_ai.provider.name": "x_ai", "gen_ai.response.id": "1"})])))
+    main(["check", str(path)])
+    shown = re.search(r"coverage ([\d.]+)/100", capsys.readouterr().out)[1]
+    assert "." in shown
+    assert main(["check", str(path), "--min-coverage", shown]) == 0
+    capsys.readouterr()
+    main(["check", str(path), "--markdown"])
+    assert f"coverage {shown}/100" in capsys.readouterr().out
+    assert main(["check", str(path), "--min-coverage", str(float(shown) + 0.1)]) == 1
+
+
+def test_rules_of_the_providers():
+    without_model = {k: v for k, v in GOOD_CHAT.items() if k != "gen_ai.request.model"}
+    assert ("missing-required", "gen_ai.request.model is required on gen_ai.client.inference spans") in found(without_model)
+    assert ("missing-conditional", "gen_ai.request.model is missing (required if available)") in found(
+        {**without_model, "gen_ai.provider.name": "x_ai"})
+    top_k = ("missing-recommended", "gen_ai.request.top_k is recommended on gen_ai.client.inference spans")
+    guardrail = ("missing-required", "aws.bedrock.guardrail.id is required on gen_ai.client.inference spans")
+    assert found(chat(gen_ai__provider__name="anthropic"), "chat gpt-x") == {top_k}
+    assert {top_k, guardrail} < found(chat(gen_ai__provider__name="aws.bedrock"))
+    assert guardrail in found(chat(gen_ai__provider__name="AWS.Bedrock"))
+    assert found(GOOD_CHAT, "chat gpt-x") == set()
+    fetch = {"gen_ai.operation.name": "fetch_response", "gen_ai.response.id": "1"}
+    api_type = ("missing-recommended", "openai.api.type is recommended on gen_ai.fetch_response.client spans")
+    assert api_type in found({**fetch, "gen_ai.provider.name": "openai"})
+    assert api_type not in found({**fetch, "gen_ai.provider.name": "anthropic"})
+
+
+def test_the_port_is_optional_where_the_provider_says_so():
+    no_port = {k: v for k, v in GOOD_CHAT.items() if k != "server.port"}
+    message = ("missing-conditional", "server.port is required when server.address is set")
+    assert message in found(no_port)
+    assert message not in found({**no_port, "gen_ai.provider.name": "azure.ai.inference"})
+    assert message not in found({k: v for k, v in no_port.items() if k != "server.address"})
+
+
+def test_conditions_that_the_span_answers():
+    agent = {"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "a"}
+    usage = ("missing-recommended", "gen_ai.usage.input_tokens is recommended on gen_ai.invoke_agent.internal spans")
+    assert usage in found(agent, "invoke_agent a", kind="internal")
+    assert found({**agent, "gen_ai.operation.name": "invoke_workflow"}, "invoke_workflow a", kind="internal") == set()
+    first = ("missing-recommended", "gen_ai.response.time_to_first_chunk is recommended on gen_ai.client.inference spans")
+    assert first in found(chat(gen_ai__request__stream=True)) and first not in found(chat(gen_ai__request__stream=False))
+    port = ("missing-recommended", "client.port is recommended on mcp.server spans")
+    assert port in found({"mcp.method.name": "ping", "client.address": "x"}, kind="server")
+    assert port not in found({"mcp.method.name": "ping"}, kind="server")
+    model = "gen_ai.request.model is missing (required if available)"
+    assert model not in {m for _, m in found({"gen_ai.operation.name": "retrieval", "gen_ai.data_source.id": "d"})}
+
+
+@pytest.mark.parametrize(("method", "needs"), [
+    ("tools/call", {"gen_ai.tool.name", "gen_ai.operation.name"}), ("prompts/get", {"gen_ai.prompt.name"}),
+    ("resources/read", {"mcp.resource.uri"}), ("tools/list", set())])
+def test_mcp_requests_name_their_subject(method, needs):
+    base = {"mcp.method.name": method, "mcp.protocol.version": "2025-11-25", "network.transport": "pipe"}
+    assert {m.split(" ")[0] for _, m in found(base, method)} == needs
+    assert found({**base, **dict.fromkeys(needs, "x"), **({"gen_ai.operation.name": "execute_tool"} if method == "tools/call" else {})},
+                 method if needs in (set(), {"mcp.resource.uri"}) else f"{method} x") == set()
+
+
+def test_span_names():
+    def name_for(attributes, name, **options):
+        return next((m for code, m in found(attributes, name, **options) if code == "span-name"), None)
+
+    call = {"mcp.method.name": "tools/call", "gen_ai.tool.name": "search"}
+    assert name_for(call, "tools/call search") is None
+    for wrong in ("tools/call", "tools/call other", "tools/callsearch"):
+        assert name_for(call, wrong) == "span name should be 'tools/call search'"
+    assert name_for({"mcp.method.name": "tools/call"}, "tools/call search") is None
+    assert name_for({"mcp.method.name": "tools/call"}, "search") == "span name should be 'tools/call'"
+    agent = {"gen_ai.operation.name": "invoke_agent"}
+    assert name_for(agent, "invoke_agent") is None
+    assert name_for({**agent, "gen_ai.agent.name": "a"}, "invoke_agent") == "span name should be 'invoke_agent a'"
+    task = {"a2a.method.name": "GetTask"}
+    assert name_for(task, "POST /", kind="server") == "span name should be 'GetTask'"
+    assert name_for({**task, "http.request.method": "POST"}, "POST /", kind="server") is None
+
+
+@pytest.mark.parametrize(("name", "intended"), [
+    ("gen_ai.usage.input_token", "gen_ai.usage.input_tokens"), ("gen_ai.response.finish_reason", "gen_ai.response.finish_reasons"),
+    ("gen_ai.request.temprature", "gen_ai.request.temperature"), ("gen_ai.request.model_name", "gen_ai.request.model"),
+    ("gen_ai.tool.arguments", "gen_ai.tool.call.arguments"), ("gen_ai.request.top_P", "gen_ai.request.top_p"),
+    ("gen_ai.usage.prompt_token", "gen_ai.usage.input_tokens"),  # the replacement of the deprecated name
+    ("gen_ai.usage.total_tokens", None), ("gen_ai.request.n", None), ("gen_ai.response.text", None), ("gen_ai.request.type", None),
+])
+def test_suggested_names(name, intended):
+    [finding] = [f for f in lint_span(make_span("x", {name: 1}))[0] if f.code == "unknown-attribute"]
+    assert finding.message == f"{name} is not in the conventions" + (f"; did you mean {intended}?" if intended else "")
+    assert finding.level == ("warning" if intended else "info")
+
+
+def test_replacements_exist_and_are_not_deprecated():
+    registry = conventions()["attributes"]
+    replaced = {k: v["deprecated"]["replacement"] for k, v in registry.items() if "deprecated" in v}
+    assert replaced["gen_ai.usage.cache_creation.input_tokens"] == "gen_ai.usage.cache_write.input_tokens"
+    for old, current in replaced.items():
+        assert current is None or "deprecated" not in registry[current], old
+        note = {m for code, m in found({old: 1}) if code == "deprecated-attribute"}
+        assert note == {f"{old} is deprecated" + (f"; use {current}" if current else "")}
+
+
+def test_types_of_values():
+    def wrong(key, value):
+        return {m for code, m in found({key: value}) if code == "wrong-type"}
+
+    reasons = "gen_ai.response.finish_reasons"
+    assert wrong(reasons, ["stop"]) == wrong(reasons, []) == wrong(reasons, ("a", "b")) == set()
+    assert wrong(reasons, "stop") == {f"{reasons} should be string[], found string"}
+    assert wrong(reasons, [1]) == {f"{reasons} should be string[], found int[]"}
+    assert wrong(reasons, ["a", 1]) == {f"{reasons} should be string[], found mixed[]"}
+    assert wrong("gen_ai.request.temperature", 1) == set()
+    assert wrong("gen_ai.request.max_tokens", 1.0) and wrong("gen_ai.request.stream", "true")
+    assert wrong("gen_ai.response.model", {"a": 1}) == {"gen_ai.response.model should be string, found map"}
+    assert wrong("gen_ai.operation.name", b"chat") == {"gen_ai.operation.name should be string, found bytes"}
+    assert wrong("gen_ai.response.model", None) == {"gen_ai.response.model should be string, found empty"}
+    assert wrong("gen_ai.input.messages", [{"role": "user"}]) == set()
+
+
+def test_message_content_in_every_form():
+    for key in ("gen_ai.input.messages", "gen_ai.prompt", "gen_ai.completion", "gen_ai.prompt.0.content",
+                "gen_ai.retrieval.query.text", "gen_ai.memory.query.text", "gen_ai.tool.call.arguments"):
+        assert "content-captured" in {f.code for f in lint_span(make_span("x", {key: "My card number is"}))[0]}, key
+    assert "content-captured" not in {f.code for f in lint_span(make_span("x", {"gen_ai.prompt.0.role": "user"}))[0]}
+
+
+# Traces --------------------------------------------------------------------------------------
+
+def tree(*rows):
+    """Spans from (id, parent, operation) with "trace/" before an id for another trace."""
+    out = []
+    for own, parent, operation in rows:
+        trace_id, _, span_id = own.rpartition("/")
+        attributes = {"gen_ai.operation.name": operation} if operation else {}
+        out.append(Span(own, "internal", attributes, {}, span_id, parent, trace_id, resource={"service.name": "s"}))
+    return {code: {f.span for f in lint(out).findings if f.code == code} for code in ("orphan-span", "tool-outside-agent")}
+
+
+def test_tools_outside_agents():
+    tool = "execute_tool"
+    assert tree(("a", "", tool))["tool-outside-agent"] == {"a"}
+    assert tree(("a", "", None), ("b", "a", None), ("c", "b", tool), ("d", "c", tool))["tool-outside-agent"] == {"c", "d"}
+    assert tree(("a", "", "invoke_agent"), ("b", "a", None), ("c", "b", tool), ("d", "", "chat"), ("e", "d", tool)) == {
+        "orphan-span": set(), "tool-outside-agent": set()}
+    assert tree(("b", "gone", None), ("c", "b", tool)) == {"orphan-span": {"b"}, "tool-outside-agent": set()}
+    assert tree(("a", "b", tool), ("b", "a", tool)) == {"orphan-span": set(), "tool-outside-agent": set()}
+
+
+def test_span_ids_belong_to_their_trace():
+    assert tree(("t1/1", "", None), ("t2/2", "1", None))["orphan-span"] == {"t2/2"}
+    assert tree(("T1/AB", "", "chat"), ("t1/c", "ab", "execute_tool")) == {"orphan-span": set(), "tool-outside-agent": set()}
+
+
+def test_a_very_deep_trace():
+    rows = [("0", "", None)] + [(str(i), str(i - 1), "execute_tool") for i in range(1, 5000)]
+    started = time.perf_counter()
+    assert len(tree(*rows)["tool-outside-agent"]) == 4999
+    assert time.perf_counter() - started < 10
+
+
+def test_names_from_a_trace_are_printed_on_one_line(tmp_path, capsys):
+    path = save(tmp_path, json.dumps(trace([span("a|b\n\x1b[2J<i>\ud800", "1", None, 3, {"gen_ai.system": "openai"})])))
+    assert main(["check", str(path)]) == 1
+    out = capsys.readouterr().out
+    assert "\x1b" not in out and "[a|b [2J<i> ] gen_ai.system is deprecated" in out
+    assert main(["check", str(path), "--markdown"]) == 1
+    rows = capsys.readouterr().out.splitlines()[4:]
+    assert rows and all(row.replace("\\|", "").count("|") == 5 for row in rows) and "&lt;i>" in rows[0]
+
+
+def test_strict_and_info(tmp_path, capsys):
+    path = save(tmp_path, json.dumps(trace([span("other", "1", None, 3, {**GOOD_CHAT, "gen_ai.input.messages": "x"})])))
+    assert main(["check", str(path), "--show-info"]) == 0
+    assert "content-captured" in capsys.readouterr().out
+    assert main(["check", str(path), "--strict"]) == 1
+    assert "content-captured" not in capsys.readouterr().out

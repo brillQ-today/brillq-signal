@@ -600,7 +600,7 @@
    "brief": "The number of input tokens written to a provider-managed cache.",
    "stability": "deprecated",
    "deprecated": {
-    "replacement": null
+    "replacement": "gen_ai.usage.cache_write.input_tokens"
    }
   },
   "gen_ai.usage.cache_read.input_tokens": {

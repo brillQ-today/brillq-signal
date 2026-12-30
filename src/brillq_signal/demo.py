@@ -30,6 +30,9 @@ COMMANDS = [
     ("brillq-signal conventions", "span types and name templates of the conventions"),
     ("brillq-signal --help", "every command and option"),
 ]
+AGENT_TOTALS = {"gen_ai.usage.input_tokens": 4280, "gen_ai.usage.output_tokens": 420, "gen_ai.request.max_tokens": 1024,
+                "gen_ai.request.temperature": 0, "gen_ai.request.top_p": 1, "gen_ai.request.stop_sequences": ["END"],
+                "gen_ai.response.finish_reasons": ["stop"]}
 TRACE = "5b8efff798038103d269b633813fc60c"
 
 
@@ -63,7 +66,7 @@ def sample_trace(fixed: bool) -> dict[str, Any]:
     if fixed:
         spans = [
             _span(0, "invoke_agent support", 1, {"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "support",
-                                                 "gen_ai.conversation.id": "T-4471"}, parent=False),
+                                                 "gen_ai.conversation.id": "T-4471", **AGENT_TOTALS}, parent=False),
             _span(1, "chat model-x", 3, {**model, "gen_ai.provider.name": "openai", **usage}),
             _span(2, "execute_tool lookup_order", 1, {**tool, "error.type": "timeout", "gen_ai.tool.call.id": "call_1",
                                                       "gen_ai.agent.name": "support"}, failed=True),

@@ -52,6 +52,14 @@ def _level(raw) -> tuple[str, str]:
     return key, str(raw[key]).strip()
 
 
+def _replacement(deprecated, pattern: str, brief: str = "") -> str | None:
+    """The attribute to use instead: the renamed_to field, or a name in the text."""
+    if isinstance(deprecated, dict) and deprecated.get("renamed_to"):
+        return str(deprecated["renamed_to"])
+    match = re.search(pattern, json.dumps(deprecated) + " " + brief)
+    return match.group(1) if match else None
+
+
 def main(model_dir: str, deprecated_file: str | None = None) -> int:
     root = Path(model_dir)
     attributes: dict[str, dict] = {}
@@ -68,9 +76,7 @@ def main(model_dir: str, deprecated_file: str | None = None) -> int:
             if members:
                 entry["members"] = members
             if attr.get("deprecated"):
-                note = json.dumps(attr["deprecated"])
-                match = re.search(r"`([a-z_.]+)`", note)
-                entry["deprecated"] = {"replacement": match.group(1) if match else None}
+                entry["deprecated"] = {"replacement": _replacement(attr["deprecated"], r"`([a-z0-9_.]+)`")}
             attributes[attr["key"]] = entry
         for group in data.get("attribute_groups", []) or []:
             groups[group["id"]] = group.get("attributes", [])
@@ -84,12 +90,12 @@ def main(model_dir: str, deprecated_file: str | None = None) -> int:
             for attr in group.get("attributes", []) or []:
                 if "id" not in attr or attr["id"] in attributes:
                     continue
-                text = json.dumps(attr.get("deprecated", {})) + " " + str(attr.get("brief", ""))
-                match = re.search(r"(?:Replaced by|use|Use) `([a-z_.]+)`", text)
+                replacement = _replacement(attr.get("deprecated", {}), r"(?:Replaced by|use|Use) `([a-z0-9_.]+)`",
+                                           str(attr.get("brief", "")))
                 kind, members = _type(attr.get("type"))
                 attributes[attr["id"]] = {"type": kind, "brief": " ".join(str(attr.get("brief", "")).split()),
                                           "stability": "deprecated",
-                                          "deprecated": {"replacement": match.group(1) if match else None}}
+                                          "deprecated": {"replacement": replacement}}
     for key, value in CORE.items():
         attributes.setdefault(key, {**value, "stability": "stable"})
 
