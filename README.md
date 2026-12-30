@@ -87,7 +87,7 @@ brillq-signal conventions                                        # span types an
 Example output:
 
 ```text
-5 spans, 4 GenAI spans, coverage 88/100, 3 errors, 4 warnings (conventions v0.1.0).
+5 spans, 4 GenAI spans, coverage 89.5/100, 3 errors, 4 warnings (conventions v0.1.0).
   gen_ai.client.inference: 1
   gen_ai.execute_tool: 2
   gen_ai.invoke_agent.internal: 1
