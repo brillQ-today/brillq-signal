@@ -191,6 +191,7 @@ Ten small tools for people who build with AI agents. Each works on its own, has 
 | | |
 |---|---|
 | **Tests** | [run on GitHub](https://github.com/brillQ824/brillq-signal/actions/workflows/ci.yml) after every change and every week: Linux with Python 3.10 to 3.15, Windows and macOS with Python 3.13, together with checks of types and style |
+| **The family** | [one agent that uses all ten](https://github.com/brillQ824/brillQ/tree/main/integration): after every push this library [runs together with the nine others](https://github.com/brillQ824/brillq-signal/actions/workflows/family.yml) |
 | **Coverage** | [a public page](https://github.com/brillQ824/brillq-signal/tree/coverage) shows for every file which lines and branches the tests run |
 | **Security** | [SECURITY.md](SECURITY.md): what the library touches, its known limits, and how to report a vulnerability |
 | **Contributions** | [CONTRIBUTING.md](CONTRIBUTING.md): where to start, how to set up, and what we look for |

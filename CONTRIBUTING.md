@@ -42,7 +42,7 @@ python -m coverage combine
 python -m coverage report
 ```
 
-GitHub runs the same checks for every pull request, on Linux with Python 3.10 to 3.15 and on Windows and macOS with Python 3.13. The share of lines and branches that the tests run has to stay at 99% or more; the [coverage page](https://github.com/brillQ824/brillq-signal/tree/coverage) shows every file.
+GitHub runs the same checks for every pull request, on Linux with Python 3.10 to 3.15 and on Windows and macOS with Python 3.13, and runs the library [together with the nine others](https://github.com/brillQ824/brillQ/tree/main/integration). The share of lines and branches that the tests run has to stay at 99% or more; the [coverage page](https://github.com/brillQ824/brillq-signal/tree/coverage) shows every file.
 
 ## What we look for
 

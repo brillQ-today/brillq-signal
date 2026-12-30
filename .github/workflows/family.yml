@@ -1,0 +1,22 @@
+name: Family
+
+# This commit together with the nine other brillQ libraries: one agent that uses all ten, and what they have in common.
+# The tests are in the integration folder of https://github.com/brillQ824/brillQ
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: family-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  family:
+    uses: brillQ824/brillQ/.github/workflows/family.yml@main
+    with:
+      library: brillq-signal
