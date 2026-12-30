@@ -9,7 +9,7 @@ import os
 import sys
 
 from . import __version__
-from ._console import echo, run_cli
+from ._console import echo, report_option, run_cli, save_report
 from .lint import conventions, lint, load_spans
 
 
@@ -20,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("demo", help="a short tour on built-in sample data, no setup needed")
+    report_option(sub.add_parser("demo", help="a short tour on built-in sample data, no setup needed"))
     check = sub.add_parser("check", help="check one or more OTLP JSON exports")
     check.add_argument("files", nargs="+", help="OTLP JSON files (or JSON Lines of export requests)")
     fmt = check.add_mutually_exclusive_group()
@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--strict", action="store_true", help="also fail on warnings")
     check.add_argument("--min-coverage", type=float, default=0, help="fail below this coverage score")
     check.add_argument("--show-info", action="store_true", help="list info findings too")
+    report_option(check)
     sub.add_parser("conventions", help="show the bundled conventions version and span types")
     return parser
 
@@ -58,6 +59,10 @@ def _main(argv: list[str] | None = None) -> int:
         echo(f"brillq-signal: {error}", file=sys.stderr)
         return 2
     report = lint(spans)
+    if args.report:
+        from . import visual
+
+        save_report(args.report, visual.draw(report, spans), visual.html(report, spans))
     if args.json:
         echo(json.dumps(report.to_dict(), indent=2))
     elif args.markdown:

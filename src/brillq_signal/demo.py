@@ -11,6 +11,7 @@ from ._console import (
     heading,
     ok,
     paint,
+    save_report,
     say,
     table,
     title,
@@ -94,11 +95,12 @@ def _codes(report: Report) -> set[str]:
     return {finding.code for finding in report.findings}
 
 
-def run() -> int:
+def run(report: str | None = None) -> int:
     title(NAME, TAGLINE, "demo")
     say("A support agent is instrumented with OpenTelemetry. The traces arrive in the backend,")
     say("yet the dashboard cannot show the cost of a ticket, and failed tool calls are invisible.")
-    before = lint(spans_from_otlp(sample_trace(fixed=False)))
+    spans = spans_from_otlp(sample_trace(fixed=False))
+    before = lint(spans)
     after = lint(spans_from_otlp(sample_trace(fixed=True)))
 
     heading("The trace as recorded")
@@ -124,5 +126,9 @@ def run() -> int:
 
     verdict(f"From {before.coverage:.0f} to {after.coverage:.0f} out of 100: now the trace can answer what the ticket cost and what failed.")
     say(paint("Both traces were checked against the OpenTelemetry GenAI semantic conventions bundled with the tool.", "dim"))
+    if report:
+        from . import visual
+
+        save_report(report, visual.draw(before, spans), visual.html(before, spans))
     try_it("brillq-signal check your-traces.json", "brillq-signal check traces/*.json --strict --min-coverage 80")
     return 0

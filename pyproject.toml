@@ -8,8 +8,8 @@ version = "0.1.0"
 description = "Check that the telemetry of AI agents is complete and follows the OpenTelemetry GenAI semantic conventions: attributes, span names and kinds, deprecations, errors, token usage and trace structure."
 readme = "README.md"
 requires-python = ">=3.10"
-license = "Apache-2.0"
-license-files = ["LICENSE"]
+license = "Apache-2.0 AND OFL-1.1"
+license-files = ["LICENSE", "src/brillq_signal/assets/OFL.txt"]
 authors = [{ name = "brillQ sp. z o.o.", email = "hello@brillq.today" }]
 keywords = ["opentelemetry", "otel", "genai", "semantic conventions", "observability", "tracing", "agents", "llm", "lint"]
 classifiers = [
@@ -41,7 +41,7 @@ brillq-signal = "brillq_signal.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-brillq_signal = ["py.typed", "conventions.json"]
+brillq_signal = ["py.typed", "assets/*", "conventions.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

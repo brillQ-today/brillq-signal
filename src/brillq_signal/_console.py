@@ -1,13 +1,14 @@
 """Terminal output shared by the commands of this tool.
 
 Colour and symbols when the terminal can show them, plain text in pipes and
-files (NO_COLOR turns colour off, FORCE_COLOR turns it on). Also the entry
-wrapper: a welcome screen when no command is given, the built-in demo, and one
-line instead of a traceback when the input is wrong.
+files (NO_COLOR turns colour off, FORCE_COLOR turns it on). Also the visual
+report option, and the entry wrapper: a welcome screen when no command is given,
+the built-in demo, and one line instead of a traceback when the input is wrong.
 """
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import json
 import os
@@ -16,12 +17,17 @@ import sys
 import tempfile
 import textwrap
 from collections.abc import Callable, Iterator, Sequence
+from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, TextIO
 
-ACCENT = "cyan"
+if TYPE_CHECKING:
+    from ._stage import Stage
+
+ACCENT = "gold"
 SITE = "https://brillq.today"
 _CODES = {"bold": "1", "dim": "2", "red": "31", "green": "32", "yellow": "33", "blue": "34",
-          "magenta": "35", "cyan": "36"}
+          "magenta": "35", "cyan": "36", "gold": "38;5;178"}
 _SYMBOLS = {"ok": ("✓", "+"), "bad": ("✗", "x"), "warn": ("▲", "!"), "dot": ("•", "*"),
             "arrow": ("→", "->"), "full": ("█", "#"), "empty": ("░", "."), "rule": ("─", "-")}
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -37,7 +43,7 @@ def _windows_terminal() -> bool:
     try:
         import ctypes
 
-        kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        kernel = getattr(ctypes, "windll").kernel32  # noqa: B009  (only there on Windows, so type checkers elsewhere reject it)
         handle = kernel.GetStdHandle(-11)
         mode = ctypes.c_uint32()
         if not kernel.GetConsoleMode(handle, ctypes.byref(mode)):
@@ -47,7 +53,7 @@ def _windows_terminal() -> bool:
         return False
 
 
-def colour_on(stream: object | None = None) -> bool:
+def colour_on(stream: TextIO | None = None) -> bool:
     """Whether to write colour to the stream (standard output by default)."""
     if os.environ.get("NO_COLOR"):
         return False
@@ -55,7 +61,7 @@ def colour_on(stream: object | None = None) -> bool:
         return True
     stream = sys.stdout if stream is None else stream
     try:
-        if not stream.isatty() or os.environ.get("TERM") == "dumb":  # type: ignore[attr-defined]
+        if not stream.isatty() or os.environ.get("TERM") == "dumb":
             return False
     except Exception:
         return False
@@ -195,13 +201,31 @@ def welcome(name: str, version: str, tagline: str, commands: Sequence[tuple[str,
     return 0
 
 
-def echo(*values: object, sep: str = " ", end: str = "\n", file: object | None = None, flush: bool = False) -> None:
+def _painted(styles: Sequence[str], found: re.Match[str]) -> str:
+    return paint(found.group(0), *styles)
+
+
+def echo(*values: object, sep: str = " ", end: str = "\n", file: TextIO | None = None, flush: bool = False) -> None:
     """``print`` that colours level words (ERROR, WARNING, OK ...) on a terminal. JSON is left alone."""
     text = sep.join(str(v) for v in values)
     if file in (None, sys.stdout) and colour_on() and not (text.lstrip()[:1] in "{[" and text.rstrip()[-1:] in "}]"):
         for pattern, styles in _LEVELS:
-            text = pattern.sub(lambda m, s=styles: paint(m.group(0), *s), text)
-    print(text, end=end, file=file, flush=flush)  # type: ignore[arg-type]
+            text = pattern.sub(partial(_painted, styles), text)
+    print(text, end=end, file=file, flush=flush)
+
+
+def report_option(parser: argparse.ArgumentParser) -> None:
+    """Add ``--report FILE`` to a command."""
+    parser.add_argument("--report", metavar="FILE",
+                        help="save the result as a visual report: .html, or .svg for the picture alone "
+                             "(dark when the name ends in dark)")
+
+
+def save_report(target: str | Path, stage: Stage, html: str) -> None:
+    """Write the report and say where it is, on standard error so that JSON output stays clean."""
+    from ._stage import write
+
+    print(f"report saved to {write(target, stage, html)}", file=sys.stderr)
 
 
 def explain(error: BaseException) -> str:
@@ -231,10 +255,11 @@ def explain(error: BaseException) -> str:
 
 
 def run_cli(main: Callable[[list[str]], int], prog: str, argv: Sequence[str] | None = None,
-            intro: Callable[[], int] | None = None, demo: Callable[[], int] | None = None) -> int:
+            intro: Callable[[], int] | None = None, demo: Callable[[str | None], int] | None = None) -> int:
     """Run a command line entry point and answer bad input with a message instead of a traceback."""
     args = list(sys.argv[1:] if argv is None else argv)
     debug = prog.split("-")[0].upper() + "_DEBUG"
+    stream: Any
     for stream in (sys.stdout, sys.stderr):  # a character the output cannot show becomes "?", never an error
         with contextlib.suppress(Exception):
             if "utf" not in (getattr(stream, "encoding", "") or "").lower():
@@ -243,7 +268,10 @@ def run_cli(main: Callable[[list[str]], int], prog: str, argv: Sequence[str] | N
         if not args and intro is not None:
             return intro()
         if args[:1] == ["demo"] and demo is not None:
-            return demo()
+            parser = argparse.ArgumentParser(prog=f"{prog} demo", description="A short tour on built-in sample data, no setup needed.")
+            report_option(parser)
+            report = parser.parse_args(args[1:]).report
+            return demo(os.path.abspath(report) if report else None)
         return main(args)
     except KeyboardInterrupt:
         print(file=sys.stderr)
