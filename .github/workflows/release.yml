@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Absolute links in the description shown on PyPI
+      - name: Absolute links and the package name in the description shown on PyPI
         run: |
           python - <<'EOF'
           import os
@@ -50,8 +50,9 @@ jobs:
 
 
           readme = Path("README.md")
+          text = readme.read_text(encoding="utf-8").replace(f"git+https://github.com/{repo}", repo.split("/")[1])
           lines, inside = [], False
-          for line in readme.read_text(encoding="utf-8").split("\n"):
+          for line in text.split("\n"):
               if line.lstrip().startswith("```"):
                   inside = not inside
               elif not inside:
