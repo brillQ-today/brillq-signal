@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import json
+import os
 import sys
 
 from . import __version__
@@ -31,6 +33,15 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _expand(paths: list[str]) -> list[str]:
+    """The files, with patterns such as traces/*.json filled in: the shells of Windows leave that to the program."""
+    out: list[str] = []
+    for path in paths:
+        matches = sorted(glob.glob(path)) if glob.has_magic(path) and not os.path.exists(path) else []
+        out.extend(matches or [path])
+    return out
+
+
 def _main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "conventions":
@@ -41,7 +52,7 @@ def _main(argv: list[str] | None = None) -> int:
         return 0
     spans = []
     try:
-        for path in args.files:
+        for path in _expand(args.files):
             spans.extend(load_spans(path))
     except (OSError, ValueError) as error:
         echo(f"brillq-signal: {error}", file=sys.stderr)
@@ -53,7 +64,7 @@ def _main(argv: list[str] | None = None) -> int:
         echo(report.to_markdown())
     else:
         summary = report.summary()
-        echo(f"{summary['spans']} spans, {summary['genai_spans']} GenAI spans, coverage {report.coverage:.0f}/100, "
+        echo(f"{summary['spans']} spans, {summary['genai_spans']} GenAI spans, coverage {report.coverage:g}/100, "
               f"{summary['errors']} errors, {summary['warnings']} warnings (conventions {conventions()['version']}).")
         for name, count in sorted(report.by_type.items()):
             echo(f"  {name}: {count}")
