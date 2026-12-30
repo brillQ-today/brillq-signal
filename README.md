@@ -93,6 +93,8 @@ OpenTelemetry's checker is [weaver](https://github.com/open-telemetry/weaver) wi
 
 <p align="center">
   <picture>
+    <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/measured-phone-dark.svg">
+    <source media="(max-width: 700px)" srcset="docs/measured-phone-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/measured-dark.svg">
     <img src="docs/measured-light.svg" alt="438 of 443 problems that OpenTelemetry&#x27;s own checker finds are found here as well. Problems found (443 that OpenTelemetry&#x27;s checker reports): brillQ Signal 98.9%, a look at the attribute names alone 47.4%. Reported problems that hold (313 errors and warnings of brillQ Signal): by the checker or the documents 98.7%, by the checker alone 75.7%. Not checked: events, metrics and attributes outside GenAI. OpenTelemetry&#x27;s checker judges them too." width="100%">
   </picture>

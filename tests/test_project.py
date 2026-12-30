@@ -39,7 +39,8 @@ def test_links_lead_somewhere(name):
 def test_the_measured_figures_are_shown_as_they_are():
     picture = runpy.run_path(str(ROOT / "validation" / "picture.py"))
     for theme in ("light", "dark"):
-        assert read(f"docs/measured-{theme}.svg") == picture["draw"]().svg(theme), "python validation/picture.py draws it again"
+        for name, phone in (("measured", False), ("measured-phone", True)):
+            assert read(f"docs/{name}-{theme}.svg") == picture["draw"](phone).svg(theme), "python validation/picture.py draws it again"
     section = unescape(re.search(r"(?s)## 📏 Measured on data made by others\n.*?(?=\n## )", read("README.md"))[0]).replace('width="100%"', "")
     assert f"{picture['VERDICT']} {picture['describe']()}" in section
     percentages = re.compile(r"\d+(?:\.\d+)?%")
