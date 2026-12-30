@@ -115,9 +115,8 @@ def run(report: str | None = None) -> int:
         ("content-captured", warn, "chat model-x: the user's message is recorded in the trace, card number and all"),
         ("missing-service-name", warn, "no service.name on the resource, so the spans belong to no service"),
     ]
-    for code, show, text in problems:
-        if code in codes:
-            show(text)
+    for show, text in [(show, text) for code, show, text in problems if code in codes]:
+        show(text)
     say(paint(f"  {len(before.errors)} errors and {len(before.warnings)} warnings in 4 spans; `brillq-signal check` lists each one.", "dim"))
 
     heading("After fixing what the report names")

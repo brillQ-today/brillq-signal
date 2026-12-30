@@ -8,4 +8,8 @@ dist/
 .ruff_cache/
 .mypy_cache/
 .coverage
+.coverage.*
+coverage.json
+coverage-data/
+coverage-page/
 htmlcov/
