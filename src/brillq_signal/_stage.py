@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import math
 import random
+import re
 from collections.abc import Iterable, Sequence
 from html import escape
 from importlib import resources
@@ -29,6 +30,7 @@ _DARK = {"paper": "#1d2125", "card": "#262b30", "ink": "#f3f0e7", "soft": "#a3a9
 _FONTS = {"title": "'bq-title',Poppins,'Segoe UI',system-ui,sans-serif",
           "hand": "'bq-hand',Caveat,'Segoe Print','Bradley Hand',cursive",
           "mono": "'bq-mono','JetBrains Mono',ui-monospace,Menlo,Consolas,monospace"}
+_UNPRINTABLE = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ud800-\udfff\ufffe\uffff]")
 # Advance widths of the printable ASCII characters, in hundredths of the font size.
 _WIDTHS = {
     "hand": [24, 21, 24, 56, 45, 60, 56, 12, 33, 33, 36, 45, 20, 33, 20, 33, 45, 45, 45, 45, 45, 43, 47, 45, 45, 44,
@@ -316,9 +318,8 @@ class Stage:
 
 
 def printable(text: str) -> str:
-    """The text without the control characters that XML does not allow."""
-    return "".join(c if c in "\t\n" or (ord(c) >= 32 and not 0xD800 <= ord(c) <= 0xDFFF and ord(c) not in (0xFFFE, 0xFFFF)) else "�"
-                   for c in text)
+    """The text without control characters, broken characters and marks that turn the reading direction."""
+    return _UNPRINTABLE.sub("\ufffd", text)
 
 
 def _variables(colours: dict[str, str]) -> str:

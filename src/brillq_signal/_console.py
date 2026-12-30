@@ -31,6 +31,9 @@ _CODES = {"bold": "1", "dim": "2", "red": "31", "green": "32", "yellow": "33", "
 _SYMBOLS = {"ok": ("✓", "+"), "bad": ("✗", "x"), "warn": ("▲", "!"), "dot": ("•", "*"),
             "arrow": ("→", "->"), "full": ("█", "#"), "empty": ("░", "."), "rule": ("─", "-")}
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_STYLE = "|".join(sorted(["0", *_CODES.values()], key=len, reverse=True))
+# What a terminal obeys instead of showing: control characters, and marks that turn the reading direction.
+_ORDERS = re.compile(rf"(\x1b\[(?:{_STYLE})(?:;(?:{_STYLE}))*m)|[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 _LEVELS = [
     (re.compile(r"(?<![A-Za-z])(ERROR|FAILED|FAIL|REJECTED|DENY|DENIED|CRITICAL|INVALID)(?![A-Za-z])"), ("red", "bold")),
     (re.compile(r"(?<![A-Za-z])(WARNING|WARN|ASK|RELOCATED|MERGED|UNKNOWN)(?![A-Za-z])"), ("yellow",)),
@@ -95,8 +98,15 @@ def clip(text: str, limit: int = 90) -> str:
     return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
 
 
+def harmless(text: str) -> str:
+    """The text with everything that a terminal would obey written out (an escape character as \\u001b), so that
+    input can never move the cursor, change the window or hide words. The colours of this module stay."""
+    colours = colour_on()
+    return _ORDERS.sub(lambda found: found[0] if found[1] and colours else f"\\u{ord(found[0][0]):04x}{found[0][1:]}", text)
+
+
 def say(text: object = "") -> None:
-    print(text)
+    print(harmless(str(text)))
 
 
 def title(name: str, tagline: str, label: str = "") -> None:
@@ -207,7 +217,7 @@ def _painted(styles: Sequence[str], found: re.Match[str]) -> str:
 
 def echo(*values: object, sep: str = " ", end: str = "\n", file: TextIO | None = None, flush: bool = False) -> None:
     """``print`` that colours level words (ERROR, WARNING, OK ...) on a terminal. JSON is left alone."""
-    text = sep.join(str(v) for v in values)
+    text = harmless(sep.join(str(v) for v in values))
     if file in (None, sys.stdout) and colour_on() and not (text.lstrip()[:1] in "{[" and text.rstrip()[-1:] in "}]"):
         for pattern, styles in _LEVELS:
             text = pattern.sub(partial(_painted, styles), text)
@@ -225,7 +235,7 @@ def save_report(target: str | Path, stage: Stage, html: str) -> None:
     """Write the report and say where it is, on standard error so that JSON output stays clean."""
     from ._stage import write
 
-    print(f"report saved to {write(target, stage, html)}", file=sys.stderr)
+    echo(f"report saved to {write(target, stage, html)}", file=sys.stderr)
 
 
 def explain(error: BaseException) -> str:
@@ -284,7 +294,7 @@ def run_cli(main: Callable[[list[str]], int], prog: str, argv: Sequence[str] | N
         if os.environ.get(debug):
             raise
         message = explain(error)
-        print(f"{prog}: {message}", file=sys.stderr)
+        echo(f"{prog}: {message}", file=sys.stderr)
         if message.startswith("the input does not have the expected structure"):
             print(f"{prog}: set {debug}=1 to see the full error", file=sys.stderr)
         return 2

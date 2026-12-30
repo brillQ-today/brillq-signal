@@ -83,6 +83,27 @@ def test_every_mark_is_drawn_with_hostile_text():
     check(stage, page(stage, [(EVIL, EVIL)], [section(EVIL, grid([EVIL, "b"], rows)), section("text", listing(EVIL))], "brillq-signal"))
 
 
+def test_marks_in_all_their_forms():
+    stage = Stage(400, 300, "title", "description")
+    stage.path("M0 0L9 9", dashed="4 3")
+    stage.path("M0 0L9 9Z", fill="gold")
+    stage.line((0, 0), (50, 50), twice=True)
+    stage.area([(0, 0), (9, 0), (9, 9)], "goldtext")
+    stage.dot((5, 5), 3, outline="ink")
+    stage.dot((5, 5), 3)
+    stage.ring((50, 50), 20, share=0.4)
+    assert stage.thread((0, 0), (90, 90)) == (90, 90)
+    assert stage.thread((0, 0), (90, 90), pulse=False) == (90, 90)
+    snapped = stage.thread((0, 0), (90, 90), broken=0.5)
+    assert 0 < snapped[0] < 90 and 0 < snapped[1] < 90
+    plain = stage.heading("Test", "A verdict", "words that are not in it")
+    assert stage.heading("Test", "A verdict", under="a line below it") > plain
+    check(stage, page(stage, [], [], "brillq-signal"))
+    bare = Stage(400, 300, "title", "description")
+    bare.box(10, 10, 80, 40, fill="none")
+    assert bare.svg("light").count("<rect") == 1  # the sheet, and nothing over what lies below the box
+
+
 def test_long_tables_say_how_much_they_leave_out():
     html = grid(["a"], [[cell(n)] for n in range(25)], limit=10)
     assert html.count("<tr>") == 12 and "15 more" in html
@@ -97,6 +118,11 @@ def test_text_is_measured_cut_and_wrapped():
     lines = wrap("one two three four five six seven eight", 90, 16, lines=2)
     assert len(lines) == 2 and all(text_width(line, 16) <= 100 for line in lines)
     assert "\x00" not in printable("a\x00b") and printable("a\ud800b").encode("utf-8")
+
+
+def test_text_that_would_turn_the_page_around():
+    assert _stage.printable("a\u202eb\x1bc\x85d\tè שלום\n") == "a\ufffdb\ufffdc\ufffdd\tè שלום\n"
+    assert "\u202e" not in cell("fdp\u202e.exe")
 
 
 def test_the_picture_moves_only_for_people_who_want_it():
