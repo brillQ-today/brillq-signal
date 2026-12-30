@@ -1,0 +1,705 @@
+{
+ "versions": {
+  "weaver": "v0.28.0",
+  "semantic-conventions-genai": "d0e74ba6c48bcc4ded473b1828a8212f06b23753",
+  "semantic-conventions-conformance": "00c0e86daae738ccb8b67e4ab2fac13111ead42e"
+ },
+ "figures": {
+  "development": {
+   "packages": [
+    "logfire-anthropic",
+    "logfire-claude_agent_sdk",
+    "logfire-google_genai",
+    "logfire-langchain",
+    "logfire-litellm",
+    "logfire-mcp_v2",
+    "openllmetry-agno",
+    "openllmetry-alephalpha",
+    "openllmetry-anthropic",
+    "openllmetry-bedrock",
+    "openllmetry-crewai",
+    "openllmetry-google-generativeai",
+    "openllmetry-haystack",
+    "openllmetry-litellm",
+    "openllmetry-llamaindex",
+    "openllmetry-openai-agents",
+    "openllmetry-replicate",
+    "openllmetry-voyageai",
+    "otel-genai-anthropic",
+    "otel-genai-bedrock",
+    "otel-genai-llama-index",
+    "otel-genai-ollama",
+    "otel-genai-openai",
+    "otel-genai-portkey",
+    "otel-genai-qwen-agent",
+    "otel-genai-qwenpaw",
+    "pydantic-ai"
+   ],
+   "spans": 6209,
+   "different spans": 5147,
+   "problems of the checker": {
+    "all": {
+     "found": 404,
+     "of": 412
+    },
+    "by kind": {
+     "content": {
+      "found": 10,
+      "of": 10
+     },
+     "error": {
+      "found": 13,
+      "of": 13
+     },
+     "missing attribute": {
+      "found": 176,
+      "of": 181
+     },
+     "name of an attribute": {
+      "found": 138,
+      "of": 138
+     },
+     "name of the span": {
+      "found": 19,
+      "of": 22
+     },
+     "status": {
+      "found": 7,
+      "of": 7
+     },
+     "type": {
+      "found": 7,
+      "of": 7
+     },
+     "value": {
+      "found": 34,
+      "of": 34
+     }
+    },
+    "by package": {
+     "logfire-anthropic": {
+      "found": 14,
+      "of": 14
+     },
+     "logfire-claude_agent_sdk": {
+      "found": 13,
+      "of": 13
+     },
+     "logfire-google_genai": {
+      "found": 15,
+      "of": 15
+     },
+     "logfire-langchain": {
+      "found": 19,
+      "of": 19
+     },
+     "logfire-litellm": {
+      "found": 15,
+      "of": 15
+     },
+     "logfire-mcp_v2": {
+      "found": 1,
+      "of": 1
+     },
+     "openllmetry-agno": {
+      "found": 1,
+      "of": 1
+     },
+     "openllmetry-alephalpha": {
+      "found": 5,
+      "of": 5
+     },
+     "openllmetry-anthropic": {
+      "found": 19,
+      "of": 19
+     },
+     "openllmetry-bedrock": {
+      "found": 24,
+      "of": 24
+     },
+     "openllmetry-crewai": {
+      "found": 14,
+      "of": 14
+     },
+     "openllmetry-google-generativeai": {
+      "found": 10,
+      "of": 10
+     },
+     "openllmetry-haystack": {
+      "found": 4,
+      "of": 4
+     },
+     "openllmetry-litellm": {
+      "found": 11,
+      "of": 11
+     },
+     "openllmetry-llamaindex": {
+      "found": 14,
+      "of": 14
+     },
+     "openllmetry-openai-agents": {
+      "found": 26,
+      "of": 31
+     },
+     "openllmetry-replicate": {
+      "found": 3,
+      "of": 3
+     },
+     "openllmetry-voyageai": {
+      "found": 28,
+      "of": 28
+     },
+     "otel-genai-anthropic": {
+      "found": 9,
+      "of": 9
+     },
+     "otel-genai-bedrock": {
+      "found": 17,
+      "of": 18
+     },
+     "otel-genai-llama-index": {
+      "found": 11,
+      "of": 13
+     },
+     "otel-genai-ollama": {
+      "found": 11,
+      "of": 11
+     },
+     "otel-genai-openai": {
+      "found": 23,
+      "of": 23
+     },
+     "otel-genai-portkey": {
+      "found": 9,
+      "of": 9
+     },
+     "otel-genai-qwen-agent": {
+      "found": 8,
+      "of": 8
+     },
+     "otel-genai-qwenpaw": {
+      "found": 8,
+      "of": 8
+     },
+     "pydantic-ai": {
+      "found": 72,
+      "of": 72
+     }
+    },
+    "not found": [
+     {
+      "package": "openllmetry-openai-agents",
+      "operation": "realtime",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.response.finish_reasons",
+      "spans": 2022,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "openllmetry-openai-agents",
+      "operation": "realtime",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.response.model",
+      "spans": 4,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "openllmetry-openai-agents",
+      "operation": "realtime",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.usage.input_tokens",
+      "spans": 2019,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "openllmetry-openai-agents",
+      "operation": "realtime",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.usage.output_tokens",
+      "spans": 2019,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "openllmetry-openai-agents",
+      "operation": "realtime",
+      "kind": "missing attribute",
+      "attribute": "server.address",
+      "spans": 2022,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "otel-genai-bedrock",
+      "operation": "invoke_workflow",
+      "kind": "name of the span",
+      "attribute": "",
+      "spans": 2,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "otel-genai-llama-index",
+      "operation": "execute_tool",
+      "kind": "name of the span",
+      "attribute": "",
+      "spans": 1,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "otel-genai-llama-index",
+      "operation": "invoke_workflow",
+      "kind": "name of the span",
+      "attribute": "",
+      "spans": 1,
+      "the documents bear it out": "no"
+     }
+    ]
+   },
+   "problems of brillQ Signal": {
+    "all": {
+     "by the checker": 296,
+     "by the documents only": 99,
+     "open": 9,
+     "against the documents": 0,
+     "of": 404
+    },
+    "by kind": {
+     "content": {
+      "by the checker": 10,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 10
+     },
+     "error": {
+      "by the checker": 13,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 13
+     },
+     "kind of the span": {
+      "by the checker": 0,
+      "by the documents only": 6,
+      "open": 0,
+      "against the documents": 0,
+      "of": 6
+     },
+     "missing attribute": {
+      "by the checker": 173,
+      "by the documents only": 86,
+      "open": 9,
+      "against the documents": 0,
+      "of": 268
+     },
+     "name of an attribute": {
+      "by the checker": 57,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 57
+     },
+     "name of the span": {
+      "by the checker": 19,
+      "by the documents only": 7,
+      "open": 0,
+      "against the documents": 0,
+      "of": 26
+     },
+     "status": {
+      "by the checker": 7,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 7
+     },
+     "type": {
+      "by the checker": 7,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 7
+     },
+     "value": {
+      "by the checker": 10,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 10
+     }
+    },
+    "not decided": [
+     {
+      "package": "logfire-google_genai",
+      "operation": "chat",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 1
+     },
+     {
+      "package": "logfire-litellm",
+      "operation": "chat",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 4
+     },
+     {
+      "package": "openllmetry-anthropic",
+      "operation": "chat",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 52
+     },
+     {
+      "package": "openllmetry-anthropic",
+      "operation": "text_completion",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 2
+     },
+     {
+      "package": "openllmetry-voyageai",
+      "operation": "embeddings",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 2
+     },
+     {
+      "package": "otel-genai-bedrock",
+      "operation": "chat",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 22
+     },
+     {
+      "package": "otel-genai-openai",
+      "operation": "embeddings",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 1
+     },
+     {
+      "package": "otel-genai-portkey",
+      "operation": "chat",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 5
+     },
+     {
+      "package": "pydantic-ai",
+      "operation": "chat",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 5
+     }
+    ]
+   }
+  },
+  "published": {
+   "packages": [
+    "logfire-anthropic_bedrock",
+    "logfire-llm_request_errors",
+    "logfire-openai",
+    "logfire-openai_agents",
+    "logfire-openai_stream_errors",
+    "openllmetry-cohere",
+    "openllmetry-groq",
+    "openllmetry-langchain",
+    "openllmetry-mcp",
+    "openllmetry-mistralai",
+    "openllmetry-ollama",
+    "openllmetry-openai",
+    "openllmetry-pinecone",
+    "openllmetry-sagemaker",
+    "openllmetry-together",
+    "openllmetry-traceloop-sdk",
+    "openllmetry-writer",
+    "otel-genai-agno",
+    "otel-genai-claude-agent-sdk",
+    "otel-genai-crewai",
+    "otel-genai-dspy",
+    "otel-genai-langchain",
+    "otel-genai-openai-agents",
+    "otel-genai-smolagents",
+    "otel-google-genai"
+   ],
+   "spans": 6937,
+   "different spans": 3390,
+   "problems of the checker": {
+    "all": {
+     "found": 438,
+     "of": 443
+    },
+    "by kind": {
+     "content": {
+      "found": 6,
+      "of": 6
+     },
+     "error": {
+      "found": 3,
+      "of": 4
+     },
+     "missing attribute": {
+      "found": 161,
+      "of": 161
+     },
+     "name of an attribute": {
+      "found": 210,
+      "of": 210
+     },
+     "name of the span": {
+      "found": 17,
+      "of": 21
+     },
+     "type": {
+      "found": 5,
+      "of": 5
+     },
+     "value": {
+      "found": 36,
+      "of": 36
+     }
+    },
+    "by package": {
+     "logfire-anthropic_bedrock": {
+      "found": 5,
+      "of": 5
+     },
+     "logfire-llm_request_errors": {
+      "found": 7,
+      "of": 7
+     },
+     "logfire-openai": {
+      "found": 31,
+      "of": 31
+     },
+     "logfire-openai_agents": {
+      "found": 11,
+      "of": 11
+     },
+     "logfire-openai_stream_errors": {
+      "found": 8,
+      "of": 8
+     },
+     "openllmetry-cohere": {
+      "found": 30,
+      "of": 30
+     },
+     "openllmetry-groq": {
+      "found": 9,
+      "of": 9
+     },
+     "openllmetry-langchain": {
+      "found": 47,
+      "of": 47
+     },
+     "openllmetry-mcp": {
+      "found": 2,
+      "of": 2
+     },
+     "openllmetry-mistralai": {
+      "found": 8,
+      "of": 8
+     },
+     "openllmetry-ollama": {
+      "found": 9,
+      "of": 9
+     },
+     "openllmetry-openai": {
+      "found": 48,
+      "of": 48
+     },
+     "openllmetry-pinecone": {
+      "found": 12,
+      "of": 12
+     },
+     "openllmetry-sagemaker": {
+      "found": 1,
+      "of": 1
+     },
+     "openllmetry-together": {
+      "found": 16,
+      "of": 16
+     },
+     "openllmetry-traceloop-sdk": {
+      "found": 39,
+      "of": 40
+     },
+     "openllmetry-writer": {
+      "found": 37,
+      "of": 37
+     },
+     "otel-genai-agno": {
+      "found": 17,
+      "of": 18
+     },
+     "otel-genai-claude-agent-sdk": {
+      "found": 8,
+      "of": 8
+     },
+     "otel-genai-crewai": {
+      "found": 8,
+      "of": 8
+     },
+     "otel-genai-dspy": {
+      "found": 15,
+      "of": 15
+     },
+     "otel-genai-langchain": {
+      "found": 21,
+      "of": 22
+     },
+     "otel-genai-openai-agents": {
+      "found": 9,
+      "of": 11
+     },
+     "otel-genai-smolagents": {
+      "found": 8,
+      "of": 8
+     },
+     "otel-google-genai": {
+      "found": 32,
+      "of": 32
+     }
+    },
+    "not found": [
+     {
+      "package": "openllmetry-traceloop-sdk",
+      "operation": "none",
+      "kind": "error",
+      "attribute": "",
+      "spans": 6,
+      "the documents bear it out": "open"
+     },
+     {
+      "package": "otel-genai-agno",
+      "operation": "invoke_workflow",
+      "kind": "name of the span",
+      "attribute": "",
+      "spans": 71,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "otel-genai-langchain",
+      "operation": "invoke_workflow",
+      "kind": "name of the span",
+      "attribute": "",
+      "spans": 179,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "otel-genai-openai-agents",
+      "operation": "invoke_agent",
+      "kind": "name of the span",
+      "attribute": "",
+      "spans": 3,
+      "the documents bear it out": "no"
+     },
+     {
+      "package": "otel-genai-openai-agents",
+      "operation": "invoke_workflow",
+      "kind": "name of the span",
+      "attribute": "",
+      "spans": 9,
+      "the documents bear it out": "no"
+     }
+    ]
+   },
+   "problems of brillQ Signal": {
+    "all": {
+     "by the checker": 237,
+     "by the documents only": 72,
+     "open": 4,
+     "against the documents": 0,
+     "of": 313
+    },
+    "by kind": {
+     "content": {
+      "by the checker": 6,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 6
+     },
+     "error": {
+      "by the checker": 3,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 3
+     },
+     "kind of the span": {
+      "by the checker": 0,
+      "by the documents only": 5,
+      "open": 0,
+      "against the documents": 0,
+      "of": 5
+     },
+     "missing attribute": {
+      "by the checker": 161,
+      "by the documents only": 67,
+      "open": 4,
+      "against the documents": 0,
+      "of": 232
+     },
+     "name of an attribute": {
+      "by the checker": 39,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 39
+     },
+     "name of the span": {
+      "by the checker": 17,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 17
+     },
+     "type": {
+      "by the checker": 5,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 5
+     },
+     "value": {
+      "by the checker": 6,
+      "by the documents only": 0,
+      "open": 0,
+      "against the documents": 0,
+      "of": 6
+     }
+    },
+    "not decided": [
+     {
+      "package": "openllmetry-langchain",
+      "operation": "chat",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 5
+     },
+     {
+      "package": "otel-genai-dspy",
+      "operation": "embeddings",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 22
+     },
+     {
+      "package": "otel-genai-langchain",
+      "operation": "chat",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 64
+     },
+     {
+      "package": "otel-genai-langchain",
+      "operation": "text_completion",
+      "kind": "missing attribute",
+      "attribute": "gen_ai.request.model",
+      "spans": 12
+     }
+    ]
+   }
+  }
+ }
+}

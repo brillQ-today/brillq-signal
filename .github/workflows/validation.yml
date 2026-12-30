@@ -1,0 +1,39 @@
+name: Validation
+
+# Measures the library again on the data that others made and labelled, and fails when a figure differs from
+# validation/results.json. Every source is pinned, so the figures change only with the code.
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "validation/**", "pyproject.toml", ".github/workflows/validation.yml"]
+  schedule:
+    - cron: "52 3 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: The figures of validation/results.json, measured again
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install -e . -r validation/requirements.txt
+      - name: Measure
+        run: |
+          set -o pipefail
+          result=0
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          python validation/run.py --check | tee -a "$GITHUB_STEP_SUMMARY" || result=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"

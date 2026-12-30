@@ -1,0 +1,7 @@
+# How the checker receives the spans: OTLP over gRPC. The checker itself and the conventions are downloaded by run.py.
+grpcio==1.86.1
+opentelemetry-proto==1.46.2
+
+# What these packages need, pinned so that the figures stay the same.
+protobuf==7.37.1
+typing-extensions==4.16.0

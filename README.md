@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://github.com/brillQ824/brillq-signal/actions/workflows/ci.yml"><img alt="Status of the tests on Linux, macOS and Windows" src="https://img.shields.io/github/actions/workflow/status/brillQ824/brillq-signal/ci.yml?branch=main&style=flat-square&labelColor=2A2F35&logo=github&logoColor=white&label=tests%20on%20Linux%20%C2%B7%20macOS%20%C2%B7%20Windows"></a>
   <a href="https://github.com/brillQ824/brillq-signal/tree/coverage"><img alt="Share of the code that the tests run" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FbrillQ824%2Fbrillq-signal%2Fcoverage%2Fbadge.json&style=flat-square&labelColor=2A2F35"></a>
+  <a href="validation/README.md"><img alt="Status of the measurement on data made by others" src="https://img.shields.io/github/actions/workflow/status/brillQ824/brillq-signal/validation.yml?branch=main&style=flat-square&labelColor=2A2F35&logo=github&logoColor=white&label=measured%20on%20data%20of%20others"></a>
   <br>
   <img alt="Python 3.10 or newer" src="https://img.shields.io/badge/python-3.10%2B-C9971C?style=flat-square&labelColor=2A2F35&logo=python&logoColor=white">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-C9971C?style=flat-square&labelColor=2A2F35">
@@ -23,6 +24,7 @@
   <a href="#-quick-start">Quick start</a> ·
   <a href="#-every-result-is-a-picture">Pictures and reports</a> ·
   <a href="#-side-by-side">Side by side</a> ·
+  <a href="#-measured-on-data-made-by-others">Measured</a> ·
   <a href="#-usage">Usage</a> ·
   <a href="#-the-brillq-family">The brillQ family</a>
 </p>
@@ -85,7 +87,24 @@ brillq-signal demo --report demo.html
 | Fails a build | — | ✅ | ✅, also below a score |
 | Checks events and metrics | — | ✅ | — |
 
-OpenTelemetry's checker is [weaver](https://github.com/open-telemetry/weaver) with the rules of the [conformance project](https://github.com/open-telemetry/semantic-conventions-conformance). It receives a stream of telemetry and suits those who write instrumentations.
+OpenTelemetry's checker is [weaver](https://github.com/open-telemetry/weaver) with the rules of the [conformance project](https://github.com/open-telemetry/semantic-conventions-conformance). It receives a stream of telemetry and suits those who write instrumentations. [Both tools read the same spans](#-measured-on-data-made-by-others) in our measurement.
+
+## 📏 Measured on data made by others
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/measured-dark.svg">
+    <img src="docs/measured-light.svg" alt="438 of 443 problems that OpenTelemetry&#x27;s own checker finds are found here as well. Problems found (443 that OpenTelemetry&#x27;s checker reports): brillQ Signal 98.9%, a look at the attribute names alone 47.4%. Reported problems that hold (313 errors and warnings of brillQ Signal): by the checker or the documents 98.7%, by the checker alone 75.7%. Not checked: events, metrics and attributes outside GenAI. OpenTelemetry&#x27;s checker judges them too." width="100%">
+  </picture>
+</p>
+
+OpenTelemetry has a [checker of its own](https://github.com/open-telemetry/weaver) for telemetry, and [rules for GenAI spans](https://github.com/open-telemetry/semantic-conventions-conformance) to go with it. Both tools read the same 13,146 spans, recorded from the test suites of [OpenTelemetry's](https://github.com/open-telemetry/opentelemetry-python-genai) instrumentations, [OpenLLMetry](https://github.com/traceloop/openllmetry), [Logfire](https://github.com/pydantic/logfire) and [Pydantic AI](https://github.com/pydantic/pydantic-ai). One half of the packages served to find mistakes in the library; the figures are from the other half.
+
+- **What the checker finds, brillQ Signal finds.** 438 of 443 problems, from old attribute names to messages that break their schema. Four of the other five are span names that are right by the text of the conventions.
+- **What it reports holds.** The checker confirms 237 of its 313 errors and warnings, and the documents of the conventions 72 more, such as missing token counts of an agent. Four cannot be decided from the span, and none is wrong.
+- **What it leaves to the checker** are events, metrics and attributes outside GenAI. brillQ Signal reads a file in a second or two, with nothing to download or to set up. More in [validation/README.md](validation/README.md).
+
+brillQ ran the measurement; the data and the labels are the work of others. [GitHub repeats it](https://github.com/brillQ824/brillq-signal/actions/workflows/validation.yml) after every change of the code, and so can you: `python validation/run.py --check`. If you try the library on data of your own, [tell us what came out](https://github.com/brillQ824/brillq-signal/issues/new?template=2-measurement.yml), good or bad.
 
 ## 💡 In plain words
 
