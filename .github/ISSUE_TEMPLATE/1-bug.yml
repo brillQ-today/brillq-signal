@@ -1,0 +1,38 @@
+name: Something is wrong
+description: The library does something else than it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. A single span in OTLP JSON, with made-up values, is usually enough.
+
+        Please use made-up data. A security problem does not belong here: [SECURITY.md](https://github.com/brillQ824/brillq-signal/blob/main/SECURITY.md) says how to report it.
+  - type: textarea
+    id: example
+    attributes:
+      label: The smallest example that shows it
+      description: The input and the command or code.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happens
+      description: The output, the whole error message, or a picture.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit, Python and system
+      placeholder: 0.1.0, Python 3.13, Windows 11
+    validations:
+      required: true

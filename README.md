@@ -186,6 +186,16 @@ Ten small tools for people who build with AI agents. Each works on its own, has 
 | **brillQ Signal** | checks agent traces against the OpenTelemetry conventions |
 | [brillQ Culprit](https://github.com/brillQ824/brillq-culprit) | finds the step that broke a failed run |
 
+## 🤝 Quality, security and contributions
+
+| | |
+|---|---|
+| **Tests** | [run on GitHub](https://github.com/brillQ824/brillq-signal/actions/workflows/ci.yml) after every change and every week: Linux with Python 3.10 to 3.15, Windows and macOS with Python 3.13, together with checks of types and style |
+| **Coverage** | [a public page](https://github.com/brillQ824/brillq-signal/tree/coverage) shows for every file which lines and branches the tests run |
+| **Security** | [SECURITY.md](SECURITY.md): what the library touches, its known limits, and how to report a vulnerability |
+| **Contributions** | [CONTRIBUTING.md](CONTRIBUTING.md): where to start, how to set up, and what we look for |
+| **Citation** | [CITATION.cff](CITATION.cff), also behind "Cite this repository" on GitHub |
+
 ## 📄 Licence
 
 Apache License 2.0. Copyright 2026 brillQ sp. z o.o. The fonts in the reports (Poppins, Caveat, JetBrains Mono) are under the SIL Open Font License 1.1. The bundled conventions data is derived from the OpenTelemetry semantic conventions, Apache License 2.0, copyright The OpenTelemetry Authors.

@@ -1,0 +1,48 @@
+name: Results of your own measurement
+description: You tried the library on data of your own, or repeated one of our measurements.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good and bad results are equally welcome. What counts is that somebody else can follow how they came about.
+  - type: textarea
+    id: data
+    attributes:
+      label: The data
+      description: Where it comes from, how much there is, and its licence or a link. If it is confidential, describe it.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How you ran it
+      description: Commands or code, the version or commit, and every setting you changed.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What came out
+      description: The figures, and a few examples of what went wrong.
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Your connection to brillQ
+      description: Results from people without one are worth the most, and we say which is which.
+      options:
+        - None
+        - I work for or with brillQ
+    validations:
+      required: true
+  - type: dropdown
+    id: quote
+    attributes:
+      label: May we quote the results?
+      options:
+        - Yes, with a link to this issue
+        - Please ask me first
+        - "No"
+    validations:
+      required: true
