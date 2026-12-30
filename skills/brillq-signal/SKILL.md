@@ -24,3 +24,13 @@ compatibility: Requires Python 3.10+ and the brillq-signal package (pip install 
 
 - `brillq-signal conventions` lists span types and name templates.
 - Use `make_span` and `lint_span` in unit tests of custom instrumentation.
+
+## Show the result to a person
+
+Save it as a page with a picture on top, one file that works offline, and give the person its path:
+
+```bash
+brillq-signal check traces.json --report traces.html
+```
+
+A name ending in `.svg` saves the picture alone.

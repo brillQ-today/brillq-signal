@@ -1,29 +1,86 @@
 <p align="center">
-  <img src="docs/banner.png" alt="brillQ Signal" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/result-dark.svg">
+    <img src="docs/result-light.svg" alt="A trace of a support agent with its present and missing attributes and its score out of 100" width="100%">
+  </picture>
+</p>
+
+<h1 align="center">brillQ Signal</h1>
+
+<p align="center"><b>Can your agent traces say what a run cost and why it failed?</b></p>
+
+<p align="center">
+  <img alt="Python 3.10 or newer" src="https://img.shields.io/badge/python-3.10%2B-C9971C?style=flat-square&labelColor=2A2F35&logo=python&logoColor=white">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-C9971C?style=flat-square&labelColor=2A2F35">
+  <img alt="Tested on Linux, macOS and Windows" src="https://img.shields.io/badge/tested%20on-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-C9971C?style=flat-square&labelColor=2A2F35">
+  <img alt="conventions: OpenTelemetry GenAI" src="https://img.shields.io/badge/conventions-OpenTelemetry%20GenAI-C9971C?style=flat-square&labelColor=2A2F35">
+  <a href="LICENSE"><img alt="Licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-C9971C?style=flat-square&labelColor=2A2F35"></a>
 </p>
 
 <p align="center">
-  <b>Can your agent traces say what a run cost and why it failed?</b>
-</p>
-
-<p align="center">
-  <img alt="Python 3.10 or newer" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
-  <a href="LICENSE"><img alt="Licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-D22128?logo=apache&logoColor=white"></a>
-  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-2EA043">
-  <img alt="Tested on Linux, macOS and Windows" src="https://img.shields.io/badge/tested%20on-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-0969DA?logo=githubactions&logoColor=white">
-  <img alt="conventions: OpenTelemetry GenAI" src="https://img.shields.io/badge/conventions-OpenTelemetry%20GenAI-1B9AAA">
-</p>
-
-<p align="center">
-  <a href="#-what-it-does">What it does</a> ·
   <a href="#-quick-start">Quick start</a> ·
+  <a href="#-every-result-is-a-picture">Pictures and reports</a> ·
+  <a href="#-side-by-side">Side by side</a> ·
   <a href="#-usage">Usage</a> ·
-  <a href="#-agent-skill">Agent Skill</a>
+  <a href="#-the-brillq-family">The brillQ family</a>
 </p>
 
+<table>
+  <tr>
+    <td width="50%" valign="top"><b>📋 Checks every GenAI span</b><br>Required and recommended attributes, types, values, names and kinds, by the official conventions.</td>
+    <td width="50%" valign="top"><b>🗓️ Knows the old names</b><br>Deprecated and misspelled attributes come with the name that replaces them.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>🔒 Finds recorded conversations</b><br>Message content that lands in the trace is reported before it becomes a privacy problem.</td>
+    <td width="50%" valign="top"><b>📈 One score for CI</b><br>Coverage from 0 to 100, so good instrumentation stays good.</td>
+  </tr>
+</table>
+
+## 🚀 Quick start
+
+```bash
+pip install brillq-signal
+brillq-signal demo
+```
+
 <p align="center">
-  <sub>Python library and command line tool by <a href="https://brillq.today">brillQ</a></sub>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/demo-dark.svg">
+    <img src="docs/demo-light.svg" alt="brillq-signal demo: the command is typed, then its real output appears" width="100%">
+  </picture>
 </p>
+
+The demo runs in about a second on built-in sample data, with no API key, no network and no configuration, and the animation shows its real output. Both traces are examples; they are checked against the conventions bundled with the tool. If the command is not found, `python -m brillq_signal demo` does the same.
+
+## 🎨 Every result is a picture
+
+`--report FILE` saves the result as a page you can send to anyone: the animated picture first, then the details in tables. It is one file that works offline, runs no scripts, loads nothing and follows the light or dark setting of the reader. A name ending in `.svg` saves the picture alone, ready for a README or a pull request.
+
+```bash
+brillq-signal check traces.json --report traces.html
+brillq-signal demo --report demo.html
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/more-dark.svg">
+    <img src="docs/more-light.svg" alt="The same agent with complete spans." width="100%">
+  </picture>
+</p>
+
+<p align="center"><sub>The same agent with complete spans. Both pictures on this page are drawn by the tool from a real result.</sub></p>
+
+## 🆚 Side by side
+
+| | Looking at a trace viewer | Checking that the OTLP file is valid | brillQ Signal |
+|---|:---:|:---:|:---:|
+| Shows single spans | ✅ | — | ✅ |
+| Reports attributes that are missing | — | — | ✅ |
+| Reports deprecated names and their replacement | — | — | ✅ |
+| Reports failed spans without an error type | — | — | ✅ |
+| Reports recorded message content | — | — | ✅ |
+| Gives a score and fails a build | — | fails a build | ✅ |
+| Works on a file, without a backend | — | ✅ | ✅ |
 
 ## 💡 In plain words
 
@@ -49,19 +106,6 @@ What it checks in every GenAI span:
 It ends with a coverage score from 0 to 100 (60% required attributes, 40% recommended ones), so instrumentation quality can be tracked and enforced in CI.
 
 The conventions are bundled as data generated from the official [semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) repository, release v0.1.0 (127 attributes, 17 span types, 11 refinements). `tools/build_conventions.py` regenerates the data for a newer release.
-
-## 🚀 Quick start
-
-<p align="center">
-  <img src="docs/demo.gif" alt="brillq-signal demo: the command is typed, then its real output appears" width="100%">
-</p>
-
-```bash
-pip install brillq-signal
-brillq-signal demo
-```
-
-That is all it takes to see it work. The demo runs in about a second on built-in sample data, with no API key, no network and no configuration, and the animation above shows its real output. Both traces are examples; they are checked against the conventions bundled with the tool. If the command is not found, `python -m brillq_signal demo` does the same.
 
 ## 📦 Install
 
@@ -120,12 +164,29 @@ def test_my_chat_span():
 ## ⚠️ Limitations
 
 - Conditional requirements are checked where the condition can be read from the span (an error status, `server.address` set); the others cannot be judged from telemetry alone and are not reported.
-- Events and metrics are not checked yet, only spans.
+- Only spans are checked, not events and metrics.
 - The conventions are still in development upstream; the bundled data follows release v0.1.0.
+
+## 🧰 The brillQ family
+
+Ten small tools for people who build with AI agents. Each works on its own, has no dependencies and shows its result as a picture.
+
+| | |
+|---|---|
+| [brillQ Playbook](https://github.com/brillQ824/brillq-playbook) | ten skills that teach coding agents to build agent systems |
+| [brillQ Probe](https://github.com/brillQ824/brillq-probe) | an MCP server seen the way an agent sees it |
+| [brillQ Schema](https://github.com/brillQ824/brillq-schema) | one JSON Schema for every model provider |
+| [brillQ Digest](https://github.com/brillQ824/brillq-digest) | tables and time series in a few hundred tokens |
+| [brillQ Patch](https://github.com/brillQ824/brillq-patch) | applies the patches models actually write |
+| [brillQ Flow](https://github.com/brillQ824/brillq-flow) | stops prompt injection at the tool call |
+| [brillQ Ledger](https://github.com/brillQ824/brillq-ledger) | approvals, exactly-once actions and budgets |
+| [brillQ Fuse](https://github.com/brillQ824/brillq-fuse) | a circuit breaker for runs that loop or overspend |
+| **brillQ Signal** | checks agent traces against the OpenTelemetry conventions |
+| [brillQ Culprit](https://github.com/brillQ824/brillq-culprit) | finds the step that broke a failed run |
 
 ## 📄 Licence
 
-Apache License 2.0. Copyright 2026 brillQ sp. z o.o. The bundled conventions data is derived from the OpenTelemetry semantic conventions, Apache License 2.0, copyright The OpenTelemetry Authors.
+Apache License 2.0. Copyright 2026 brillQ sp. z o.o. The fonts in the reports (Poppins, Caveat, JetBrains Mono) are under the SIL Open Font License 1.1. The bundled conventions data is derived from the OpenTelemetry semantic conventions, Apache License 2.0, copyright The OpenTelemetry Authors.
 
 Contact: hello@brillq.today
 

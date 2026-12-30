@@ -37,6 +37,11 @@ CORE = {
 }
 
 
+# Attributes that the GenAI repository carries under another name, with the same description,
+# while the old registry only says that they were moved.
+MOVED = {"gen_ai.usage.cache_creation.input_tokens": "gen_ai.usage.cache_write.input_tokens"}
+
+
 def _type(raw) -> tuple[str, list[str] | None]:
     if isinstance(raw, dict) and "members" in raw:
         return "enum", [str(m.get("value")) for m in raw["members"]]
@@ -92,6 +97,7 @@ def main(model_dir: str, deprecated_file: str | None = None) -> int:
                     continue
                 replacement = _replacement(attr.get("deprecated", {}), r"(?:Replaced by|use|Use) `([a-z0-9_.]+)`",
                                            str(attr.get("brief", "")))
+                replacement = replacement or MOVED.get(attr["id"])
                 kind, members = _type(attr.get("type"))
                 attributes[attr["id"]] = {"type": kind, "brief": " ".join(str(attr.get("brief", "")).split()),
                                           "stability": "deprecated",
