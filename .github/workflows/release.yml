@@ -1,8 +1,14 @@
 name: Release
 
+# A release published on GitHub is built, checked and sent to PyPI.
+# After a push that touches the package page or this workflow, and when started by hand, everything runs but the sending.
 on:
   release:
     types: [published]
+  push:
+    branches: [main]
+    paths: ["README.md", "pyproject.toml", "MANIFEST.in", "skills/**", ".github/scripts/for_pypi.py", ".github/workflows/release.yml"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,63 +23,43 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Absolute links and the package name in the description shown on PyPI
+      - name: The tag has to name the version of the package
+        if: github.event_name == 'release'
         run: |
-          python - <<'EOF'
-          import os
-          import re
-          from pathlib import Path
-
-          repo, sha = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"]
-          IMAGES = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
-
-
-          def url(target):
-              if target.lower().endswith(IMAGES):
-                  return f"https://raw.githubusercontent.com/{repo}/{sha}/{target}"
-              kind = "tree" if Path(target).is_dir() else "blob"
-              return f"https://github.com/{repo}/{kind}/{sha}/{target}"
-
-
-          def absolute(match):
-              target = match.group(1)
-              if re.match(r"(https?://|#|mailto:)", target):
-                  return match.group(0)
-              return f"]({url(target)})"
-
-
-          def attribute(match):
-              name, target = match.group(1), match.group(2)
-              if re.match(r"(https?://|#|mailto:)", target):
-                  return match.group(0)
-              return f'{name}="{url(target)}"'
-
-
-          readme = Path("README.md")
-          text = readme.read_text(encoding="utf-8").replace(f"git+https://github.com/{repo}", repo.split("/")[1])
-          lines, inside = [], False
-          for line in text.split("\n"):
-              if line.lstrip().startswith("```"):
-                  inside = not inside
-              elif not inside:
-                  line = re.sub(r"\]\(([^)\s]+)\)", absolute, line)
-                  line = re.sub(r'\b(src|href)="([^"]+)"', attribute, line)
-              lines.append(line)
-          readme.write_text("\n".join(lines), encoding="utf-8")
-          EOF
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the package is version $version. The tag has to be v$version."
+            exit 1
+          fi
+      - name: Whole links and names of packages in the texts shown on PyPI
+        run: python .github/scripts/for_pypi.py
       - name: Build
         run: |
-          python -m pip install build
+          python -m pip install build twine
           python -m build
+      - name: Check the files as PyPI does
+        run: python -m twine check --strict dist/*
+      - name: Install the package in an empty environment, run the tests and the demo there
+        run: |
+          python -m venv "$RUNNER_TEMP/empty"
+          "$RUNNER_TEMP/empty/bin/python" -m pip install dist/*.whl pytest
+          mkdir "$RUNNER_TEMP/archive"
+          tar --extract --file dist/*.tar.gz --strip-components 1 --directory "$RUNNER_TEMP/archive"
+          cd "$RUNNER_TEMP/archive"
+          "$RUNNER_TEMP/empty/bin/python" -m pytest
+          "$RUNNER_TEMP/empty/bin/${GITHUB_REPOSITORY#*/}" demo
       - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
 
   publish:
+    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
+    environment:
+      name: pypi
+      url: https://pypi.org/project/${{ github.event.repository.name }}/
     permissions:
       id-token: write
     steps:
