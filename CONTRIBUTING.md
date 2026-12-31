@@ -4,7 +4,7 @@ Problems, ideas, measurements and pull requests are welcome, in English or Polis
 
 ## Tell us something
 
-- **Something is wrong?** [Open an issue](https://github.com/brillQ824/brillq-signal/issues/new/choose) with the smallest example that shows it. A single span in OTLP JSON, with made-up values, is usually enough.
+- **Something is wrong?** [Open an issue](https://github.com/brillQ-today/brillq-signal/issues/new/choose) with the smallest example that shows it. A single span in OTLP JSON, with made-up values, is usually enough.
 - **A security problem?** Not in an issue, please: [SECURITY.md](SECURITY.md) says how.
 - **You measured it on your own data?** There is a form for that. Results that make us look bad are as useful as good ones.
 - **A larger change?** Open an issue first, so that we agree on the direction before you spend time on it.
@@ -20,7 +20,7 @@ Problems, ideas, measurements and pull requests are welcome, in English or Polis
 You need Python 3.10 or newer and git.
 
 ```bash
-git clone https://github.com/brillQ824/brillq-signal
+git clone https://github.com/brillQ-today/brillq-signal
 cd brillq-signal
 python -m venv .venv
 source .venv/bin/activate                    # on Windows: .venv\Scripts\activate
@@ -42,7 +42,7 @@ python -m coverage combine
 python -m coverage report
 ```
 
-GitHub runs the same checks for every pull request, on Linux with Python 3.10 to 3.15 and on Windows and macOS with Python 3.13, and runs the library [together with the nine others](https://github.com/brillQ824/brillQ/tree/main/integration). The share of lines and branches that the tests run has to stay at 99% or more; the [coverage page](https://github.com/brillQ824/brillq-signal/tree/coverage) shows every file.
+GitHub runs the same checks for every pull request, on Linux with Python 3.10 to 3.15 and on Windows and macOS with Python 3.13, and runs the library [together with the nine others](https://github.com/brillQ-today/brillQ-today/tree/main/integration). The share of lines and branches that the tests run has to stay at 99% or more; the [coverage page](https://github.com/brillQ-today/brillq-signal/tree/coverage) shows every file.
 
 ## What we look for
 

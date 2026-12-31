@@ -10,7 +10,7 @@ permissions:
 jobs:
   build:
     # Packages are published only from the official repository, never from a copy under review.
-    if: github.repository_owner == 'brillQ824'
+    if: github.repository_owner == 'brillQ-today'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

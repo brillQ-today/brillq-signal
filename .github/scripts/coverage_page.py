@@ -53,7 +53,7 @@ def main(report, folder, page):
     data = json.loads(Path(report).read_text(encoding="utf-8"))
     name = re.search(r'^name = "([^"]+)"', Path("pyproject.toml").read_text(encoding="utf-8"), re.M)[1]
     title = name.replace("brillq-", "brillQ ").title().replace("Brillq", "brillQ")
-    server, repository = os.environ.get("GITHUB_SERVER_URL", "https://github.com"), os.environ.get("GITHUB_REPOSITORY", f"brillQ824/{name}")
+    server, repository = os.environ.get("GITHUB_SERVER_URL", "https://github.com"), os.environ.get("GITHUB_REPOSITORY", f"brillQ-today/{name}")
     commit, run = os.environ.get("GITHUB_SHA", "main"), os.environ.get("GITHUB_RUN_ID")
     home = f"{server}/{repository}"
     totals = data["totals"]

@@ -2,7 +2,7 @@
 name: brillq-signal
 description: Check and fix the OpenTelemetry GenAI instrumentation of an AI agent or LLM application with the brillq-signal command. Use when adding or reviewing tracing for model calls, agents, tools or MCP, when token or cost data is missing from traces, or when asked whether telemetry follows the GenAI semantic conventions.
 license: Apache-2.0
-compatibility: Requires Python 3.10+ and the brillq-signal package (pip install git+https://github.com/brillQ824/brillq-signal).
+compatibility: Requires Python 3.10+ and the brillq-signal package (pip install git+https://github.com/brillQ-today/brillq-signal).
 ---
 
 # Checking GenAI telemetry

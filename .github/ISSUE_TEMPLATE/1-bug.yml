@@ -7,7 +7,7 @@ body:
       value: |
         Thank you for telling us. A single span in OTLP JSON, with made-up values, is usually enough.
 
-        Please use made-up data. A security problem does not belong here: [SECURITY.md](https://github.com/brillQ824/brillq-signal/blob/main/SECURITY.md) says how to report it.
+        Please use made-up data. A security problem does not belong here: [SECURITY.md](https://github.com/brillQ-today/brillq-signal/blob/main/SECURITY.md) says how to report it.
   - type: textarea
     id: example
     attributes:

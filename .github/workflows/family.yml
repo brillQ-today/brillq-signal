@@ -1,7 +1,7 @@
 name: Family
 
 # This commit together with the nine other brillQ libraries: one agent that uses all ten, and what they have in common.
-# The tests are in the integration folder of https://github.com/brillQ824/brillQ
+# The tests are in the integration folder of https://github.com/brillQ-today/brillQ-today
 on:
   push:
     branches: [main]
@@ -17,6 +17,6 @@ concurrency:
 
 jobs:
   family:
-    uses: brillQ824/brillQ/.github/workflows/family.yml@main
+    uses: brillQ-today/brillQ-today/.github/workflows/family.yml@main
     with:
       library: brillq-signal

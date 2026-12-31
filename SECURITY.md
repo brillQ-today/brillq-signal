@@ -4,7 +4,7 @@ brillQ Signal reads exported traces, and traces can hold whole conversations. A 
 
 ## Report a vulnerability
 
-Please do not open a public issue for it. Write to [hello@brillq.today](mailto:hello@brillq.today?subject=Security%20of%20brillq-signal), or use **Report a vulnerability** on the [security page](https://github.com/brillQ824/brillq-signal/security) where GitHub shows that button.
+Please do not open a public issue for it. Write to [hello@brillq.today](mailto:hello@brillq.today?subject=Security%20of%20brillq-signal), or use **Report a vulnerability** on the [security page](https://github.com/brillQ-today/brillq-signal/security) where GitHub shows that button.
 
 A good report names the commit or version you used, the smallest input that shows the problem (made-up data, please), what happens, and what an attacker gains by it.
 
@@ -34,11 +34,11 @@ In every brillQ library also: a report page that runs a script or loads somethin
 
 ## Known limits
 
-These follow from how the library works. They are not vulnerabilities, and the [README](README.md) has more of them; ideas for narrowing them are welcome as ordinary [issues](https://github.com/brillQ824/brillq-signal/issues).
+These follow from how the library works. They are not vulnerabilities, and the [README](README.md) has more of them; ideas for narrowing them are welcome as ordinary [issues](https://github.com/brillQ-today/brillq-signal/issues).
 
 - **Names are shown.** Span names, attribute names and the values of attributes with a fixed list of values (such as the operation) appear in the findings. A secret that an application puts into a span name appears there too.
 - **It reports that content was recorded, and does not remove it.** Removing it is a setting of your instrumentation or exporter.
 
 ## Where the code comes from
 
-Install brillQ Signal from [this repository](https://github.com/brillQ824/brillq-signal). A package called `brillq-signal` in a place that this repository does not link to is not ours.
+Install brillQ Signal from [this repository](https://github.com/brillQ-today/brillq-signal). A package called `brillq-signal` in a place that this repository does not link to is not ours.

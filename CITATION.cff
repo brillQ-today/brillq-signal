@@ -9,7 +9,7 @@ authors:
 version: 0.1.0
 license: Apache-2.0
 url: https://brillq.today
-repository-code: https://github.com/brillQ824/brillq-signal
+repository-code: https://github.com/brillQ-today/brillq-signal
 keywords:
   - opentelemetry
   - otel
