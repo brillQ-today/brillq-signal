@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0 AND OFL-1.1"
 license-files = ["LICENSE", "src/brillq_signal/assets/OFL.txt"]
-authors = [{ name = "Ava Bernadeta Brill" }, { name = "brillQ sp. z o.o." }]
+authors = [{ name = "Bernadeta Jakubczak / Ava Bernadeta Brill" }, { name = "brillQ sp. z o.o." }]
 maintainers = [{ name = "brillQ sp. z o.o.", email = "hello@brillq.today" }]
 keywords = ["opentelemetry", "otel", "genai", "semantic conventions", "observability", "tracing", "agents", "llm", "lint"]
 classifiers = [
