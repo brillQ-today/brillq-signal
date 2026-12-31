@@ -1,6 +1,7 @@
 """The visual report: well formed, self-contained, and safe with any text in the data."""
 
 import re
+import time
 import xml.dom.minidom
 
 import pytest
@@ -118,6 +119,14 @@ def test_text_is_measured_cut_and_wrapped():
     lines = wrap("one two three four five six seven eight", 90, 16, lines=2)
     assert len(lines) == 2 and all(text_width(line, 16) <= 100 for line in lines)
     assert "\x00" not in printable("a\x00b") and printable("a\ud800b").encode("utf-8")
+
+
+def test_a_long_text_is_cut_at_once():
+    text = "words and 日本語 " * 8000
+    began = time.perf_counter()
+    short = fit(text, 5200, 15)
+    assert time.perf_counter() - began < 5
+    assert text_width(short, 15) <= 5200 < text_width(text[: len(short) + 1] + "…", 15)
 
 
 def test_text_that_would_turn_the_page_around():

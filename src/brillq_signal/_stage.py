@@ -57,9 +57,14 @@ def fit(text: str, limit: float, size: float, font: str = "title") -> str:
     text = " ".join(text.split())
     if text_width(text, size, font) <= limit:
         return text
-    while text and text_width(text + "…", size, font) > limit:
-        text = text[:-1]
-    return text.rstrip() + "…"
+    kept, beyond = 0, len(text)  # so many characters fit together with the ellipsis, and so many do not
+    while beyond - kept > 1:
+        middle = (kept + beyond) // 2
+        if text_width(text[:middle] + "…", size, font) <= limit:
+            kept = middle
+        else:
+            beyond = middle
+    return text[:kept].rstrip() + "…"
 
 
 def wrap(text: str, limit: float, size: float, font: str = "title", lines: int = 3) -> list[str]:
