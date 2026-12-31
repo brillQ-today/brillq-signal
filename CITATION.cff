@@ -4,11 +4,14 @@ type: software
 title: "brillQ Signal: checks the telemetry of AI agents against the OpenTelemetry GenAI conventions"
 abstract: "Check that the telemetry of AI agents is complete and follows the OpenTelemetry GenAI semantic conventions: attributes, span names and kinds, deprecations, errors, token usage and trace structure."
 authors:
+  - family-names: Brill
+    given-names: Ava Bernadeta
+    orcid: https://orcid.org/0009-0006-8869-0967
   - name: brillQ sp. z o.o.
     website: https://brillq.today
 version: 0.1.0
 license: Apache-2.0
-url: https://brillq.today
+url: https://github.com/brillQ-today/brillq-signal
 repository-code: https://github.com/brillQ-today/brillq-signal
 keywords:
   - opentelemetry
