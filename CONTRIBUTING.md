@@ -11,7 +11,7 @@ Problems, ideas, measurements and pull requests are welcome, in English or Polis
 
 ## Good places to start
 
-- **The next release of the conventions**: `tools/build_conventions.py` turns it into the bundled data, and [a weekly page](https://github.com/brillQ-today/brillq-signal/tree/conventions) shows what it asks differently.
+- **The next release of the conventions** or of a framework. [How it gets in](#when-others-release-something) stands below.
 - **Traces of an SDK or framework** that are read wrongly, or a finding that is not justified.
 - **A mistake in instrumentation** that made a cost report or a dashboard wrong and that a check could have shown.
 
@@ -44,6 +44,25 @@ python -m coverage report
 
 GitHub runs the same checks for every pull request, on Linux with Python 3.10 to 3.15 and on Windows and macOS with Python 3.13, and runs the library [together with the nine others](https://github.com/brillQ-today/brillQ-today/tree/main/integration). The share of lines and branches that the tests run has to stay at 99% or more; the [coverage page](https://github.com/brillQ-today/brillq-signal/tree/coverage) shows every file.
 
+## When others release something
+
+**The conventions.** [A weekly page](https://github.com/brillQ-today/brillq-signal/tree/conventions) says when there is a release and what it asks differently. In `tools/build_conventions.py` its tag goes into `BUNDLED`, and the tag that stood there goes to the front of `BEFORE`. In `validation/checker.py` its commit goes into `RELEASE`. Then make the data and measure:
+
+```bash
+python -m pip install -r validation/requirements.txt
+python tools/build_conventions.py            # conventions.json, the release
+python tools/build_conventions.py --earlier  # earlier.json, all versions before it
+python validation/run.py                     # results.json
+python validation/picture.py                 # the picture in the README
+```
+
+**A framework.** The programs in `examples/frameworks/` run with the versions in `pyproject.toml`, and GitHub installs what they need as of the date in `.github/workflows/ci.yml`. Raise both. The tests compare the table in the README with what the programs give:
+
+```bash
+python -m pip install -e . --group frameworks    # or --group google-adk, in an environment of its own
+python -m pytest tests/test_frameworks.py
+```
+
 ## What we look for
 
 - **A test that fails without your change**, with data that you made up or that may be published.
@@ -58,10 +77,17 @@ GitHub runs the same checks for every pull request, on Linux with Python 3.10 to
 |---|---|
 | [`cli.py`](src/brillq_signal/cli.py) | Command line interface |
 | [`content.py`](src/brillq_signal/content.py) | Recorded messages, tool definitions and documents, checked against the JSON schemas of the conventions |
-| [`lint.py`](src/brillq_signal/lint.py) | Checking spans against the OpenTelemetry GenAI semantic conventions |
-| [`rules.py`](src/brillq_signal/rules.py) | The conventions as data: the bundled release, or another version from a file |
+| [`files.py`](src/brillq_signal/files.py) | Spans from files: OTLP JSON, and what the console exporter of the Python SDK prints |
+| [`lint.py`](src/brillq_signal/lint.py) | Checking spans against the OpenTelemetry GenAI semantic conventions, and the two scores |
+| [`meaning.py`](src/brillq_signal/meaning.py) | Numbers that cannot be true, and values that contradict each other; each rule names its source |
+| [`otel.py`](src/brillq_signal/otel.py) | `Checker`, for the spans of a running program |
+| [`otlp.py`](src/brillq_signal/otlp.py) | OTLP JSON by the letter of the format |
+| [`repair.py`](src/brillq_signal/repair.py) | What to write instead, for every finding |
+| [`rules.py`](src/brillq_signal/rules.py) | The conventions as data: the versions in the package, or another one from a file |
+| [`spans.py`](src/brillq_signal/spans.py) | What a span and a finding are, and spans from plain Python values |
 | [`visual.py`](src/brillq_signal/visual.py) | The picture and the report of checked traces: what is missing on each span, and what is there and wrong |
-| [`examples/`](examples) | traces to try the tool on; the README shows what it says about them |
+| `conventions.json`, `earlier.json` | the data of the release, and how each version before it differs: made by the tool below, not by hand |
+| [`examples/`](examples) | traces to try the tool on, and programs with real frameworks; the README shows what it says about them |
 | [`tools/`](tools) | how the bundled data is made |
 | [`validation/`](validation) | measurements on data made by others |
 | [`skills/`](skills) | the skill that teaches coding agents to use the library |

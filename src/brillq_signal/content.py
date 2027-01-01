@@ -6,6 +6,8 @@ import json
 import re
 from typing import Any
 
+from .spans import CUT
+
 _KINDS: dict[str, tuple[type, ...]] = {"object": (dict,), "array": (list, tuple), "string": (str,), "number": (int, float), "null": (type(None),)}
 
 
@@ -25,9 +27,9 @@ def _resolve(schema: dict[str, Any], root: dict[str, Any]) -> dict[str, Any]:
     return {"type": "object"} if target else schema
 
 
-def _break(value: Any, schema: dict[str, Any], root: dict[str, Any], place: str) -> str | None:
-    """The first place where the value does not follow the schema, or None. Only places and the names of
-    properties are told, never what was recorded."""
+def _break(value: Any, schema: dict[str, Any], root: dict[str, Any], place: str) -> tuple[str, str] | None:
+    """The first place where the value does not follow the schema and what to write there, or None. Only places and the
+    names of properties are told, never what was recorded."""
     schema = _resolve(schema, root)
     if "anyOf" in schema:
         options = [_resolve(option, root) for option in schema["anyOf"]]
@@ -36,24 +38,24 @@ def _break(value: Any, schema: dict[str, Any], root: dict[str, Any], place: str)
             return None
         kinds = list(dict.fromkeys(option["type"] for option in options))
         if _kind(value) not in kinds:
-            return f"{place or 'the value'} should be {' or '.join(kinds)}, found {_kind(value)}"
+            return _other(value, " or ".join(kinds), place)
         # The parts of a message differ in their type, so the reason that counts is the one of the named type.
         named = value.get("type") if isinstance(value, dict) else None
         same = [option["properties"]["type"].get("const") == named and named is not None for option in options if "properties" in option]
         return reasons[same.index(True)] if True in same else reasons[-1]
     kind = schema.get("type")
     if kind is not None and _kind(value) != kind:
-        return f"{place or 'the value'} should be {kind}, found {_kind(value)}"
+        return _other(value, kind, place)
     if "const" in schema and value != schema["const"]:
-        return f"{place} should be {schema['const']!r}"
+        return f"{place} should be {schema['const']!r}", f'write "{schema["const"]}" there'
     if "enum" in schema and value not in schema["enum"]:
-        return f"{place} is none of {', '.join(schema['enum'])}"
+        return f"{place} is none of {', '.join(schema['enum'])}", "write the one of them that fits"
     if "not" in schema and _break(value, schema["not"], root, place) is None:
-        return f"{place} is {value!r}, which has a form of its own"
+        return f"{place} is {value!r}, which has a form of its own", "give it the fields of that form"
     if kind == "object":
         for name in schema.get("required", ()):
             if name not in value:
-                return f"{place}.{name} is missing".lstrip(".")
+                return f"{place}.{name} is missing".lstrip("."), f'add "{name}"' + (f" to {place}" if place else "")
         for name, part in schema.get("properties", {}).items():
             if name in value:
                 reason = _break(value[name], part, root, f"{place}.{name}".lstrip("."))
@@ -67,14 +69,18 @@ def _break(value: Any, schema: dict[str, Any], root: dict[str, Any], place: str)
     return None
 
 
+def _other(value: Any, kind: str, place: str) -> tuple[str, str]:
+    return f"{place or 'the value'} should be {kind}, found {_kind(value)}", f"write {place} as {kind}" if place else ""
+
+
 def _refuse(word: str) -> None:
     raise ValueError(word)
 
 
-def problem(value: Any, schema: dict[str, Any]) -> str | None:
-    """Why the recorded value does not follow its schema, or None. Text is read as JSON first, because many
-    instrumentations record a structure in that way. NaN, Infinity and half of a surrogate pair pass in Python,
-    but other readers of JSON stop there."""
+def problem(value: Any, schema: dict[str, Any]) -> tuple[str, str] | None:
+    """Why the recorded value does not follow its schema, and what to do about it where one place of it is at fault, or
+    None. Text is read as JSON first, because many instrumentations record a structure in that way. NaN, Infinity and
+    half of a surrogate pair pass in Python, but other readers of JSON stop there."""
     if isinstance(value, str):
         text = value
         try:
@@ -82,7 +88,7 @@ def problem(value: Any, schema: dict[str, Any]) -> str | None:
             if re.search(r"\\u[dD][89a-fA-F]", text):
                 json.dumps(value, ensure_ascii=False).encode()
         except UnicodeEncodeError:
-            return "the text has half of a surrogate pair, which is no character"
+            return "the text has half of a surrogate pair, which is no character", CUT
         except (ValueError, RecursionError):
-            return "the text is not JSON"
+            return "the text is not JSON", ""
     return _break(value, schema, schema, "")

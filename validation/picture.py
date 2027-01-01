@@ -51,6 +51,7 @@ NAMES = KNOWN["by kind"]["name of an attribute"]
 OWN = HALF["problems of brillQ Signal"]["all"]
 HOLD = OWN["by the checker"] + OWN["by the documents only"]
 NEXT = RESULTS["coming"]["figures"]["published"]["problems of the checker"]["all"]
+FORMAT = RESULTS["format"]
 
 GROUPS = [
     Group("Missing data found", f"{MISSING['of']} attributes that OpenTelemetry's checker calls missing", [
@@ -66,6 +67,10 @@ GROUPS = [
     ]),
     Group("Found by the next conventions", f"{NEXT['of']} problems, {RESULTS['coming']['conventions']}", [
         Bar("brillQ Signal", *share(NEXT["found"], NEXT["of"])),
+    ]),
+    Group("OTLP JSON taken and refused rightly", f"{FORMAT['cases']} values from protobuf's tests for its parsers", [
+        Bar("brillQ Signal", *share(FORMAT["decided rightly"]["brillQ Signal"], FORMAT["cases"])),
+        Bar("the official parser for Python", *share(FORMAT["decided rightly"]["the official parser for Python"], FORMAT["cases"]), own=False),
     ]),
 ]
 MARKED = f"{FOUND['found']} of {FOUND['of']} problems"

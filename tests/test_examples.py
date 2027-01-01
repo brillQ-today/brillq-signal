@@ -5,8 +5,9 @@ import re
 from pathlib import Path
 
 import pytest
+from test_signal import GOOD_CHAT
 
-from brillq_signal import lint, load_spans, spans_from_otlp
+from brillq_signal import conventions, lint, load_spans, spans_from_otlp
 from brillq_signal.cli import main
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,11 +18,34 @@ def example(name):
     return ROOT / "examples" / f"{name}.json"
 
 
-@pytest.mark.parametrize("name", ["complete-but-wrong", "usual-mistakes"])
-def test_the_readme_shows_the_real_output(name, capsys):
-    shown = re.search(rf"(?s)```text\n\$ brillq-signal check examples/{name}\.json\n(.*?)```", README)[1]
-    assert main(["check", str(example(name))]) == 1
+@pytest.mark.parametrize(("name", "code"), [("complete-but-wrong", 1), ("usual-mistakes", 1), ("older-version", 0)])
+def test_the_readme_shows_the_real_output(name, code, capsys):
+    options, shown = re.search(rf"(?s)```text\n\$ brillq-signal check examples/{name}\.json(.*?)\n(.*?)```", README).groups()
+    assert main(["check", str(example(name)), *options.split()]) == code
     assert capsys.readouterr().out == shown
+
+
+def test_the_lines_for_python_in_the_readme(tmp_path, monkeypatch, capsys):
+    of_a_file, of_a_test = (next(lines for lines in re.findall(r"(?s)```python\n(.*?)```", README) if word in lines) for word in ("load_spans(", "make_span("))
+    monkeypatch.chdir(tmp_path)
+    for name, said in (("usual-mistakes", "88.4 90.0\nopenai.chat gen_ai.request.max_tokens gen_ai.request.max_tokens should be int, found string record the whole number 1024,"),
+                       ("older-version", "100.0 100.0\n[Finding(level='warning', code='deprecated-attribute', message='gen_ai.system is deprecated',")):
+        (tmp_path / "traces.json").write_bytes(example(name).read_bytes())
+        exec(of_a_file, {})
+        assert capsys.readouterr().out.startswith(said)
+    names = {"recorded_attributes": GOOD_CHAT}
+    exec(of_a_test, names)
+    names["test_my_chat_span"]()
+
+
+def test_the_older_trace_is_right_by_the_later_version_after_the_repairs():
+    text = example("older-version").read_text(encoding="utf-8")
+    assert len(lint(spans_from_otlp(json.loads(text)), conventions("1.40")).findings) == 3
+    for old, new in (('"gen_ai.system"', '"gen_ai.provider.name"'), ('"attributes": [\n', '"attributes": [{"key": "openai.api.type", "value": {"stringValue": "responses"}},\n')):
+        assert text.count(old) == 1
+        text = text.replace(old, new)
+    report = lint(spans_from_otlp(json.loads(text)), conventions("1.40"))
+    assert (report.completeness, report.correctness, report.findings) == (100, 100, [])
 
 
 def test_a_trace_can_be_complete_and_wrong(capsys):

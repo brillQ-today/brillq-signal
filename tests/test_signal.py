@@ -17,6 +17,8 @@ from brillq_signal import (
 )
 from brillq_signal.cli import main
 from brillq_signal.lint import ONLY_WHEN_GIVEN
+from brillq_signal.spans import MISSING
+from brillq_signal.visual import _SAID
 
 
 def attr(key, value):
@@ -31,14 +33,19 @@ def attr(key, value):
     return {"key": key, "value": {"stringValue": value}}
 
 
+def ident(short, digits=16):
+    """A short name as the id of a span or of a trace."""
+    return short.encode().hex().zfill(digits) if short else short
+
+
 MESSAGES = '[{"role": "user", "parts": [{"type": "text", "content": "My card number is ..."}]}]'
 
 
 def span(name, span_id, parent, kind, attrs, error=False):
-    out = {"traceId": "t1", "spanId": span_id, "name": name, "kind": kind,
+    out = {"traceId": ident("t1", 32), "spanId": ident(span_id), "name": name, "kind": kind,
            "startTimeUnixNano": "1", "endTimeUnixNano": "2", "attributes": [attr(k, v) for k, v in attrs.items()]}
     if parent:
-        out["parentSpanId"] = parent
+        out["parentSpanId"] = ident(parent)
     if error:
         out["status"] = {"code": 2}
     return out
@@ -100,8 +107,9 @@ def test_common_mistakes_are_reported():
     assert ("error", "missing-error-type") in codes
     assert ("warning", "span-name") in codes
     assert ("info", "content-captured") in codes
-    messages = " ".join(f.message for f in findings)
-    assert "use gen_ai.provider.name" in messages and "did you mean gen_ai.usage.input_tokens" in messages
+    fixes = {f.attribute: f.fix for f in findings}
+    assert fixes["gen_ai.system"] == 'record gen_ai.provider.name = "openai" in its place'
+    assert fixes["gen_ai.usage.input_token"] == "leave it out, gen_ai.usage.input_tokens is there"
 
 
 def test_enum_case_and_span_kind():
@@ -140,7 +148,7 @@ def test_tool_span_and_trace_level_checks(tmp_path):
     codes = {f.code for f in report.findings}
     assert {"orphan-span", "missing-error-type"} <= codes
     assert 0 < report.completeness < 100 and report.correctness == 100
-    assert "| missing | error | missing-error-type | 1 |" in report.to_markdown()
+    assert "| missing | error | missing-error-type | 1 | execute_tool lookup: the span failed (status ERROR) but has no error.type | record the class" in report.to_markdown()
 
 
 def test_jsonl_and_missing_service_name(tmp_path):
@@ -194,8 +202,8 @@ CHAT = [span("chat gpt-x", "c1", "a1", 3, GOOD_CHAT)]
 ])
 def test_encodings_and_layouts_of_an_export(tmp_path, encode):
     [loaded] = load_spans(save(tmp_path, encode(trace(CHAT))))
-    assert (loaded.name, loaded.kind, loaded.span_id, loaded.parent_id, loaded.trace_id) == ("chat gpt-x", "client", "c1", "a1", "t1")
-    assert loaded.attributes == GOOD_CHAT and loaded.resource == {"service.name": "support-bot"}
+    assert (loaded.name, loaded.kind, loaded.span_id, loaded.parent_id, loaded.trace_id) == ("chat gpt-x", "client", ident("c1"), ident("a1"), ident("t1", 32))
+    assert loaded.attributes == GOOD_CHAT and loaded.resource == {"service.name": "support-bot"} and loaded.broken == []
 
 
 @pytest.mark.parametrize("text", ["\u0085", "\u2028", "\x1c"])
@@ -217,19 +225,20 @@ def test_field_names_in_snake_case():
               {"doubleValue": 1}, {"bytesValue": "AA=="}, {"arrayValue": {"values": [{"intValue": "1"}, {"intValue": 2}]}},
               {"arrayValue": {"values": [{"intValue": 1}, {"stringValue": "a"}]}}, {"arrayValue": {}}, {}, None,
               {"kvlistValue": {"values": [{"key": "k", "value": {"arrayValue": {"values": [{"boolValue": True}]}}}]}},
-              {"intValue": "many"}, {"stringValue": ""}]
+              {"stringValue": ""}]
     doc = trace([{**span("x", "2", "1", 2, {}, error=True), "attributes": [{"key": str(i), "value": v} for i, v in enumerate(values)]}])
     for data in (doc, snake(doc)):
         [loaded] = spans_from_otlp(data)
-        assert loaded.error and loaded.parent_id == "1" and loaded.kind == "server"
+        assert loaded.error and loaded.parent_id == ident("1") and loaded.kind == "server"
         assert list(loaded.attributes.values()) == [
-            "s", False, 9007199254740993, 5, 0.5, 1, "AA==", [1, 2], [1, "a"], [], None, None, {"k": [True]}, "many", ""]
+            "s", False, 9007199254740993, 5, 0.5, 1, "AA==", [1, 2], [1, "a"], [], None, None, {"k": [True]}, ""]
         assert list(loaded.types.values()) == ["string", "boolean", "int", "int", "double", "double", "bytes", "int[]", "mixed[]",
-                                               "array", "empty", "empty", "map", "string", "string"]
+                                               "array", "empty", "empty", "map", "string"]
+        assert [f.attribute for f in loaded.broken] == ([] if data is doc else ["names of fields"])  # OTLP JSON knows lowerCamelCase only
 
 
 @pytest.mark.parametrize("data", [
-    {"resourceSpans": None}, {"resourceSpans": {}}, {"resourceSpans": [None, 5]}, {"resourceSpans": [{"scopeSpans": None}]},
+    {"resourceSpans": None}, {"resourceSpans": []}, {"resourceSpans": [{"scopeSpans": None}]},
     {"resourceSpans": [{"resource": None, "scopeSpans": [{"spans": None}]}]}])
 def test_unset_fields_mean_no_spans(data):
     assert spans_from_otlp(data) == []
@@ -289,12 +298,14 @@ def test_a_span_without_an_operation_is_reported():
 
 
 def test_an_unknown_operation_asks_for_nothing():
-    unknown = make_span("x", {"gen_ai.operation.name": "divine"})
-    report = lint([unknown])
-    assert report.completeness == 0 and report.asked == 0 and {f.code for f in report.warnings} == {"unknown-operation"}
-    assert (report.values, report.wrong, report.correctness) == (2, 1, 50)  # the operation, and the status of the span
-    both = lint([unknown, make_span("chat gpt-x", GOOD_CHAT)])
-    assert both.completeness == 100 and both.wrong == 1
+    for operation, code, wrong in (("divine", "custom-value", 0), ("chatt", "unknown-operation", 1)):
+        unknown = make_span("x", {"gen_ai.operation.name": operation})
+        report = lint([unknown])
+        assert report.completeness == 0 and report.asked == 0 and {f.code for f in report.findings} == {code}
+        assert (report.values, report.wrong, report.correctness) == (2, wrong, 50 * (2 - wrong))  # the operation, and the status of the span
+        assert "  unknown: 1, without an operation that the conventions know" in str(report).splitlines()
+        both = lint([unknown, make_span("chat gpt-x", GOOD_CHAT)])
+        assert both.completeness == 100 and both.wrong == wrong
 
 
 def test_every_operation_of_the_conventions_has_a_span_type():
@@ -344,17 +355,25 @@ def test_each_finding_lowers_the_score_that_it_is_about():
         "missing-recommended": {"attributes": {k: v for k, v in GOOD_CHAT.items() if k != "gen_ai.usage.output_tokens"}},
         "missing-conditional": {"attributes": {k: v for k, v in GOOD_CHAT.items() if k != "server.port"}},
         "missing-error-type": {"error": True},
+        "wrong-format": {"attributes": chat(gen_ai__request__seed=2**70)},
         "wrong-type": {"attributes": chat(gen_ai__usage__input_tokens="120")},
         "wrong-content": {"attributes": chat(gen_ai__input__messages="Hi")},
+        "wrong-value": {"attributes": chat(server__address="https://api.openai.com/v1")},
         "enum-case": {"attributes": chat(gen_ai__provider__name="OpenAI")},
-        "unknown-operation": {"attributes": {"gen_ai.operation.name": "divine"}},
+        "outdated-value": {"attributes": {**chat(gen_ai__provider__name="gemini"), "openai.api.type": None}},
+        "unknown-operation": {"attributes": {"gen_ai.operation.name": "chatt"}},
         "deprecated-attribute": {"attributes": chat(gen_ai__system="openai")},
         "unknown-attribute": {"attributes": chat(gen_ai__usage__input_token=120)},
+        "out-of-range": {"attributes": chat(gen_ai__usage__input_tokens=-1)},
+        "contradiction": {"attributes": chat(gen_ai__usage__cache_read__input_tokens=10**6)},
+        "not-wanted": {"attributes": chat(gen_ai__conversation__compacted=False)},
         "span-name": {"name": "llm"}, "span-kind": {"kind": "server"}, "status-ok": {"ok": True},
         "status-not-error": {"attributes": {**GOOD_CHAT, "error.type": "timeout"}},
     }
-    for code, changes in {None: {}, **cases}.items():
-        report = lint([make_span(**{**good, **changes})])
+    reports = {code: lint([make_span(**{**good, **changes})]) for code, changes in {None: {}, **cases}.items()}
+    reports["broken-tree"] = lint([Span("chat gpt-x", "client", GOOD_CHAT, span_id="1", parent_id="1", resource={"service.name": "bot"})])
+    assert set(reports) - {None} == (MISSING | set(_SAID)) - {"missing-service-name"}  # and so the picture has words for each
+    for code, report in reports.items():
         about = {f.about for f in report.findings} - {"note"}
         assert about == ({"missing" if code.startswith("missing") else "wrong"} if code else set()), code
         assert code is None or code in {f.code for f in report.findings}
@@ -476,18 +495,18 @@ def test_span_names():
 ])
 def test_suggested_names(name, intended):
     [finding] = [f for f in lint_span(make_span("x", {name: 1}))[0] if f.code == "unknown-attribute"]
-    assert finding.message == f"{name} is not in the conventions" + (f"; did you mean {intended}?" if intended else "")
-    assert finding.level == ("warning" if intended else "info")
+    assert finding.message == f"{name} is not in the conventions" and finding.level == ("warning" if intended else "info")
+    assert (intended or "such as my_app.") in finding.fix
 
 
 def test_replacements_exist_and_are_not_deprecated():
     registry = conventions()["attributes"]
-    replaced = {k: v["deprecated"]["replacement"] for k, v in registry.items() if "deprecated" in v}
+    replaced = {k: v["deprecated"].get("replacement") for k, v in registry.items() if "deprecated" in v}
     assert replaced["gen_ai.usage.cache_creation.input_tokens"] == "gen_ai.usage.cache_write.input_tokens"
     for old, current in replaced.items():
         assert current is None or "deprecated" not in registry[current], old
-        note = {m for code, m in found({old: 1}) if code == "deprecated-attribute"}
-        assert note == {f"{old} is deprecated" + (f"; use {current}" if current else "")}
+        [note] = [f for f in lint_span(make_span("x", {"gen_ai.operation.name": "chat", old: 1}))[0] if f.code == "deprecated-attribute"]
+        assert note.message == f"{old} is deprecated" and (current or "leave") in note.fix
 
 
 def test_types_of_values():
@@ -519,6 +538,11 @@ def test_a_request_without_optional_settings_is_complete():
     """Nobody has to set a temperature, use a guardrail or get a fingerprint, so a span without them is not at fault."""
     bare = {k: v for k, v in GOOD_CHAT.items() if k not in ONLY_WHEN_GIVEN}
     assert len(bare) == len(GOOD_CHAT) - 7
+    vectors = {**bare, "gen_ai.operation.name": "embeddings", "gen_ai.embeddings.dimension.count": 512}  # without formats
+    assert found(vectors, "embeddings gpt-x") == set()
+    documents = {"gen_ai.operation.name": "retrieval", "gen_ai.provider.name": "openai", "gen_ai.data_source.id": "d",
+                 "server.address": "api.openai.com", "server.port": 443}  # without the number of documents
+    assert found(documents, "retrieval d") == set()
     for provider in ("openai", "anthropic", "aws.bedrock", "x_ai"):
         attributes = {**bare, "gen_ai.provider.name": provider}
         assert found(attributes, "chat gpt-x") == set()
@@ -565,8 +589,7 @@ def test_names_of_the_providers():
     for name in ("openai.agent.handoffs", "aws.bedrock.region", "mcp.tool", "a2a.agent"):
         [finding] = [f for f in lint_span(make_span("x", {name: 1}))[0] if f.code == "unknown-attribute"]
         assert finding.level == "info" and finding.attribute == name
-    assert found({"openai.response.service_teir": "default"}) == {
-        ("unknown-attribute", "openai.response.service_teir is not in the conventions; did you mean openai.response.service_tier?")}
+    assert found({"openai.response.service_teir": "default"}) == {("unknown-attribute", "openai.response.service_teir is not in the conventions")}
     assert found({"aws.request_id": "1", "openai_model": "x"}) == set()
 
 
@@ -574,8 +597,8 @@ def test_every_finding_about_an_attribute_names_it():
     attributes = {"gen_ai.operation.name": "Chat", "gen_ai.system": "x", "gen_ai.usage.input_token": 1, "gen_ai.request.max_tokens": "5",
                   "gen_ai.input.messages": "x", "server.address": "a", "error.type": "x"}
     for finding in lint_span(make_span("chat", attributes, kind="server"))[0]:
-        of_the_span = finding.code.startswith(("span-", "status-"))
-        assert finding.attribute == ("" if of_the_span else finding.message.split(" ")[0]), finding
+        field = {"span-kind": "kind", "span-name": "name", "status-not-error": "status"}.get(finding.code)
+        assert finding.attribute == (field or finding.message.split(" ")[0]), finding
     first = lint([make_span("x", attributes)]).to_dict()["findings"][0]
     assert first["attribute"] == "gen_ai.operation.name" and first["about"] == "wrong"
 
@@ -675,10 +698,10 @@ def test_names_from_a_trace_are_printed_on_one_line(tmp_path, capsys):
     path = save(tmp_path, json.dumps(trace([span("a|b\n\x1b[2J<i>\ud800", "1", None, 3, {"gen_ai.system": "openai"})])))
     assert main(["check", str(path)]) == 1
     out = capsys.readouterr().out
-    assert "\x1b" not in out and "[a|b [2J<i> ] gen_ai.system is deprecated" in out
+    assert "\x1b" not in out and '[a|b [2J<i> ] gen_ai.system is deprecated\n    fix: record gen_ai.provider.name = "openai"' in out
     assert main(["check", str(path), "--markdown"]) == 1
-    rows = capsys.readouterr().out.partition("\n|---|---|---|---|---|\n")[2].splitlines()
-    assert rows and all(row.replace("\\|", "").count("|") == 6 for row in rows) and "&lt;i>" in rows[0]
+    rows = capsys.readouterr().out.partition("\n|---|---|---|---|---|---|\n")[2].splitlines()
+    assert rows and all(row.replace("\\|", "").count("|") == 7 for row in rows) and "&lt;i>" in rows[0]
 
 
 def test_strict_and_info(tmp_path, capsys):

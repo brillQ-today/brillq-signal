@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 
 from ._stage import Stage, cell, fit, grid, page, section, text_width
-from .lint import Finding, Report, Span, Tally, lint_span
-from .rules import Conventions, conventions
+from .lint import Report, Tally
+from .spans import Finding, Span
 
-_SAID = {"wrong-type": "wrong type", "wrong-content": "breaks its schema", "deprecated-attribute": "outdated name", "span-name": "misnamed",
-         "unknown-attribute": "no such attribute", "enum-case": "misspelt", "unknown-operation": "no such operation", "span-kind": "wrong kind",
-         "status-not-error": "an error without the status", "status-ok": "OK is not for libraries"}
+_SAID = {"wrong-format": "no valid OTLP", "wrong-type": "wrong type", "wrong-content": "breaks its schema", "wrong-value": "wrong value",
+         "deprecated-attribute": "outdated name", "outdated-value": "outdated value", "unknown-attribute": "no such attribute",
+         "enum-case": "misspelt", "unknown-operation": "no such operation", "out-of-range": "cannot be true",
+         "contradiction": "contradicts the rest", "not-wanted": "does not belong here", "broken-tree": "breaks the tree",
+         "span-name": "misnamed", "span-kind": "wrong kind", "status-not-error": "an error without the status", "status-ok": "OK is not for libraries"}
 _ORDER = {"error": 0, "warning": 1, "info": 2}
 _NAMES, _THERE, _RIGHT = 60.0, 384.0, 752.0  # where the three columns begin
 _ROOM = {_THERE: 15, _RIGHT: 19}  # so many squares fit into a column
@@ -97,7 +100,7 @@ def _note(stage: Stage, x: float, y: float, findings: list[Finding], limit: floa
     elif first.about == "missing":
         words = f"no {_short(first)}"
     else:
-        words = _SAID[first.code] + (f": {_short(first)}" if first.attribute else "")
+        words = _SAID[first.code] + ("" if first.code.startswith(("span-", "status-")) else f": {_short(first)}")
     more = f"  +{len(findings) - 1}" if len(findings) > 1 else ""
     words = fit(words, limit - text_width(more, 23, "hand"), 23, "hand") + more
     stage.note(x, y, words, 23, "red" if first.level == "error" else "goldtext", at, 0)
@@ -125,13 +128,28 @@ def _row(stage: Stage, y: float, tally: Tally, findings: list[Finding], at: floa
             stage.tick(end + 8, y - 3, 18, "green", at + 0.7)
 
 
-def draw(report: Report, spans: Sequence[Span], against: Conventions | None = None) -> Stage:
+def _first_step(stage: Stage, y: float, report: Report, at: float) -> None:
+    """The finding to begin with, an error before a warning and what is on many spans before the rest, and its repair."""
+    found = [finding for finding in report.findings if finding.about != "note"]
+    times = Counter((finding.code, finding.attribute) for finding in found)
+    if not found:
+        return
+    first = min(found, key=lambda f: (_ORDER[f.level], -times[f.code, f.attribute]))
+    count = times[first.code, first.attribute]
+    stage.line((_NAMES, y - 26), (1140, y - 26), "faint", 1.4, at)
+    stage.note(_NAMES, y + 12, "start here", 25, "goldtext", at + 0.2, 0)
+    stage.text(_THERE, y, first.message + (f", on {count:,} spans" if count > 1 else ""), 15, colour="soft", at=at + 0.2, limit=1140 - _THERE)
+    stage.text(_THERE, y + 22, first.fix, 15, at=at + 0.4, limit=1140 - _THERE)
+    stage.height = max(stage.height, int(y + 62))
+
+
+def draw(report: Report, spans: Sequence[Span]) -> Stage:
     """Draw the trace as a tree with two columns. In the first every square is an attribute that the conventions ask
-    for, filled when it is there. In the second every square is a recorded value, crossed out when it is wrong."""
-    conv = conventions() if against is None else against
+    for, filled when it is there. In the second every square is a recorded value, crossed out when it is wrong. Below
+    them stands the repair to begin with."""
     said, marked = verdict(report)
     rows = _tree(spans)
-    checked = {id(span): lint_span(span, conv) for span, _ in rows}
+    checked = {id(span): result for span, result in zip(spans, report.checked, strict=True)}
     if len(rows) > 9:
         rank = sorted(rows, key=lambda r: min((_ORDER[f.level] for f in checked[id(r[0])][0]), default=3))[:9]
         rows = [r for r in rows if r in rank]
@@ -172,14 +190,17 @@ def draw(report: Report, spans: Sequence[Span], against: Conventions | None = No
         if any(f.code == "content-captured" for f in findings):
             stage.note(x + 22, y + 25, "message text recorded", 21, "goldtext", at + 0.6, 0)
         _row(stage, y, tally, findings, at + 0.2)
+    y = top + height * len(rows)
     if len(rows) < report.spans:
-        stage.text(_NAMES, top + height * len(rows), f"{len(rows)} of {report.spans:,} spans are shown, those with the worst findings", 15, colour="soft", at=2.4)
+        stage.text(_NAMES, y, f"{len(rows)} of {report.spans:,} spans are shown, those with the worst findings", 15, colour="soft", at=2.4)
         stage.height += 30
+        y += 46
+    _first_step(stage, y + 16, report, 2.6)
     return stage
 
 
-def html(report: Report, spans: Sequence[Span], against: Conventions | None = None) -> str:
-    """The HTML report: the picture, then what is missing and what is wrong, each finding with its span."""
+def html(report: Report, spans: Sequence[Span]) -> str:
+    """The HTML report: the picture, then what is missing and what is wrong, each finding with its span and its repair."""
     facts: list[tuple[str, object]] = [
         ("Completeness", f"{report.completeness:g}/100"), ("Attributes missing", f"{report.missing:,} of {report.asked:,}"),
         ("Correctness", f"{report.correctness:g}/100"), ("Values wrong", f"{report.wrong:,} of {report.values:,}"),
@@ -188,10 +209,10 @@ def html(report: Report, spans: Sequence[Span], against: Conventions | None = No
     ordered = sorted(report.findings, key=lambda f: (_ORDER[f.level], f.code, f.span))
 
     def listed(about: str) -> str:
-        rows = [[cell(f.level, tones[f.level]), cell(f.code), cell(f.span, "code"), cell(f.message)] for f in ordered if f.about == about]
-        return grid(["Level", "Finding", "Span", "What to do"], rows) if rows else "<p>Nothing.</p>"
+        rows = [[cell(f.level, tones[f.level]), cell(f.code), cell(f.span, "code"), f"{cell(f.message, 'soft')}<br>{cell(f.fix)}"] for f in ordered if f.about == about]
+        return grid(["Level", "Finding", "Span", "What is the matter, and what to do"], rows) if rows else "<p>Nothing.</p>"
 
     kinds = [[cell(name, "code"), cell(count)] for name, count in sorted(report.by_type.items())]
-    return page(draw(report, spans, against), facts, [
+    return page(draw(report, spans), facts, [
         section("What is missing", listed("missing")), section("What is there and wrong", listed("wrong")), section("Notes", listed("note")),
         section("Span types", grid(["Type", "Spans"], kinds) if kinds else "<p>No GenAI spans.</p>")], "brillq-signal")

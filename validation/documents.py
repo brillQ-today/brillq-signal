@@ -36,24 +36,29 @@ CLIENT_PAGES: dict[str, tuple[str, ...]] = {
 }
 URI_REQUESTS = ("resources/read", "resources/subscribe", "resources/unsubscribe")
 BLOCK = re.compile(r'<!-- weaver \.(?:registry|refinements)\.spans\[\] \| select\(\.(?:type|id) == "([^"]+)"\).*?-->(.*?)<!-- endweaver -->', re.S)
-ROW = re.compile(r"^\| \[`([^`]+)`\]\([^)]*\) \| [^|]* \| ((?:[^|\\]|\\\|)*) \|", re.M)
+ROW = re.compile(r"^\| \[`([^`]+)`\]\([^)]*\) \| [^|]* \| ((?:[^|\\]|\\\|)*) \| [^|]* \| ((?:[^|\\]|\\\|)*) \|", re.M)
+# Words in the description of an attribute that stands only on some spans, although its level names no condition.
+AT_WILL = ("if specified", "was asked to return")
 
 
 @dataclass(frozen=True)
 class Page:
     text: str
     rows: dict[str, str]  # attribute: requirement level and condition, as they are written
+    at_will: set[str]  # attributes for what a request may leave out
 
 
 def _page(text: str) -> Page:
-    rows = {}
-    for attribute, level in ROW.findall(text):
+    rows, at_will = {}, set()
+    for attribute, level, description in ROW.findall(text):
+        if any(words in description for words in AT_WILL):
+            at_will.add(attribute)
         note = re.search(r"\[(\d+)\]$", level.strip())
         if note:  # the condition stands below the table
             [condition] = re.findall(rf"^\*\*\[{note[1]}\] `{re.escape(attribute)}`:\*\* (.*)", text, re.M)
             level = level.strip().removesuffix(f"[{note[1]}]") + condition
         rows[attribute] = level.strip()
-    return Page(text, rows)
+    return Page(text, rows, at_will)
 
 
 class Documents:
@@ -70,8 +75,11 @@ class Documents:
             for file in sorted((folder / "gen-ai").glob("*.md")):
                 for name, text in BLOCK.findall(file.read_text(encoding="utf-8")):
                     self.pages.setdefault(name, _page(text))
-        listed = attributes.read_text(encoding="utf-8").split("`gen_ai.provider.name` has the following list of well-known values")[1]
+        words = attributes.read_text(encoding="utf-8")
+        listed = words.split("`gen_ai.provider.name` has the following list of well-known values")[1]
         self.providers = set(re.findall(r"^\| `([^`]+)`", listed.split("\n---\n")[0].split("\n**[")[0], re.M))
+        self.no_usage = {operation for operation, note in re.findall(r"^\| `(\w+)` \| [^|]* \[(\d+)\] \|", words, re.M)
+                         if f"**[{note}]:** Instrumentations SHOULD NOT report token usage" in words}
 
     def of(self, span: dict[str, Any]) -> list[Page]:
         """The pages that describe the span, the one of its provider first."""
@@ -95,6 +103,8 @@ class Documents:
             return self._kind(span)
         if kind == "content":
             return self._content(span["attributes"][attribute], self.schemas.get(re.sub(r"[._]", "-", attribute)))
+        if kind == "meaning":
+            return self._meaning(span, attribute)
         return "open"
 
     def _content(self, value: Any, schema: Draft202012Validator | None) -> str:
@@ -120,7 +130,7 @@ class Documents:
         if not level:
             return "no"
         if level in ("`Required`", "`Recommended`"):
-            return "yes"
+            return "open" if attribute in pages[0].at_will else "yes"
         method = attributes.get("mcp.method.name")
         conditions = {
             "If `server.address` is set": bool(attributes.get("server.address")),
@@ -128,6 +138,7 @@ class Documents:
             "When `client.address` is set": bool(attributes.get("client.address")),
             "When `gen_ai.operation.name` is `invoke_agent`": attributes.get("gen_ai.operation.name") == "invoke_agent",
             "If the request was a streaming request": attributes.get("gen_ai.request.stream") is True,
+            "If and only if the request is streaming. If unset, the request is assumed to be non-streaming": "gen_ai.response.time_to_first_chunk" in attributes,
             "When operation is related to a specific tool": method == "tools/call",
             "SHOULD be set to `execute_tool` when the operation describes a tool call": method == "tools/call",
             "When operation is related to a specific prompt": method == "prompts/get",
@@ -139,6 +150,13 @@ class Documents:
             if words.removesuffix(".") == condition or words.startswith(f"{condition} and SHOULD NOT be set otherwise"):
                 return "yes" if holds else "no"
         return "open"
+
+    def _meaning(self, span: dict[str, Any], attribute: str) -> str:
+        """By the notes below the tables. The limits of a number, such as 1 for top-p, are in none of the documents."""
+        attributes, pages = span["attributes"], self.of(span)
+        parts = re.findall(rf"^\*\*\[\d+\] `([^`]+)`:\*\* The value SHOULD be included in .*`{re.escape(attribute)}`", pages[0].text if pages else "", re.M)
+        unwanted = attribute.startswith("gen_ai.usage.") and attributes.get("gen_ai.operation.name") in self.no_usage
+        return "yes" if unwanted or any(attributes.get(part, 0) > attributes[attribute] for part in parts) else "open"
 
     def _name(self, span: dict[str, Any]) -> str:
         pages = self.of(span)

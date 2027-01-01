@@ -40,9 +40,27 @@ Issues = "https://github.com/brillQ-today/brillq-signal/issues"
 Changelog = "https://github.com/brillQ-today/brillq-signal/blob/main/CHANGELOG.md"
 Security = "https://github.com/brillQ-today/brillq-signal/security/policy"
 
+[project.optional-dependencies]
+otel = ["opentelemetry-sdk>=1.25"]
+
 [dependency-groups]
-test = ["coverage[toml]>=7.10", "pytest>=8"]
+test = ["coverage[toml]>=7.10", "opentelemetry-sdk>=1.25", "pytest>=8"]
 dev = [{ include-group = "test" }, "mypy", "ruff"]
+# With these versions the examples run, and the README says what their spans lack. The last three give OpenTelemetry's
+# and protobuf's word on OTLP JSON. Google's kit needs an older OpenTelemetry than the others.
+frameworks = [
+    { include-group = "test" },
+    "agent-framework-core==1.29.0", "agent-framework-openai==1.19.1",
+    "langchain==1.7.1", "langchain-openai==1.8.11", "langsmith[otel]==0.18.5",
+    "llama-index-core==0.14.26", "llama-index-llms-openai==0.9.1",
+    "openai-agents==0.30.0",
+    "pydantic-ai-slim[openai]==2.85.0",
+    "strands-agents[openai]==1.72.0",
+    "opentelemetry-instrumentation-genai-langchain==1.4b0", "opentelemetry-instrumentation-genai-llama-index==1.4b0",
+    "opentelemetry-instrumentation-genai-openai==1.4b0", "opentelemetry-instrumentation-genai-openai-agents==1.4b0",
+    "opentelemetry-exporter-otlp-proto-common==1.46.2", "opentelemetry-proto==1.46.2", "protobuf",
+]
+google-adk = [{ include-group = "test" }, "google-adk==2.17.1"]
 
 [project.scripts]
 brillq-signal = "brillq_signal.cli:main"
@@ -51,7 +69,7 @@ brillq-signal = "brillq_signal.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-brillq_signal = ["py.typed", "assets/*", "conventions.json"]
+brillq_signal = ["py.typed", "assets/*", "*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,6 +1,6 @@
 # Security of brillQ Signal
 
-brillQ Signal reads exported traces, and traces can hold whole conversations. A security problem here is recorded content that leaves the trace file through a check.
+brillQ Signal reads exported traces and, as `Checker`, the spans of a running program. Both can hold whole conversations. A security problem here is recorded content that gets out through a check.
 
 ## Report a vulnerability
 
@@ -16,8 +16,9 @@ The `main` branch and the latest release.
 
 ## What counts as a vulnerability
 
-- recorded messages, instructions, tool arguments or tool results that appear in the output, the JSON or a report;
-- a trace file that makes the tool read or write any other file than those you named.
+- recorded messages, instructions, tool arguments or tool results that appear in the output, the JSON, a report or the lines that `Checker` writes to a log;
+- a trace file that makes the tool read or write any other file than those you named;
+- an error in `Checker` that reaches the program it is part of.
 
 In every brillQ library also: a report page that runs a script or loads something, input that reaches the terminal as a control sequence, and a small input that keeps the tool busy without end or fills the memory.
 
@@ -26,17 +27,18 @@ In every brillQ library also: a report page that runs a script or loads somethin
 | | |
 |---|---|
 | Network | none: the traces stay on your computer |
-| Files | reads the trace files you name; writes the report you ask for |
+| Files | reads the trace files you name, and the conventions when you name a file of them; writes the report you ask for |
 | Programs | none |
+| Memory | `Checker` keeps the last 10,000 spans with all their attributes until `clear()`; with `log` or `on_finding` it keeps none |
 | Environment | `NO_COLOR`, `FORCE_COLOR`, `CLICOLOR_FORCE` and `TERM` for the colours, `BRILLQ_DEBUG` to show full errors |
 | Data run as code | never: no `eval`, `exec` or `pickle` |
-| Other packages | none at run time |
+| Other packages | none at run time; `brillq_signal.otel` uses the OpenTelemetry SDK |
 
 ## Known limits
 
 These follow from how the library works. They are not vulnerabilities, and the [README](README.md) has more of them; ideas for narrowing them are welcome as ordinary [issues](https://github.com/brillQ-today/brillq-signal/issues).
 
-- **Names are shown.** Span names, attribute names and the values of attributes with a fixed list of values (such as the operation) appear in the findings. A secret that an application puts into a span name appears there too.
+- **Names and numbers are shown.** Span names, attribute names, numbers, and the values of attributes with a fixed list of values (such as the operation) appear in the findings, and the names of models and tools in the repairs. A secret that an application puts into a name appears there too.
 - **It reports that content was recorded, and does not remove it.** Removing it is a setting of your instrumentation or exporter.
 
 ## Where the code comes from

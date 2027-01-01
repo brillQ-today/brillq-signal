@@ -1,0 +1,3920 @@
+[
+ {
+  "format": 1,
+  "source": "open-telemetry/semantic-conventions",
+  "commit": "ead83b9b0fa36540c1642fce46e874f002ac23f1",
+  "date": "2026-05-11",
+  "version": "v1.41.1",
+  "schema_url": "https://opentelemetry.io/schemas/1.41.1",
+  "attributes": {
+   "aws.bedrock.guardrail.id": {
+    "type": "string",
+    "brief": "The unique identifier of the AWS Bedrock Guardrail. A guardrail helps safeguard and prevent unwanted behavior from model responses or user messages.",
+    "stability": "development",
+    "example": "sgi5gkybzqak"
+   },
+   "aws.bedrock.knowledge_base.id": {
+    "type": "string",
+    "brief": "The unique identifier of the AWS Bedrock Knowledge base. A knowledge base is a bank of information that can be queried by models to generate more relevant responses and augment prompts.",
+    "stability": "development",
+    "example": "XFWUPB9PAW"
+   },
+   "client.address": {
+    "type": "string",
+    "brief": "Client address.",
+    "example": "10.1.2.80",
+    "stability": "stable"
+   },
+   "client.port": {
+    "type": "int",
+    "brief": "Client port.",
+    "example": 65123,
+    "stability": "stable"
+   },
+   "error.type": {
+    "type": "string",
+    "brief": "Describes a class of error the operation ended with.",
+    "example": "timeout",
+    "stability": "stable"
+   },
+   "gen_ai.agent.description": {
+    "type": "string",
+    "brief": "Free-form description of the GenAI agent provided by the application.",
+    "stability": "development",
+    "example": "Helps with math problems"
+   },
+   "gen_ai.agent.id": {
+    "type": "string",
+    "brief": "The unique identifier of the GenAI agent.",
+    "stability": "development",
+    "example": "asst_5j66UpCpwteGg4YSxUnt7lPY"
+   },
+   "gen_ai.agent.name": {
+    "type": "string",
+    "brief": "Human-readable name of the GenAI agent provided by the application.",
+    "stability": "development",
+    "example": "Math Tutor"
+   },
+   "gen_ai.agent.version": {
+    "type": "string",
+    "brief": "The version of the GenAI agent.",
+    "stability": "development",
+    "example": "1.0.0"
+   },
+   "gen_ai.completion": {
+    "type": "string",
+    "brief": "Deprecated, use Event API to report completions contents.",
+    "stability": "deprecated",
+    "deprecated": {}
+   },
+   "gen_ai.conversation.id": {
+    "type": "string",
+    "brief": "The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation.",
+    "stability": "development",
+    "example": "conv_5j66UpCpwteGg4YSxUnt7lPY"
+   },
+   "gen_ai.data_source.id": {
+    "type": "string",
+    "brief": "The data source identifier.",
+    "stability": "development",
+    "example": "H7STPQYOND"
+   },
+   "gen_ai.embeddings.dimension.count": {
+    "type": "int",
+    "brief": "The number of dimensions the resulting output embeddings should have.",
+    "stability": "development",
+    "example": 512
+   },
+   "gen_ai.evaluation.explanation": {
+    "type": "string",
+    "brief": "A free-form explanation for the assigned score provided by the evaluator.",
+    "stability": "development"
+   },
+   "gen_ai.evaluation.name": {
+    "type": "string",
+    "brief": "The name of the evaluation metric used for the GenAI response.",
+    "stability": "development",
+    "example": "Relevance"
+   },
+   "gen_ai.evaluation.score.label": {
+    "type": "string",
+    "brief": "Human readable label for evaluation.",
+    "stability": "development",
+    "example": "relevant"
+   },
+   "gen_ai.evaluation.score.value": {
+    "type": "double",
+    "brief": "The evaluation score returned by the evaluator.",
+    "stability": "development",
+    "example": 4.0
+   },
+   "gen_ai.input.messages": {
+    "type": "any",
+    "brief": "The chat history provided to the model as an input.",
+    "stability": "development"
+   },
+   "gen_ai.openai.request.response_format": {
+    "type": "enum",
+    "brief": "Deprecated, use `gen_ai.output.type`.",
+    "stability": "deprecated",
+    "deprecated": {
+     "replacement": "gen_ai.output.type",
+     "values": {
+      "json_object": "json",
+      "json_schema": "json"
+     }
+    }
+   },
+   "gen_ai.openai.request.seed": {
+    "type": "int",
+    "brief": "Deprecated, use `gen_ai.request.seed`.",
+    "stability": "deprecated",
+    "deprecated": {
+     "replacement": "gen_ai.request.seed"
+    }
+   },
+   "gen_ai.openai.request.service_tier": {
+    "type": "enum",
+    "brief": "Deprecated, use `openai.request.service_tier`.",
+    "stability": "deprecated",
+    "deprecated": {
+     "replacement": "openai.request.service_tier"
+    }
+   },
+   "gen_ai.openai.response.service_tier": {
+    "type": "string",
+    "brief": "Deprecated, use `openai.response.service_tier`.",
+    "stability": "deprecated",
+    "deprecated": {
+     "replacement": "openai.response.service_tier"
+    }
+   },
+   "gen_ai.openai.response.system_fingerprint": {
+    "type": "string",
+    "brief": "Deprecated, use `openai.response.system_fingerprint`.",
+    "stability": "deprecated",
+    "deprecated": {
+     "replacement": "openai.response.system_fingerprint"
+    }
+   },
+   "gen_ai.operation.name": {
+    "type": "enum",
+    "brief": "The name of the operation being performed.",
+    "stability": "development",
+    "members": [
+     "chat",
+     "generate_content",
+     "text_completion",
+     "embeddings",
+     "retrieval",
+     "create_agent",
+     "invoke_agent",
+     "execute_tool",
+     "invoke_workflow"
+    ]
+   },
+   "gen_ai.output.messages": {
+    "type": "any",
+    "brief": "Messages returned by the model where each message represents a specific model response (choice, candidate).",
+    "stability": "development"
+   },
+   "gen_ai.output.type": {
+    "type": "enum",
+    "brief": "Represents the content type requested by the client.",
+    "stability": "development",
+    "members": [
+     "text",
+     "json",
+     "image",
+     "speech"
+    ],
+    "earlier": {
+     "json_object": "json",
+     "json_schema": "json"
+    }
+   },
+   "gen_ai.prompt": {
+    "type": "string",
+    "brief": "Deprecated, use Event API to report prompt contents.",
+    "stability": "deprecated",
+    "deprecated": {}
+   },
+   "gen_ai.prompt.name": {
+    "type": "string",
+    "brief": "The name of the prompt that uniquely identifies it.",
+    "stability": "development",
+    "example": "analyze-code"
+   },
+   "gen_ai.provider.name": {
+    "type": "enum",
+    "brief": "The Generative AI provider as identified by the client or server instrumentation.",
+    "stability": "development",
+    "members": [
+     "openai",
+     "gcp.gen_ai",
+     "gcp.vertex_ai",
+     "gcp.gemini",
+     "anthropic",
+     "cohere",
+     "azure.ai.inference",
+     "azure.ai.openai",
+     "ibm.watsonx.ai",
+     "aws.bedrock",
+     "perplexity",
+     "x_ai",
+     "deepseek",
+     "groq",
+     "mistral_ai"
+    ],
+    "earlier": {
+     "vertex_ai": "gcp.vertex_ai",
+     "gemini": "gcp.gemini",
+     "az.ai.inference": "azure.ai.inference",
+     "az.ai.openai": "azure.ai.openai",
+     "xai": "x_ai"
+    }
+   },
+   "gen_ai.request.choice.count": {
+    "type": "int",
+    "brief": "The target number of candidate completions to return.",
+    "stability": "development",
+    "example": 3
+   },
+   "gen_ai.request.encoding_formats": {
+    "type": "string[]",
+    "brief": "The encoding formats requested in an embeddings operation, if specified.",
+    "stability": "development",
+    "example": [
+     "base64"
+    ]
+   },
+   "gen_ai.request.frequency_penalty": {
+    "type": "double",
+    "brief": "The frequency penalty setting for the GenAI request.",
+    "stability": "development",
+    "example": 0.1
+   },
+   "gen_ai.request.max_tokens": {
+    "type": "int",
+    "brief": "The maximum number of tokens the model generates for a request.",
+    "stability": "development",
+    "example": 100
+   },
+   "gen_ai.request.model": {
+    "type": "string",
+    "brief": "The name of the GenAI model a request is being made to.",
+    "stability": "development",
+    "example": "gpt-4"
+   },
+   "gen_ai.request.presence_penalty": {
+    "type": "double",
+    "brief": "The presence penalty setting for the GenAI request.",
+    "stability": "development",
+    "example": 0.1
+   },
+   "gen_ai.request.seed": {
+    "type": "int",
+    "brief": "Requests with same seed value more likely to return same result.",
+    "stability": "development",
+    "example": 100
+   },
+   "gen_ai.request.stop_sequences": {
+    "type": "string[]",
+    "brief": "List of sequences that the model will use to stop generating further tokens.",
+    "stability": "development",
+    "example": [
+     "forest",
+     "lived"
+    ]
+   },
+   "gen_ai.request.stream": {
+    "type": "boolean",
+    "brief": "Indicates whether the GenAI request was made in streaming mode.",
+    "stability": "development"
+   },
+   "gen_ai.request.temperature": {
+    "type": "double",
+    "brief": "The temperature setting for the GenAI request.",
+    "stability": "development",
+    "example": 0.0
+   },
+   "gen_ai.request.top_k": {
+    "type": "double",
+    "brief": "The top_k sampling setting for the GenAI request.",
+    "stability": "development",
+    "example": 1.0
+   },
+   "gen_ai.request.top_p": {
+    "type": "double",
+    "brief": "The top_p sampling setting for the GenAI request.",
+    "stability": "development",
+    "example": 1.0
+   },
+   "gen_ai.response.finish_reasons": {
+    "type": "string[]",
+    "brief": "Array of reasons the model stopped generating tokens, corresponding to each generation received.",
+    "stability": "development",
+    "example": [
+     "stop"
+    ]
+   },
+   "gen_ai.response.id": {
+    "type": "string",
+    "brief": "The unique identifier for the completion.",
+    "stability": "development",
+    "example": "chatcmpl-123"
+   },
+   "gen_ai.response.model": {
+    "type": "string",
+    "brief": "The name of the model that generated the response.",
+    "stability": "development",
+    "example": "gpt-4-0613"
+   },
+   "gen_ai.response.time_to_first_chunk": {
+    "type": "double",
+    "brief": "Time to first chunk in a streaming response, measured from request issuance, in seconds. The value is measured from when the client issues the generation request to when the first chunk is received in the response stream.",
+    "stability": "development",
+    "example": 0.5
+   },
+   "gen_ai.retrieval.documents": {
+    "type": "any",
+    "brief": "The documents retrieved.",
+    "stability": "development"
+   },
+   "gen_ai.retrieval.query.text": {
+    "type": "string",
+    "brief": "The query text used for retrieval.",
+    "stability": "development",
+    "example": "What is the capital of France?"
+   },
+   "gen_ai.system": {
+    "type": "enum",
+    "brief": "Deprecated, use `gen_ai.provider.name` instead.",
+    "stability": "deprecated",
+    "deprecated": {
+     "replacement": "gen_ai.provider.name",
+     "values": {
+      "vertex_ai": "gcp.vertex_ai",
+      "gemini": "gcp.gemini",
+      "az.ai.inference": "azure.ai.inference",
+      "az.ai.openai": "azure.ai.openai",
+      "xai": "x_ai"
+     }
+    }
+   },
+   "gen_ai.system_instructions": {
+    "type": "any",
+    "brief": "The system message or instructions provided to the GenAI model separately from the chat history.",
+    "stability": "development"
+   },
+   "gen_ai.token.type": {
+    "type": "enum",
+    "brief": "The type of token being counted.",
+    "stability": "development",
+    "members": [
+     "input"
+    ],
+    "earlier": {
+     "output": "output"
+    },
+    "example": "input"
+   },
+   "gen_ai.tool.call.arguments": {
+    "type": "any",
+    "brief": "Parameters passed to the tool call.",
+    "stability": "development"
+   },
+   "gen_ai.tool.call.id": {
+    "type": "string",
+    "brief": "The tool call identifier.",
+    "stability": "development",
+    "example": "call_mszuSIzqtI65i1wAUOE8w5H4"
+   },
+   "gen_ai.tool.call.result": {
+    "type": "any",
+    "brief": "The result returned by the tool call (if any and if execution was successful).",
+    "stability": "development"
+   },
+   "gen_ai.tool.definitions": {
+    "type": "any",
+    "brief": "The list of tool definitions available to the GenAI agent or model.",
+    "stability": "development"
+   },
+   "gen_ai.tool.description": {
+    "type": "string",
+    "brief": "The tool description.",
+    "stability": "development",
+    "example": "Multiply two numbers"
+   },
+   "gen_ai.tool.name": {
+    "type": "string",
+    "brief": "Name of the tool utilized by the agent.",
+    "stability": "development",
+    "example": "Flights"
+   },
+   "gen_ai.tool.type": {
+    "type": "string",
+    "brief": "Type of the tool utilized by the agent",
+    "stability": "development",
+    "example": "function"
+   },
+   "gen_ai.usage.cache_creation.input_tokens": {
+    "type": "int",
+    "brief": "The number of input tokens written to a provider-managed cache.",
+    "stability": "development",
+    "example": 25,
+    "part_of": [
+     "gen_ai.usage.input_tokens"
+    ]
+   },
+   "gen_ai.usage.cache_read.input_tokens": {
+    "type": "int",
+    "brief": "The number of input tokens served from a provider-managed cache.",
+    "stability": "development",
+    "example": 50,
+    "part_of": [
+     "gen_ai.usage.input_tokens"
+    ]
+   },
+   "gen_ai.usage.completion_tokens": {
+    "type": "int",
+    "brief": "Deprecated, use `gen_ai.usage.output_tokens` instead.",
+    "stability": "deprecated",
+    "deprecated": {
+     "replacement": "gen_ai.usage.output_tokens"
+    }
+   },
+   "gen_ai.usage.input_tokens": {
+    "type": "int",
+    "brief": "The number of tokens used in the GenAI input (prompt).",
+    "stability": "development",
+    "example": 100
+   },
+   "gen_ai.usage.output_tokens": {
+    "type": "int",
+    "brief": "The number of tokens used in the GenAI response (completion).",
+    "stability": "development",
+    "example": 180
+   },
+   "gen_ai.usage.prompt_tokens": {
+    "type": "int",
+    "brief": "Deprecated, use `gen_ai.usage.input_tokens` instead.",
+    "stability": "deprecated",
+    "deprecated": {
+     "replacement": "gen_ai.usage.input_tokens"
+    }
+   },
+   "gen_ai.usage.reasoning.output_tokens": {
+    "type": "int",
+    "brief": "The number of output tokens used for reasoning (e.g. chain-of-thought, extended thinking).",
+    "stability": "development",
+    "example": 50,
+    "part_of": [
+     "gen_ai.usage.output_tokens"
+    ]
+   },
+   "gen_ai.workflow.name": {
+    "type": "string",
+    "brief": "Human-readable name of the GenAI workflow provided by the application.",
+    "stability": "development",
+    "example": "multi_agent_rag"
+   },
+   "http.response.status_code": {
+    "type": "int",
+    "brief": "HTTP response status code.",
+    "example": 200,
+    "stability": "stable"
+   },
+   "jsonrpc.protocol.version": {
+    "type": "string",
+    "brief": "JSON-RPC protocol version.",
+    "example": "2.0",
+    "stability": "stable"
+   },
+   "jsonrpc.request.id": {
+    "type": "string",
+    "brief": "JSON-RPC request id.",
+    "example": "10",
+    "stability": "stable"
+   },
+   "mcp.method.name": {
+    "type": "enum",
+    "brief": "The name of the request or notification method.",
+    "stability": "development",
+    "members": [
+     "notifications/cancelled",
+     "initialize",
+     "notifications/initialized",
+     "notifications/progress",
+     "ping",
+     "resources/list",
+     "resources/templates/list",
+     "resources/read",
+     "notifications/resources/list_changed",
+     "resources/subscribe",
+     "resources/unsubscribe",
+     "notifications/resources/updated",
+     "prompts/list",
+     "prompts/get",
+     "notifications/prompts/list_changed",
+     "tools/list",
+     "tools/call",
+     "notifications/tools/list_changed",
+     "logging/setLevel",
+     "notifications/message",
+     "sampling/createMessage",
+     "completion/complete",
+     "roots/list",
+     "notifications/roots/list_changed",
+     "elicitation/create"
+    ]
+   },
+   "mcp.protocol.version": {
+    "type": "string",
+    "brief": "The version of the Model Context Protocol used.",
+    "stability": "development",
+    "example": "2025-06-18"
+   },
+   "mcp.resource.uri": {
+    "type": "string",
+    "brief": "The value of the resource uri.",
+    "stability": "development",
+    "example": "postgres://database/customers/schema"
+   },
+   "mcp.session.id": {
+    "type": "string",
+    "brief": "Identifies MCP session.",
+    "stability": "development",
+    "example": "191c4850af6c49e08843a3f6c80e5046"
+   },
+   "network.protocol.name": {
+    "type": "string",
+    "brief": "Application layer protocol.",
+    "example": "http",
+    "stability": "stable"
+   },
+   "network.protocol.version": {
+    "type": "string",
+    "brief": "Version of the protocol.",
+    "example": "2",
+    "stability": "stable"
+   },
+   "network.transport": {
+    "type": "enum",
+    "brief": "Transport protocol.",
+    "members": [
+     "tcp",
+     "udp",
+     "pipe",
+     "unix",
+     "quic"
+    ],
+    "earlier": {
+     "stdio": "pipe"
+    },
+    "stability": "stable"
+   },
+   "openai.api.type": {
+    "type": "enum",
+    "brief": "The type of OpenAI API being used.",
+    "stability": "development",
+    "members": [
+     "chat_completions",
+     "responses"
+    ]
+   },
+   "openai.request.service_tier": {
+    "type": "enum",
+    "brief": "The service tier requested. May be a specific tier, default, or auto.",
+    "stability": "development",
+    "members": [
+     "auto",
+     "default"
+    ],
+    "example": "auto"
+   },
+   "openai.response.service_tier": {
+    "type": "string",
+    "brief": "The service tier used for the response.",
+    "stability": "development",
+    "example": "scale"
+   },
+   "openai.response.system_fingerprint": {
+    "type": "string",
+    "brief": "A fingerprint to track any eventual change in the Generative AI environment.",
+    "stability": "development",
+    "example": "fp_44709d6fcb"
+   },
+   "rpc.response.status_code": {
+    "type": "string",
+    "brief": "Status code of the RPC.",
+    "stability": "stable"
+   },
+   "rpc.status_code": {
+    "type": "string",
+    "brief": "Status code of the RPC.",
+    "example": "-32602",
+    "stability": "stable"
+   },
+   "server.address": {
+    "type": "string",
+    "brief": "Server domain name, IP address or Unix domain socket name.",
+    "example": "api.example.com",
+    "stability": "stable"
+   },
+   "server.port": {
+    "type": "int",
+    "brief": "Server port number.",
+    "example": 443,
+    "stability": "stable"
+   },
+   "url.full": {
+    "type": "string",
+    "brief": "Absolute URL.",
+    "uri": true,
+    "stability": "stable"
+   }
+  },
+  "operations": {
+   "chat": {
+    "client": "gen_ai.inference.client"
+   },
+   "generate_content": {
+    "client": "gen_ai.inference.client"
+   },
+   "text_completion": {
+    "client": "gen_ai.inference.client"
+   },
+   "embeddings": {
+    "client": "gen_ai.embeddings.client"
+   },
+   "retrieval": {
+    "client": "gen_ai.retrieval.client"
+   },
+   "create_agent": {
+    "client": "gen_ai.create_agent.client"
+   },
+   "invoke_agent": {
+    "client": "gen_ai.invoke_agent.client",
+    "internal": "gen_ai.invoke_agent.internal"
+   },
+   "execute_tool": {
+    "internal": "gen_ai.execute_tool.internal"
+   },
+   "invoke_workflow": {
+    "internal": "gen_ai.invoke_workflow.internal"
+   }
+  },
+  "protocols": {
+   "mcp.method.name": {
+    "client": "mcp.client",
+    "server": "mcp.server"
+   }
+  },
+  "tools": [
+   "gen_ai.execute_tool.internal"
+  ],
+  "callers": [
+   "gen_ai.inference.client",
+   "gen_ai.invoke_agent.client",
+   "gen_ai.invoke_agent.internal",
+   "gen_ai.invoke_workflow.internal"
+  ],
+  "spans": {
+   "gen_ai.inference.client": {
+    "kind": "client",
+    "name_templates": [
+     "{gen_ai.operation.name} {gen_ai.request.model}"
+    ],
+    "brief": "This span represents a client call to Generative AI model or service that generates a response or requests a tool call based on the input prompt.",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "conditionally_required",
+      "condition": "If available."
+     },
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     },
+     "server.address": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If `server.address` is set.",
+      "when": {
+       "set": "server.address"
+      }
+     },
+     "gen_ai.request.max_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.choice.count": {
+      "level": "conditionally_required",
+      "condition": "if available, in the request, and !=1"
+     },
+     "gen_ai.request.temperature": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.top_p": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.stop_sequences": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.frequency_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.presence_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.seed": {
+      "level": "conditionally_required",
+      "condition": "if applicable and if the request includes a seed"
+     },
+     "gen_ai.request.stream": {
+      "level": "conditionally_required",
+      "condition": "If and only if the request is streaming. If unset, the request is assumed to be non-streaming.",
+      "when": {
+       "set": "gen_ai.response.time_to_first_chunk"
+      }
+     },
+     "gen_ai.output.type": {
+      "level": "conditionally_required",
+      "condition": "when applicable and if the request includes an output format."
+     },
+     "gen_ai.response.id": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.response.model": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.response.finish_reasons": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.response.time_to_first_chunk": {
+      "level": "recommended",
+      "condition": "if the request was a streaming request",
+      "when": {
+       "true": "gen_ai.request.stream"
+      }
+     },
+     "gen_ai.usage.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.cache_read.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.cache_creation.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.output_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.reasoning.output_tokens": {
+      "level": "recommended",
+      "condition": "when applicable"
+     },
+     "gen_ai.conversation.id": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.system_instructions": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.input.messages": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.output.messages": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.tool.definitions": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.provider.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.request.top_k": {
+      "level": "recommended",
+      "condition": ""
+     }
+    },
+    "same_process": true
+   },
+   "gen_ai.embeddings.client": {
+    "kind": "client",
+    "name_templates": [
+     "{gen_ai.operation.name} {gen_ai.request.model}"
+    ],
+    "brief": "Describes GenAI embeddings span - a request to a Generative AI model or service that generates an embeddings based on the input. The `gen_ai.operation.name` SHOULD be `embeddings`. **Span name** SHOULD be `{gen_ai.operation.name} {gen_ai.request.model}`.",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "conditionally_required",
+      "condition": "If available."
+     },
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     },
+     "server.address": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If `server.address` is set.",
+      "when": {
+       "set": "server.address"
+      }
+     },
+     "gen_ai.provider.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.request.encoding_formats": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.embeddings.dimension.count": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.response.model": {
+      "level": "recommended",
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.retrieval.client": {
+    "kind": "client",
+    "name_templates": [
+     "{gen_ai.operation.name} {gen_ai.data_source.id}"
+    ],
+    "brief": "Describes GenAI retrieval span - a request to a Generative AI service or framework that retrieves relevant information or context from a vector database or search system. The `gen_ai.operation.name` SHOULD be `retrieval`. **Span name** SHOULD be `{gen_ai.operation.name} {gen_ai.data_source.id}`. Semantic conventions for individual GenAI providers and retrievers MAY specify different span name format.",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "conditionally_required",
+      "condition": "If available."
+     },
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     },
+     "server.address": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If `server.address` is set.",
+      "when": {
+       "set": "server.address"
+      }
+     },
+     "gen_ai.retrieval.query.text": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.request.top_k": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.retrieval.documents": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.provider.name": {
+      "level": "conditionally_required",
+      "condition": "when applicable"
+     },
+     "gen_ai.data_source.id": {
+      "level": "conditionally_required",
+      "condition": "when applicable"
+     }
+    }
+   },
+   "gen_ai.create_agent.client": {
+    "kind": "client",
+    "name_templates": [
+     "create_agent {gen_ai.agent.name}"
+    ],
+    "brief": "Describes GenAI agent creation and is usually applicable when working with remote agent services.",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "conditionally_required",
+      "condition": "If available."
+     },
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     },
+     "server.address": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If `server.address` is set.",
+      "when": {
+       "set": "server.address"
+      }
+     },
+     "gen_ai.provider.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.agent.id": {
+      "level": "conditionally_required",
+      "condition": "if applicable."
+     },
+     "gen_ai.agent.name": {
+      "level": "conditionally_required",
+      "condition": "If provided by the application."
+     },
+     "gen_ai.agent.description": {
+      "level": "conditionally_required",
+      "condition": "If provided by the application."
+     },
+     "gen_ai.agent.version": {
+      "level": "conditionally_required",
+      "condition": "If provided by the application."
+     },
+     "gen_ai.system_instructions": {
+      "level": "opt_in",
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.invoke_agent.client": {
+    "kind": "client",
+    "name_templates": [
+     "invoke_agent {gen_ai.agent.name}",
+     "invoke_agent"
+    ],
+    "brief": "Describes GenAI agent invocation over a remote service.",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "conditionally_required",
+      "condition": "If available."
+     },
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     },
+     "gen_ai.request.max_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.choice.count": {
+      "level": "conditionally_required",
+      "condition": "if available, in the request, and !=1"
+     },
+     "gen_ai.request.temperature": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.top_p": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.stop_sequences": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.frequency_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.presence_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.seed": {
+      "level": "conditionally_required",
+      "condition": "if applicable and if the request includes a seed"
+     },
+     "gen_ai.output.type": {
+      "level": "conditionally_required",
+      "condition": "when applicable and if the request includes an output format."
+     },
+     "gen_ai.response.finish_reasons": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.output_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.cache_read.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.cache_creation.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.conversation.id": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.system_instructions": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.input.messages": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.output.messages": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.tool.definitions": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.agent.id": {
+      "level": "conditionally_required",
+      "condition": "if applicable."
+     },
+     "gen_ai.agent.name": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.agent.description": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.agent.version": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.data_source.id": {
+      "level": "conditionally_required",
+      "condition": "if applicable."
+     },
+     "server.address": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If `server.address` is set.",
+      "when": {
+       "set": "server.address"
+      }
+     },
+     "gen_ai.provider.name": {
+      "level": "required",
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.invoke_agent.internal": {
+    "kind": "internal",
+    "name_templates": [
+     "invoke_agent {gen_ai.agent.name}",
+     "invoke_agent"
+    ],
+    "brief": "Describes GenAI agent invocation within the same process.",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "conditionally_required",
+      "condition": "If available."
+     },
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     },
+     "gen_ai.request.max_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.choice.count": {
+      "level": "conditionally_required",
+      "condition": "if available, in the request, and !=1"
+     },
+     "gen_ai.request.temperature": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.top_p": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.stop_sequences": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.frequency_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.presence_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.seed": {
+      "level": "conditionally_required",
+      "condition": "if applicable and if the request includes a seed"
+     },
+     "gen_ai.output.type": {
+      "level": "conditionally_required",
+      "condition": "when applicable and if the request includes an output format."
+     },
+     "gen_ai.response.finish_reasons": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.output_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.cache_read.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.cache_creation.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.conversation.id": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.system_instructions": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.input.messages": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.output.messages": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.tool.definitions": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.agent.id": {
+      "level": "conditionally_required",
+      "condition": "if applicable."
+     },
+     "gen_ai.agent.name": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.agent.description": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.agent.version": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.data_source.id": {
+      "level": "conditionally_required",
+      "condition": "if applicable."
+     },
+     "gen_ai.provider.name": {
+      "level": "required",
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.execute_tool.internal": {
+    "kind": "internal",
+    "name_templates": [
+     "execute_tool {gen_ai.tool.name}"
+    ],
+    "brief": "Describes tool execution span.",
+    "attributes": {
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.tool.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.tool.call.id": {
+      "level": "recommended",
+      "condition": "if available"
+     },
+     "gen_ai.tool.description": {
+      "level": "recommended",
+      "condition": "if available"
+     },
+     "gen_ai.tool.type": {
+      "level": "recommended",
+      "condition": "if available"
+     },
+     "gen_ai.tool.call.arguments": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.tool.call.result": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     }
+    }
+   },
+   "gen_ai.invoke_workflow.internal": {
+    "kind": "internal",
+    "name_templates": [
+     "invoke_workflow {gen_ai.workflow.name}"
+    ],
+    "brief": "Represents an operation that executes a coordinated process composed of multiple agents or other operations involving generative AI.",
+    "attributes": {
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     },
+     "gen_ai.workflow.name": {
+      "level": "conditionally_required",
+      "condition": "when available"
+     },
+     "gen_ai.input.messages": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.output.messages": {
+      "level": "opt_in",
+      "condition": ""
+     }
+    }
+   },
+   "mcp.client": {
+    "kind": "client",
+    "name_templates": [
+     "{mcp.method.name} {gen_ai.tool.name}",
+     "{mcp.method.name} {gen_ai.prompt.name}",
+     "{mcp.method.name}"
+    ],
+    "brief": "This span describes the MCP call from the client side.",
+    "attributes": {
+     "gen_ai.tool.name": {
+      "level": "conditionally_required",
+      "condition": "When operation is related to a specific tool.",
+      "when": {
+       "methods": [
+        "tools/call"
+       ]
+      }
+     },
+     "gen_ai.operation.name": {
+      "level": "recommended",
+      "condition": "SHOULD be set to `execute_tool` when the operation describes a tool call and SHOULD NOT be set otherwise.",
+      "when": {
+       "methods": [
+        "tools/call"
+       ],
+       "only": true
+      },
+      "value": "execute_tool"
+     },
+     "gen_ai.prompt.name": {
+      "level": "conditionally_required",
+      "condition": "When operation is related to a specific prompt.",
+      "when": {
+       "methods": [
+        "prompts/get"
+       ]
+      }
+     },
+     "network.transport": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "If and only if the operation fails.",
+      "when": {
+       "failed": true
+      }
+     },
+     "mcp.method.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "mcp.protocol.version": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "rpc.response.status_code": {
+      "level": "conditionally_required",
+      "condition": "If response contains an error code."
+     },
+     "network.protocol.name": {
+      "level": "recommended",
+      "condition": "When applicable."
+     },
+     "network.protocol.version": {
+      "level": "recommended",
+      "condition": "When applicable."
+     },
+     "jsonrpc.protocol.version": {
+      "level": "recommended",
+      "condition": "when it's not `2.0`."
+     },
+     "mcp.session.id": {
+      "level": "recommended",
+      "condition": "When the MCP request or notification is part of a session."
+     },
+     "mcp.resource.uri": {
+      "level": "conditionally_required",
+      "condition": "When the client executes a request type that includes a resource URI parameter.",
+      "when": {
+       "methods": [
+        "resources/read",
+        "resources/subscribe",
+        "resources/unsubscribe"
+       ]
+      }
+     },
+     "jsonrpc.request.id": {
+      "level": "conditionally_required",
+      "condition": "When the client executes a request."
+     },
+     "server.address": {
+      "level": "recommended",
+      "condition": "If applicable"
+     },
+     "server.port": {
+      "level": "recommended",
+      "condition": "When `server.address` is set",
+      "when": {
+       "set": "server.address"
+      }
+     },
+     "gen_ai.tool.call.arguments": {
+      "level": "opt_in",
+      "condition": ""
+     },
+     "gen_ai.tool.call.result": {
+      "level": "opt_in",
+      "condition": ""
+     }
+    }
+   },
+   "mcp.server": {
+    "kind": "server",
+    "name_templates": [
+     "{mcp.method.name} {gen_ai.tool.name}",
+     "{mcp.method.name} {gen_ai.prompt.name}",
+     "{mcp.method.name}"
+    ],
+    "brief": "This span describes the processing of the MCP request or notification initiated by the peer.",
+    "attributes": {
+     "gen_ai.tool.name": {
+      "level": "conditionally_required",
+      "condition": "When operation is related to a specific tool.",
+      "when": {
+       "methods": [
+        "tools/call"
+       ]
+      }
+     },
+     "gen_ai.operation.name": {
+      "level": "recommended",
+      "condition": "SHOULD be set to `execute_tool` when the operation describes a tool call and SHOULD NOT be set otherwise.",
+      "when": {
+       "methods": [
+        "tools/call"
+       ],
+       "only": true
+      },
+      "value": "execute_tool"
+     },
+     "gen_ai.prompt.name": {
+      "level": "conditionally_required",
+      "condition": "When operation is related to a specific prompt.",
+      "when": {
+       "methods": [
+        "prompts/get"
+       ]
+      }
+     },
+     "network.transport": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "If and only if the operation fails.",
+      "when": {
+       "failed": true
+      }
+     },
+     "mcp.method.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "mcp.protocol.version": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "rpc.response.status_code": {
+      "level": "conditionally_required",
+      "condition": "If response contains an error code."
+     },
+     "network.protocol.name": {
+      "level": "recommended",
+      "condition": "When applicable."
+     },
+     "network.protocol.version": {
+      "level": "recommended",
+      "condition": "When applicable."
+     },
+     "jsonrpc.protocol.version": {
+      "level": "recommended",
+      "condition": "when it's not `2.0`."
+     },
+     "mcp.session.id": {
+      "level": "recommended",
+      "condition": "When the MCP request or notification is part of a session."
+     },
+     "mcp.resource.uri": {
+      "level": "conditionally_required",
+      "condition": "When the client executes a request type that includes a resource URI parameter.",
+      "when": {
+       "methods": [
+        "resources/read",
+        "resources/subscribe",
+        "resources/unsubscribe"
+       ]
+      }
+     },
+     "jsonrpc.request.id": {
+      "level": "conditionally_required",
+      "condition": "When the client executes a request."
+     },
+     "client.address": {
+      "level": "recommended",
+      "condition": "If applicable"
+     },
+     "client.port": {
+      "level": "recommended",
+      "condition": "When `client.address` is set",
+      "when": {
+       "set": "client.address"
+      }
+     }
+    }
+   }
+  },
+  "refinements": {
+   "openai.inference.client": {
+    "span": "gen_ai.inference.client",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "required",
+      "condition": ""
+     },
+     "openai.request.service_tier": {
+      "level": "conditionally_required",
+      "condition": "if the request includes a service_tier and the value is not 'auto'"
+     },
+     "openai.response.service_tier": {
+      "level": "conditionally_required",
+      "condition": "if the response was received and includes a service_tier"
+     },
+     "openai.response.system_fingerprint": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "openai.api.type": {
+      "level": "recommended",
+      "condition": ""
+     }
+    },
+    "provider": "openai"
+   },
+   "azure.ai.inference.client": {
+    "span": "gen_ai.inference.client",
+    "attributes": {
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If not default (443)."
+     },
+     "azure.resource_provider.namespace": {
+      "level": "recommended",
+      "condition": "",
+      "value": "Microsoft.CognitiveServices"
+     }
+    },
+    "provider": "azure.ai.inference"
+   },
+   "aws.bedrock.client": {
+    "span": "gen_ai.inference.client",
+    "attributes": {
+     "aws.bedrock.guardrail.id": {
+      "level": "required",
+      "condition": ""
+     },
+     "aws.bedrock.knowledge_base.id": {
+      "level": "recommended",
+      "condition": ""
+     }
+    },
+    "provider": "aws.bedrock"
+   },
+   "anthropic.inference.client": {
+    "span": "gen_ai.inference.client",
+    "attributes": {},
+    "provider": "anthropic"
+   }
+  },
+  "content": {
+   "gen_ai.tool.definitions": {
+    "$defs": {
+     "FunctionToolDefinition": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "function",
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "description": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "parameters": {
+        "anyOf": [
+         {
+          "$ref": "http://json-schema.org/draft-07/schema#"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "type",
+       "name"
+      ],
+      "type": "object"
+     },
+     "GenericToolDefinition": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "name"
+      ],
+      "type": "object"
+     }
+    },
+    "items": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/FunctionToolDefinition"
+      },
+      {
+       "$ref": "#/$defs/GenericToolDefinition"
+      }
+     ]
+    },
+    "type": "array"
+   },
+   "gen_ai.retrieval.documents": {
+    "$defs": {
+     "RetrievalDocument": {
+      "additionalProperties": true,
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "score": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "id",
+       "score"
+      ],
+      "type": "object"
+     }
+    },
+    "items": {
+     "$ref": "#/$defs/RetrievalDocument"
+    },
+    "type": "array"
+   },
+   "gen_ai.system_instructions": {
+    "$defs": {
+     "BlobPart": {
+      "properties": {
+       "type": {
+        "const": "blob",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "content"
+      ],
+      "type": "object"
+     },
+     "FilePart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "file",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "file_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "file_id"
+      ],
+      "type": "object"
+     },
+     "GenericPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     "Modality": {
+      "enum": [
+       "image",
+       "video",
+       "audio"
+      ],
+      "type": "string"
+     },
+     "ReasoningPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "reasoning",
+        "type": "string"
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "content"
+      ],
+      "type": "object"
+     },
+     "TextPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "text",
+        "type": "string"
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "content"
+      ],
+      "type": "object"
+     },
+     "ToolCallRequestPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "tool_call",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "name": {
+        "type": "string"
+       },
+       "arguments": {}
+      },
+      "required": [
+       "type",
+       "name"
+      ],
+      "type": "object"
+     },
+     "ToolCallResponsePart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "tool_call_response",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "response": {}
+      },
+      "required": [
+       "type",
+       "response"
+      ],
+      "type": "object"
+     },
+     "UriPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "uri",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "uri": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "uri"
+      ],
+      "type": "object"
+     }
+    },
+    "items": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TextPart"
+      },
+      {
+       "$ref": "#/$defs/ToolCallRequestPart"
+      },
+      {
+       "$ref": "#/$defs/ToolCallResponsePart"
+      },
+      {
+       "$ref": "#/$defs/BlobPart"
+      },
+      {
+       "$ref": "#/$defs/FilePart"
+      },
+      {
+       "$ref": "#/$defs/UriPart"
+      },
+      {
+       "$ref": "#/$defs/ReasoningPart"
+      },
+      {
+       "$ref": "#/$defs/GenericPart"
+      }
+     ]
+    },
+    "type": "array"
+   },
+   "gen_ai.input.messages": {
+    "$defs": {
+     "BlobPart": {
+      "properties": {
+       "type": {
+        "const": "blob",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "content"
+      ],
+      "type": "object"
+     },
+     "ChatMessage": {
+      "additionalProperties": true,
+      "properties": {
+       "role": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Role"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "parts": {
+        "items": {
+         "anyOf": [
+          {
+           "$ref": "#/$defs/TextPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallRequestPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallResponsePart"
+          },
+          {
+           "$ref": "#/$defs/ServerToolCallPart"
+          },
+          {
+           "$ref": "#/$defs/ServerToolCallResponsePart"
+          },
+          {
+           "$ref": "#/$defs/BlobPart"
+          },
+          {
+           "$ref": "#/$defs/FilePart"
+          },
+          {
+           "$ref": "#/$defs/UriPart"
+          },
+          {
+           "$ref": "#/$defs/ReasoningPart"
+          },
+          {
+           "$ref": "#/$defs/GenericPart"
+          }
+         ]
+        },
+        "type": "array"
+       },
+       "name": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "role",
+       "parts"
+      ],
+      "type": "object"
+     },
+     "FilePart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "file",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "file_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "file_id"
+      ],
+      "type": "object"
+     },
+     "GenericPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     "GenericServerToolCall": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     "GenericServerToolCallResponse": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     "Modality": {
+      "enum": [
+       "image",
+       "video",
+       "audio"
+      ],
+      "type": "string"
+     },
+     "ReasoningPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "reasoning",
+        "type": "string"
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "content"
+      ],
+      "type": "object"
+     },
+     "Role": {
+      "enum": [
+       "system",
+       "user",
+       "assistant",
+       "tool"
+      ],
+      "type": "string"
+     },
+     "TextPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "text",
+        "type": "string"
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "content"
+      ],
+      "type": "object"
+     },
+     "ToolCallRequestPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "tool_call",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "name": {
+        "type": "string"
+       },
+       "arguments": {}
+      },
+      "required": [
+       "type",
+       "name"
+      ],
+      "type": "object"
+     },
+     "ToolCallResponsePart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "tool_call_response",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "response": {}
+      },
+      "required": [
+       "type",
+       "response"
+      ],
+      "type": "object"
+     },
+     "ServerToolCallPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "server_tool_call",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "name": {
+        "type": "string"
+       },
+       "server_tool_call": {
+        "$ref": "#/$defs/GenericServerToolCall"
+       }
+      },
+      "required": [
+       "type",
+       "name",
+       "server_tool_call"
+      ],
+      "type": "object"
+     },
+     "ServerToolCallResponsePart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "server_tool_call_response",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "server_tool_call_response": {
+        "$ref": "#/$defs/GenericServerToolCallResponse"
+       }
+      },
+      "required": [
+       "type",
+       "server_tool_call_response"
+      ],
+      "type": "object"
+     },
+     "UriPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "uri",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "uri": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "uri"
+      ],
+      "type": "object"
+     }
+    },
+    "items": {
+     "$ref": "#/$defs/ChatMessage"
+    },
+    "type": "array"
+   },
+   "gen_ai.output.messages": {
+    "$defs": {
+     "BlobPart": {
+      "properties": {
+       "type": {
+        "const": "blob",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "content"
+      ],
+      "type": "object"
+     },
+     "FilePart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "file",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "file_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "file_id"
+      ],
+      "type": "object"
+     },
+     "FinishReason": {
+      "enum": [
+       "stop",
+       "length",
+       "content_filter",
+       "tool_call",
+       "error"
+      ],
+      "type": "string"
+     },
+     "GenericPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     "GenericServerToolCall": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     "GenericServerToolCallResponse": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type"
+      ],
+      "type": "object"
+     },
+     "Modality": {
+      "enum": [
+       "image",
+       "video",
+       "audio"
+      ],
+      "type": "string"
+     },
+     "OutputMessage": {
+      "additionalProperties": true,
+      "properties": {
+       "role": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Role"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "parts": {
+        "items": {
+         "anyOf": [
+          {
+           "$ref": "#/$defs/TextPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallRequestPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallResponsePart"
+          },
+          {
+           "$ref": "#/$defs/ServerToolCallPart"
+          },
+          {
+           "$ref": "#/$defs/ServerToolCallResponsePart"
+          },
+          {
+           "$ref": "#/$defs/BlobPart"
+          },
+          {
+           "$ref": "#/$defs/FilePart"
+          },
+          {
+           "$ref": "#/$defs/UriPart"
+          },
+          {
+           "$ref": "#/$defs/ReasoningPart"
+          },
+          {
+           "$ref": "#/$defs/GenericPart"
+          }
+         ]
+        },
+        "type": "array"
+       },
+       "name": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "finish_reason": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/FinishReason"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       }
+      },
+      "required": [
+       "role",
+       "parts",
+       "finish_reason"
+      ],
+      "type": "object"
+     },
+     "ReasoningPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "reasoning",
+        "type": "string"
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "content"
+      ],
+      "type": "object"
+     },
+     "Role": {
+      "enum": [
+       "system",
+       "user",
+       "assistant",
+       "tool"
+      ],
+      "type": "string"
+     },
+     "TextPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "text",
+        "type": "string"
+       },
+       "content": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "content"
+      ],
+      "type": "object"
+     },
+     "ToolCallRequestPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "tool_call",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "name": {
+        "type": "string"
+       },
+       "arguments": {}
+      },
+      "required": [
+       "type",
+       "name"
+      ],
+      "type": "object"
+     },
+     "ToolCallResponsePart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "tool_call_response",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "response": {}
+      },
+      "required": [
+       "type",
+       "response"
+      ],
+      "type": "object"
+     },
+     "ServerToolCallPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "server_tool_call",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "name": {
+        "type": "string"
+       },
+       "server_tool_call": {
+        "$ref": "#/$defs/GenericServerToolCall"
+       }
+      },
+      "required": [
+       "type",
+       "name",
+       "server_tool_call"
+      ],
+      "type": "object"
+     },
+     "ServerToolCallResponsePart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "server_tool_call_response",
+        "type": "string"
+       },
+       "id": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "server_tool_call_response": {
+        "$ref": "#/$defs/GenericServerToolCallResponse"
+       }
+      },
+      "required": [
+       "type",
+       "server_tool_call_response"
+      ],
+      "type": "object"
+     },
+     "UriPart": {
+      "additionalProperties": true,
+      "properties": {
+       "type": {
+        "const": "uri",
+        "type": "string"
+       },
+       "mime_type": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "modality": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Modality"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "uri": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "type",
+       "modality",
+       "uri"
+      ],
+      "type": "object"
+     }
+    },
+    "items": {
+     "$ref": "#/$defs/OutputMessage"
+    },
+    "type": "array"
+   }
+  },
+  "private": [
+   "gen_ai.completion",
+   "gen_ai.input.messages",
+   "gen_ai.output.messages",
+   "gen_ai.prompt",
+   "gen_ai.retrieval.documents",
+   "gen_ai.retrieval.query.text",
+   "gen_ai.system_instructions",
+   "gen_ai.tool.call.arguments",
+   "gen_ai.tool.call.result"
+  ]
+ },
+ {
+  "commit": "e018fe6f91862f5ed63c082f87697cddac596784",
+  "date": "2026-04-28",
+  "version": "v1.41.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.41.0"
+ },
+ {
+  "commit": "7fe537301d17919af7d7eb65b32e9be35da2c497",
+  "date": "2026-02-19",
+  "version": "v1.40.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.40.0",
+  "attributes": {
+   "gen_ai.request.stream": null,
+   "gen_ai.response.time_to_first_chunk": null,
+   "gen_ai.usage.reasoning.output_tokens": null,
+   "gen_ai.workflow.name": null,
+   "gen_ai.operation.name": {
+    "members": [
+     "chat",
+     "generate_content",
+     "text_completion",
+     "embeddings",
+     "retrieval",
+     "create_agent",
+     "invoke_agent",
+     "execute_tool"
+    ]
+   },
+   "gen_ai.tool.definitions": {
+    "brief": "The list of source system tool definitions available to the GenAI agent or model."
+   }
+  },
+  "operations": {
+   "invoke_workflow": null,
+   "invoke_agent": {
+    "internal": null
+   }
+  },
+  "callers": [
+   "gen_ai.inference.client",
+   "gen_ai.invoke_agent.client"
+  ],
+  "spans": {
+   "gen_ai.invoke_agent.internal": null,
+   "gen_ai.invoke_workflow.internal": null,
+   "gen_ai.inference.client": {
+    "attributes": {
+     "gen_ai.request.stream": null,
+     "gen_ai.response.time_to_first_chunk": null,
+     "gen_ai.usage.reasoning.output_tokens": null
+    }
+   },
+   "gen_ai.embeddings.client": {
+    "attributes": {
+     "gen_ai.response.model": null
+    }
+   },
+   "gen_ai.invoke_agent.client": {
+    "brief": "Describes GenAI agent invocation.",
+    "attributes": {
+     "server.address": {
+      "condition": "when span kind is `CLIENT`.",
+      "when": {
+       "kind": "client"
+      }
+     },
+     "gen_ai.response.id": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.response.model": {
+      "level": "recommended",
+      "condition": ""
+     }
+    },
+    "same_process": true
+   },
+   "gen_ai.execute_tool.internal": {
+    "attributes": {
+     "gen_ai.tool.name": {
+      "level": "recommended"
+     }
+    }
+   }
+  },
+  "content": {
+   "gen_ai.tool.definitions": null
+  }
+ },
+ {
+  "commit": "6d05e92070f0a5c9a5bbcd396d2ebe2103377f8c",
+  "date": "2026-01-12",
+  "version": "v1.39.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.39.0",
+  "attributes": {
+   "gen_ai.agent.version": null,
+   "gen_ai.retrieval.documents": null,
+   "gen_ai.retrieval.query.text": null,
+   "gen_ai.usage.cache_creation.input_tokens": null,
+   "gen_ai.usage.cache_read.input_tokens": null,
+   "openai.api.type": null,
+   "gen_ai.operation.name": {
+    "members": [
+     "chat",
+     "generate_content",
+     "text_completion",
+     "embeddings",
+     "create_agent",
+     "invoke_agent",
+     "execute_tool"
+    ]
+   }
+  },
+  "operations": {
+   "retrieval": null
+  },
+  "spans": {
+   "gen_ai.retrieval.client": null,
+   "gen_ai.inference.client": {
+    "attributes": {
+     "gen_ai.usage.cache_read.input_tokens": null,
+     "gen_ai.usage.cache_creation.input_tokens": null
+    }
+   },
+   "gen_ai.create_agent.client": {
+    "attributes": {
+     "gen_ai.agent.version": null
+    }
+   },
+   "gen_ai.invoke_agent.client": {
+    "attributes": {
+     "gen_ai.usage.cache_read.input_tokens": null,
+     "gen_ai.usage.cache_creation.input_tokens": null,
+     "gen_ai.agent.version": null
+    }
+   }
+  },
+  "refinements": {
+   "anthropic.inference.client": null,
+   "openai.inference.client": {
+    "attributes": {
+     "openai.api.type": null
+    }
+   }
+  },
+  "content": {
+   "gen_ai.retrieval.documents": null,
+   "gen_ai.input.messages": {
+    "$defs": {
+     "GenericServerToolCall": null,
+     "GenericServerToolCallResponse": null,
+     "ServerToolCallPart": null,
+     "ServerToolCallResponsePart": null,
+     "ChatMessage": {
+      "properties": {
+       "parts": {
+        "items": {
+         "anyOf": [
+          {
+           "$ref": "#/$defs/TextPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallRequestPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallResponsePart"
+          },
+          {
+           "$ref": "#/$defs/BlobPart"
+          },
+          {
+           "$ref": "#/$defs/FilePart"
+          },
+          {
+           "$ref": "#/$defs/UriPart"
+          },
+          {
+           "$ref": "#/$defs/ReasoningPart"
+          },
+          {
+           "$ref": "#/$defs/GenericPart"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "gen_ai.output.messages": {
+    "$defs": {
+     "GenericServerToolCall": null,
+     "GenericServerToolCallResponse": null,
+     "ServerToolCallPart": null,
+     "ServerToolCallResponsePart": null,
+     "OutputMessage": {
+      "properties": {
+       "parts": {
+        "items": {
+         "anyOf": [
+          {
+           "$ref": "#/$defs/TextPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallRequestPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallResponsePart"
+          },
+          {
+           "$ref": "#/$defs/BlobPart"
+          },
+          {
+           "$ref": "#/$defs/FilePart"
+          },
+          {
+           "$ref": "#/$defs/UriPart"
+          },
+          {
+           "$ref": "#/$defs/ReasoningPart"
+          },
+          {
+           "$ref": "#/$defs/GenericPart"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "private": [
+   "gen_ai.completion",
+   "gen_ai.input.messages",
+   "gen_ai.output.messages",
+   "gen_ai.prompt",
+   "gen_ai.system_instructions",
+   "gen_ai.tool.call.arguments",
+   "gen_ai.tool.call.result"
+  ]
+ },
+ {
+  "commit": "8e16df7981f94b70ed1b9795c995094af995184f",
+  "date": "2025-10-29",
+  "version": "v1.38.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.38.0",
+  "attributes": {
+   "gen_ai.prompt.name": null,
+   "mcp.method.name": null,
+   "mcp.protocol.version": null,
+   "mcp.resource.uri": null,
+   "mcp.session.id": null,
+   "rpc.response.status_code": null
+  },
+  "protocols": {
+   "mcp.method.name": null
+  },
+  "spans": {
+   "mcp.client": null,
+   "mcp.server": null,
+   "gen_ai.embeddings.client": {
+    "attributes": {
+     "gen_ai.provider.name": null
+    }
+   }
+  }
+ },
+ {
+  "commit": "aec6e9d3e86754683dab7c707655d69d953b2768",
+  "date": "2025-08-25",
+  "version": "v1.37.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.37.0",
+  "attributes": {
+   "gen_ai.embeddings.dimension.count": null,
+   "gen_ai.evaluation.explanation": null,
+   "gen_ai.evaluation.name": null,
+   "gen_ai.evaluation.score.label": null,
+   "gen_ai.evaluation.score.value": null,
+   "gen_ai.tool.call.arguments": null,
+   "gen_ai.tool.call.result": null,
+   "gen_ai.tool.definitions": null
+  },
+  "spans": {
+   "gen_ai.inference.client": {
+    "attributes": {
+     "gen_ai.tool.definitions": null
+    }
+   },
+   "gen_ai.embeddings.client": {
+    "attributes": {
+     "gen_ai.embeddings.dimension.count": null
+    }
+   },
+   "gen_ai.invoke_agent.client": {
+    "brief": "Describes GenAI agent invocation and is usually applicable when working with remote agent services.",
+    "attributes": {
+     "gen_ai.tool.definitions": null,
+     "server.address": {
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.execute_tool.internal": {
+    "attributes": {
+     "gen_ai.tool.call.arguments": null,
+     "gen_ai.tool.call.result": null
+    }
+   }
+  },
+  "content": {
+   "gen_ai.system_instructions": {
+    "$defs": {
+     "BlobPart": null,
+     "FilePart": null,
+     "Modality": null,
+     "ReasoningPart": null,
+     "UriPart": null
+    },
+    "items": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TextPart"
+      },
+      {
+       "$ref": "#/$defs/ToolCallRequestPart"
+      },
+      {
+       "$ref": "#/$defs/ToolCallResponsePart"
+      },
+      {
+       "$ref": "#/$defs/GenericPart"
+      }
+     ]
+    }
+   },
+   "gen_ai.input.messages": {
+    "$defs": {
+     "BlobPart": null,
+     "FilePart": null,
+     "Modality": null,
+     "ReasoningPart": null,
+     "UriPart": null,
+     "ChatMessage": {
+      "properties": {
+       "name": null,
+       "parts": {
+        "items": {
+         "anyOf": [
+          {
+           "$ref": "#/$defs/TextPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallRequestPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallResponsePart"
+          },
+          {
+           "$ref": "#/$defs/GenericPart"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "gen_ai.output.messages": {
+    "$defs": {
+     "BlobPart": null,
+     "FilePart": null,
+     "Modality": null,
+     "ReasoningPart": null,
+     "UriPart": null,
+     "OutputMessage": {
+      "properties": {
+       "name": null,
+       "parts": {
+        "items": {
+         "anyOf": [
+          {
+           "$ref": "#/$defs/TextPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallRequestPart"
+          },
+          {
+           "$ref": "#/$defs/ToolCallResponsePart"
+          },
+          {
+           "$ref": "#/$defs/GenericPart"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "private": [
+   "gen_ai.completion",
+   "gen_ai.input.messages",
+   "gen_ai.output.messages",
+   "gen_ai.prompt",
+   "gen_ai.system_instructions"
+  ]
+ },
+ {
+  "commit": "4b2c0e6544d740178c9c77809d25705e77acd0b0",
+  "date": "2025-07-05",
+  "version": "v1.36.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.36.0",
+  "attributes": {
+   "gen_ai.input.messages": null,
+   "gen_ai.output.messages": null,
+   "gen_ai.provider.name": null,
+   "gen_ai.system_instructions": null,
+   "openai.request.service_tier": null,
+   "openai.response.service_tier": null,
+   "openai.response.system_fingerprint": null,
+   "gen_ai.openai.request.service_tier": {
+    "deprecated": null,
+    "brief": "The service tier requested. May be a specific tier, default, or auto.",
+    "stability": "development",
+    "members": [
+     "auto",
+     "default"
+    ],
+    "example": "auto"
+   },
+   "gen_ai.openai.response.service_tier": {
+    "deprecated": null,
+    "brief": "The service tier used for the response.",
+    "stability": "development",
+    "example": "scale"
+   },
+   "gen_ai.openai.response.system_fingerprint": {
+    "deprecated": null,
+    "brief": "A fingerprint to track any eventual change in the Generative AI environment.",
+    "stability": "development",
+    "example": "fp_44709d6fcb"
+   },
+   "gen_ai.system": {
+    "deprecated": null,
+    "brief": "The Generative AI product as identified by the client or server instrumentation.",
+    "stability": "development",
+    "members": [
+     "openai",
+     "gcp.gen_ai",
+     "gcp.vertex_ai",
+     "gcp.gemini",
+     "anthropic",
+     "cohere",
+     "azure.ai.inference",
+     "azure.ai.openai",
+     "az.ai.inference",
+     "azure.ai.openai",
+     "ibm.watsonx.ai",
+     "aws.bedrock",
+     "perplexity",
+     "xai",
+     "deepseek",
+     "groq",
+     "mistral_ai"
+    ],
+    "earlier": {
+     "vertex_ai": "gcp.vertex_ai",
+     "gemini": "gcp.gemini"
+    },
+    "example": "openai"
+   },
+   "gen_ai.token.type": {
+    "earlier": {
+     "output": "Replaced by `output`."
+    }
+   }
+  },
+  "spans": {
+   "gen_ai.inference.client": {
+    "attributes": {
+     "gen_ai.system_instructions": null,
+     "gen_ai.input.messages": null,
+     "gen_ai.output.messages": null,
+     "gen_ai.provider.name": null,
+     "gen_ai.system": {
+      "level": "required",
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.create_agent.client": {
+    "attributes": {
+     "gen_ai.provider.name": null,
+     "gen_ai.system_instructions": null,
+     "gen_ai.system": {
+      "level": "required",
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.invoke_agent.client": {
+    "attributes": {
+     "gen_ai.system_instructions": null,
+     "gen_ai.input.messages": null,
+     "gen_ai.output.messages": null,
+     "gen_ai.provider.name": null,
+     "gen_ai.system": {
+      "level": "required",
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.execute_tool.internal": {
+    "attributes": {
+     "gen_ai.operation.name": null,
+     "gen_ai.tool.type": null
+    }
+   }
+  },
+  "refinements": {
+   "openai.inference.client": null,
+   "azure.ai.inference.client": null,
+   "gen_ai.openai.inference.client": {
+    "span": "gen_ai.inference.client",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.openai.request.service_tier": {
+      "level": "conditionally_required",
+      "condition": "if the request includes a service_tier and the value is not 'auto'"
+     },
+     "gen_ai.openai.response.service_tier": {
+      "level": "conditionally_required",
+      "condition": "if the response was received and includes a service_tier"
+     },
+     "gen_ai.openai.response.system_fingerprint": {
+      "level": "recommended",
+      "condition": ""
+     }
+    },
+    "provider": "openai"
+   },
+   "gen_ai.azure.ai.inference.client": {
+    "span": "gen_ai.inference.client",
+    "attributes": {
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If not default (443)."
+     },
+     "azure.resource_provider.namespace": {
+      "level": "recommended",
+      "condition": "",
+      "value": "Microsoft.CognitiveServices"
+     }
+    },
+    "provider": "az.ai.inference"
+   }
+  },
+  "content": {
+   "gen_ai.system_instructions": null,
+   "gen_ai.input.messages": null,
+   "gen_ai.output.messages": null
+  },
+  "private": [
+   "gen_ai.completion",
+   "gen_ai.prompt"
+  ]
+ },
+ {
+  "commit": "a4977286793718856ab397fabab6796d136bcd9b",
+  "date": "2025-06-30",
+  "version": "v1.35.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.35.0"
+ },
+ {
+  "commit": "e96d8de9e807b51fb39d823e1d73be172aa27835",
+  "date": "2025-05-19",
+  "version": "v1.34.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.34.0",
+  "attributes": {
+   "gen_ai.system": {
+    "members": [
+     "openai",
+     "gcp.gen_ai",
+     "gcp.vertex_ai",
+     "gcp.gemini",
+     "anthropic",
+     "cohere",
+     "az.ai.inference",
+     "az.ai.openai",
+     "ibm.watsonx.ai",
+     "aws.bedrock",
+     "perplexity",
+     "xai",
+     "deepseek",
+     "groq",
+     "mistral_ai"
+    ]
+   }
+  },
+  "refinements": {
+   "gen_ai.azure.ai.inference.client": null,
+   "gen_ai.az.ai.inference.client": {
+    "span": "gen_ai.inference.client",
+    "attributes": {
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If not default (443)."
+     },
+     "az.namespace": {
+      "level": "recommended",
+      "condition": "",
+      "value": "Microsoft.CognitiveServices"
+     }
+    },
+    "provider": "az.ai.inference"
+   }
+  }
+ },
+ {
+  "commit": "9e993af31e53177cac4ccda014809ab0b5395835",
+  "date": "2025-05-02",
+  "version": "v1.33.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.33.0",
+  "attributes": {
+   "aws.bedrock.guardrail.id": null,
+   "aws.bedrock.knowledge_base.id": null,
+   "gen_ai.conversation.id": null,
+   "gen_ai.data_source.id": null
+  },
+  "spans": {
+   "gen_ai.inference.client": {
+    "attributes": {
+     "gen_ai.conversation.id": null
+    }
+   },
+   "gen_ai.invoke_agent.client": {
+    "attributes": {
+     "gen_ai.conversation.id": null,
+     "gen_ai.data_source.id": null
+    }
+   }
+  },
+  "refinements": {
+   "aws.bedrock.client": null
+  }
+ },
+ {
+  "commit": "6814d83dac7ebd6b29dada91c669a99275f674c8",
+  "date": "2025-03-31",
+  "version": "v1.32.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.32.0",
+  "attributes": {
+   "gen_ai.tool.description": null,
+   "gen_ai.operation.name": {
+    "members": [
+     "chat",
+     "text_completion",
+     "embeddings",
+     "create_agent",
+     "execute_tool"
+    ]
+   },
+   "gen_ai.system": {
+    "earlier": null,
+    "members": [
+     "openai",
+     "vertex_ai",
+     "gemini",
+     "anthropic",
+     "cohere",
+     "az.ai.inference",
+     "az.ai.openai",
+     "ibm.watsonx.ai",
+     "aws.bedrock",
+     "perplexity",
+     "xai",
+     "deepseek",
+     "groq",
+     "mistral_ai"
+    ]
+   }
+  },
+  "operations": {
+   "generate_content": null,
+   "invoke_agent": null,
+   "chat": {
+    "client": "gen_ai.client"
+   },
+   "text_completion": {
+    "client": "gen_ai.client"
+   },
+   "embeddings": {
+    "client": "gen_ai.client"
+   }
+  },
+  "callers": [
+   "gen_ai.client"
+  ],
+  "spans": {
+   "gen_ai.inference.client": null,
+   "gen_ai.embeddings.client": null,
+   "gen_ai.invoke_agent.client": null,
+   "gen_ai.client": {
+    "kind": "client",
+    "name_templates": [
+     "{gen_ai.operation.name} {gen_ai.request.model}"
+    ],
+    "brief": "Describes GenAI operation span.",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "conditionally_required",
+      "condition": "If available."
+     },
+     "gen_ai.operation.name": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.request.max_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.choice.count": {
+      "level": "conditionally_required",
+      "condition": "if available, in the request, and !=1"
+     },
+     "gen_ai.request.temperature": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.top_p": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.stop_sequences": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.frequency_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.presence_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.seed": {
+      "level": "conditionally_required",
+      "condition": "if applicable and if the request includes a seed"
+     },
+     "gen_ai.request.encoding_formats": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.output.type": {
+      "level": "conditionally_required",
+      "condition": "when applicable and if the request includes an output format."
+     },
+     "gen_ai.response.id": {
+      "level": "recommended",
+      "condition": "",
+      "when": {
+       "operation": "(?!embeddings).*"
+      }
+     },
+     "gen_ai.response.model": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.response.finish_reasons": {
+      "level": "recommended",
+      "condition": "",
+      "when": {
+       "operation": "(?!embeddings).*"
+      }
+     },
+     "gen_ai.usage.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.output_tokens": {
+      "level": "recommended",
+      "condition": "",
+      "when": {
+       "operation": "(?!embeddings).*"
+      }
+     },
+     "server.address": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "server.port": {
+      "level": "conditionally_required",
+      "condition": "If `server.address` is set.",
+      "when": {
+       "set": "server.address"
+      }
+     },
+     "error.type": {
+      "level": "conditionally_required",
+      "condition": "if the operation ended in an error",
+      "when": {
+       "failed": true
+      }
+     },
+     "gen_ai.system": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.request.top_k": {
+      "level": "recommended",
+      "condition": ""
+     }
+    },
+    "same_process": true
+   },
+   "gen_ai.create_agent.client": {
+    "attributes": {
+     "gen_ai.request.model": {
+      "condition": "If provided by the application."
+     },
+     "gen_ai.request.max_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.choice.count": {
+      "level": "conditionally_required",
+      "condition": "if available, in the request, and !=1"
+     },
+     "gen_ai.request.temperature": {
+      "level": "conditionally_required",
+      "condition": "If provided by the application."
+     },
+     "gen_ai.request.top_p": {
+      "level": "conditionally_required",
+      "condition": "If provided by the application."
+     },
+     "gen_ai.request.stop_sequences": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.frequency_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.presence_penalty": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.request.seed": {
+      "level": "conditionally_required",
+      "condition": "if applicable and if the request includes a seed"
+     },
+     "gen_ai.request.encoding_formats": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.output.type": {
+      "level": "conditionally_required",
+      "condition": "when applicable and if the request includes an output format."
+     },
+     "gen_ai.response.id": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.response.model": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.response.finish_reasons": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.input_tokens": {
+      "level": "recommended",
+      "condition": ""
+     },
+     "gen_ai.usage.output_tokens": {
+      "level": "recommended",
+      "condition": ""
+     }
+    }
+   },
+   "gen_ai.execute_tool.internal": {
+    "attributes": {
+     "gen_ai.tool.description": null
+    }
+   }
+  },
+  "refinements": {
+   "gen_ai.openai.inference.client": null,
+   "gen_ai.openai.client": {
+    "span": "gen_ai.client",
+    "attributes": {
+     "gen_ai.request.model": {
+      "level": "required",
+      "condition": ""
+     },
+     "gen_ai.openai.request.service_tier": {
+      "level": "conditionally_required",
+      "condition": "if the request includes a service_tier and the value is not 'auto'"
+     },
+     "gen_ai.openai.response.service_tier": {
+      "level": "conditionally_required",
+      "condition": "if the response was received and includes a service_tier"
+     },
+     "gen_ai.openai.response.system_fingerprint": {
+      "level": "recommended",
+      "condition": ""
+     }
+    },
+    "provider": "openai"
+   },
+   "gen_ai.az.ai.inference.client": {
+    "span": "gen_ai.client"
+   }
+  }
+ },
+ {
+  "commit": "c01aa89d9a13042e56536c60975139c50e764796",
+  "date": "2025-03-10",
+  "version": "v1.31.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.31.0"
+ },
+ {
+  "commit": "ac424df0d09fae721913f2a399b90ac16ba960fd",
+  "date": "2025-01-24",
+  "version": "v1.30.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.30.0",
+  "attributes": {
+   "gen_ai.agent.description": null,
+   "gen_ai.agent.id": null,
+   "gen_ai.agent.name": null,
+   "gen_ai.output.type": null,
+   "gen_ai.request.choice.count": null,
+   "gen_ai.tool.call.id": null,
+   "gen_ai.tool.name": null,
+   "gen_ai.tool.type": null,
+   "gen_ai.openai.request.response_format": {
+    "deprecated": null,
+    "brief": "The response format that is requested.",
+    "stability": "experimental",
+    "members": [
+     "text",
+     "json_object",
+     "json_schema"
+    ],
+    "example": "json"
+   },
+   "gen_ai.openai.request.service_tier": {
+    "stability": "experimental"
+   },
+   "gen_ai.openai.response.service_tier": {
+    "stability": "experimental"
+   },
+   "gen_ai.openai.response.system_fingerprint": {
+    "stability": "experimental"
+   },
+   "gen_ai.operation.name": {
+    "stability": "experimental",
+    "members": [
+     "chat",
+     "text_completion",
+     "embeddings"
+    ]
+   },
+   "gen_ai.request.encoding_formats": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.frequency_penalty": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.max_tokens": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.model": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.presence_penalty": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.seed": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.stop_sequences": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.temperature": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.top_k": {
+    "stability": "experimental"
+   },
+   "gen_ai.request.top_p": {
+    "stability": "experimental"
+   },
+   "gen_ai.response.finish_reasons": {
+    "stability": "experimental"
+   },
+   "gen_ai.response.id": {
+    "stability": "experimental"
+   },
+   "gen_ai.response.model": {
+    "stability": "experimental"
+   },
+   "gen_ai.system": {
+    "stability": "experimental"
+   },
+   "gen_ai.token.type": {
+    "earlier": null,
+    "stability": "experimental",
+    "members": [
+     "input",
+     "output"
+    ]
+   },
+   "gen_ai.usage.input_tokens": {
+    "stability": "experimental"
+   },
+   "gen_ai.usage.output_tokens": {
+    "stability": "experimental"
+   }
+  },
+  "operations": {
+   "create_agent": null,
+   "execute_tool": null
+  },
+  "tools": [],
+  "spans": {
+   "gen_ai.create_agent.client": null,
+   "gen_ai.execute_tool.internal": null,
+   "gen_ai.client": {
+    "attributes": {
+     "gen_ai.request.choice.count": null,
+     "gen_ai.output.type": null,
+     "gen_ai.request.seed": {
+      "condition": "if appliable and if the request includes a seed"
+     }
+    }
+   }
+  },
+  "refinements": {
+   "gen_ai.openai.client": {
+    "attributes": {
+     "gen_ai.openai.request.response_format": {
+      "level": "conditionally_required",
+      "condition": "if the request includes a response_format"
+     }
+    }
+   }
+  }
+ },
+ {
+  "commit": "0edb9e2b42e37739fe53e10623d93809269dd300",
+  "date": "2024-11-28",
+  "version": "v1.29.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.29.0",
+  "attributes": {
+   "gen_ai.request.seed": null,
+   "gen_ai.openai.request.seed": {
+    "deprecated": null,
+    "brief": "Requests with same seed value more likely to return same result.",
+    "stability": "experimental",
+    "example": 100
+   },
+   "gen_ai.system": {
+    "members": [
+     "openai",
+     "vertex_ai",
+     "anthropic",
+     "cohere",
+     "az.ai.inference",
+     "ibm.watsonx.ai",
+     "aws.bedrock"
+    ]
+   }
+  },
+  "spans": {
+   "gen_ai.client": {
+    "attributes": {
+     "gen_ai.request.seed": null
+    }
+   }
+  },
+  "refinements": {
+   "gen_ai.openai.client": {
+    "attributes": {
+     "gen_ai.openai.request.seed": {
+      "level": "conditionally_required",
+      "condition": "if the request includes a seed"
+     }
+    }
+   }
+  }
+ },
+ {
+  "commit": "96f8bda9bab363cb01e2441820bc83a5dad15801",
+  "date": "2024-10-07",
+  "version": "v1.28.0",
+  "schema_url": "https://opentelemetry.io/schemas/1.28.0",
+  "attributes": {
+   "gen_ai.openai.response.system_fingerprint": null,
+   "gen_ai.request.encoding_formats": null,
+   "gen_ai.openai.request.service_tier": {
+    "brief": "The service tier requested. May be a specific tier, detault, or auto."
+   },
+   "gen_ai.operation.name": {
+    "members": [
+     "chat",
+     "text_completion"
+    ]
+   },
+   "gen_ai.system": {
+    "members": [
+     "openai",
+     "vertex_ai",
+     "anthropic",
+     "cohere"
+    ]
+   }
+  },
+  "operations": {
+   "embeddings": null
+  },
+  "spans": {
+   "gen_ai.client": {
+    "same_process": null,
+    "brief": "Describes a GenAI operation span.",
+    "attributes": {
+     "gen_ai.request.encoding_formats": null,
+     "gen_ai.request.model": {
+      "level": "required",
+      "condition": ""
+     }
+    }
+   }
+  },
+  "refinements": {
+   "gen_ai.az.ai.inference.client": null,
+   "gen_ai.openai.client": {
+    "attributes": {
+     "gen_ai.request.model": null,
+     "gen_ai.openai.response.system_fingerprint": null
+    }
+   }
+  }
+ }
+]

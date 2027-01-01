@@ -22,7 +22,8 @@ from ._console import (
     warn,
     welcome,
 )
-from .lint import Report, lint, spans_from_otlp
+from .lint import Report, lint
+from .otlp import spans_from_otlp
 
 NAME = "brillQ Signal"
 TAGLINE = "Can your agent traces say what a run cost and why it failed?"
@@ -115,13 +116,14 @@ def run(report: str | None = None) -> int:
         ("missing-recommended", bad, "llm_call: no token usage, so the cost of this ticket cannot be computed"),
         ("missing-error-type", bad, "execute_tool lookup_order: failed, but no error.type; the error view stays empty"),
         ("missing-service-name", warn, "no service.name on the resource, so the spans belong to no service"),
-        ("deprecated-attribute", warn, "llm_call: gen_ai.system is deprecated; backends now group by gen_ai.provider.name"),
+        ("deprecated-attribute", warn, "llm_call: gen_ai.system is deprecated; backends group by gen_ai.provider.name"),
         ("span-name", warn, "llm_call: named freely; the convention is 'chat model-x'"),
         ("content-captured", warn, "chat model-x: the user's message is recorded in the trace, card number and all"),
     ]
     for show, words in [(show, words) for code, show, words in problems if code in codes]:
         show(words)
-    say(paint(f"  {len(before.errors)} errors and {len(before.warnings)} warnings in 4 spans; `brillq-signal check` lists each one.", "dim"))
+    say(paint(f"  {len(before.errors)} errors and {len(before.warnings)} warnings in 4 spans; `brillq-signal check` lists each one and what to do, first of all:", "dim"))
+    say(f"    {before.errors[0].fix}")
 
     heading("Nothing is missing, but an exporter writes every value as text")
     _scores(text)

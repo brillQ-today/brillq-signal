@@ -4,16 +4,21 @@
  "commit": "d0e74ba6c48bcc4ded473b1828a8212f06b23753",
  "date": "2026-11-21",
  "version": "v0.1.0",
+ "schema_url": "https://opentelemetry.io/schemas/semconv-genai-dev/0.1.0-dev",
  "attributes": {
   "a2a.message.id": {
    "type": "string",
    "brief": "The unique identifier of the A2A message.",
-   "stability": "development"
+   "stability": "development",
+   "example": "msg-user-1234"
   },
   "a2a.message.reference_task_ids": {
    "type": "string[]",
    "brief": "Task IDs referenced by the A2A request message.",
-   "stability": "development"
+   "stability": "development",
+   "example": [
+    "task-abc-5678"
+   ]
   },
   "a2a.method.name": {
    "type": "enum",
@@ -36,12 +41,14 @@
   "a2a.protocol.version": {
    "type": "string",
    "brief": "The version of the A2A protocol used.",
-   "stability": "development"
+   "stability": "development",
+   "example": "1.0"
   },
   "a2a.task.id": {
    "type": "string",
    "brief": "The unique identifier of an A2A task.",
-   "stability": "development"
+   "stability": "development",
+   "example": "task-5f2a7c7d9f8e4d2a"
   },
   "a2a.task.state": {
    "type": "enum",
@@ -61,81 +68,96 @@
   },
   "a2a.tenant": {
    "type": "string",
-   "brief": "The opaque routing identifier of the target [A2A tenant](https://github.com/a2aproject/A2A/blob/main/docs/topics/multi-tenancy.md).",
-   "stability": "development"
+   "brief": "The opaque routing identifier of the target A2A tenant.",
+   "stability": "development",
+   "example": "billing"
   },
   "aws.bedrock.guardrail.id": {
    "type": "string",
-   "brief": "The unique identifier of the AWS Bedrock Guardrail. A [guardrail](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) helps safeguard and prevent unwanted behavior from model responses or user messages.",
-   "stability": "development"
+   "brief": "The unique identifier of the AWS Bedrock Guardrail. A guardrail helps safeguard and prevent unwanted behavior from model responses or user messages.",
+   "stability": "development",
+   "example": "sgi5gkybzqak"
   },
   "aws.bedrock.knowledge_base.id": {
    "type": "string",
-   "brief": "The unique identifier of the AWS Bedrock Knowledge base. A [knowledge base](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) is a bank of information that can be queried by models to generate more relevant responses and augment prompts.",
-   "stability": "development"
+   "brief": "The unique identifier of the AWS Bedrock Knowledge base. A knowledge base is a bank of information that can be queried by models to generate more relevant responses and augment prompts.",
+   "stability": "development",
+   "example": "XFWUPB9PAW"
   },
   "client.address": {
    "type": "string",
    "brief": "Client address.",
+   "example": "10.1.2.80",
    "stability": "stable"
   },
   "client.port": {
    "type": "int",
    "brief": "Client port.",
+   "example": 65123,
    "stability": "stable"
   },
   "error.type": {
    "type": "string",
    "brief": "Describes a class of error the operation ended with.",
+   "example": "timeout",
    "stability": "stable"
   },
   "gen_ai.agent.description": {
    "type": "string",
    "brief": "Free-form description of the GenAI agent provided by the application.",
-   "stability": "development"
+   "stability": "development",
+   "example": "Helps with math problems"
   },
   "gen_ai.agent.id": {
    "type": "string",
    "brief": "The unique and stable identifier of the GenAI hosted agent resource.",
-   "stability": "development"
+   "stability": "development",
+   "example": "asst_5j66UpCpwteGg4YSxUnt7lPY"
   },
   "gen_ai.agent.name": {
    "type": "string",
    "brief": "Human-readable name of the GenAI agent or workflow provided by the application.",
-   "stability": "development"
+   "stability": "development",
+   "example": "Math Tutor"
   },
   "gen_ai.agent.version": {
    "type": "string",
    "brief": "The version of the GenAI agent.",
-   "stability": "development"
+   "stability": "development",
+   "example": "1.0.0"
   },
   "gen_ai.completion": {
    "type": "string",
    "brief": "Deprecated, use Event API to report completions contents.",
    "stability": "deprecated",
-   "deprecated": {
-    "replacement": null
-   }
+   "deprecated": {}
   },
   "gen_ai.conversation.compacted": {
    "type": "boolean",
    "brief": "Indicates whether the effective conversation context used for this operation is a compacted view of a prior conversation.",
-   "stability": "development"
+   "stability": "development",
+   "example": true,
+   "never": [
+    false
+   ]
   },
   "gen_ai.conversation.id": {
    "type": "string",
    "brief": "The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation.",
-   "stability": "development"
+   "stability": "development",
+   "example": "conv_5j66UpCpwteGg4YSxUnt7lPY"
   },
   "gen_ai.data_source.id": {
    "type": "string",
    "brief": "The data source identifier.",
-   "stability": "development"
+   "stability": "development",
+   "example": "H7STPQYOND"
   },
   "gen_ai.embeddings.dimension.count": {
    "type": "int",
    "brief": "The number of dimensions the resulting output embeddings should have.",
-   "stability": "development"
+   "stability": "development",
+   "example": 512
   },
   "gen_ai.evaluation.explanation": {
    "type": "string",
@@ -145,17 +167,20 @@
   "gen_ai.evaluation.name": {
    "type": "string",
    "brief": "The name of the evaluation metric used for the GenAI response.",
-   "stability": "development"
+   "stability": "development",
+   "example": "Relevance"
   },
   "gen_ai.evaluation.score.label": {
    "type": "string",
    "brief": "Human readable label for evaluation.",
-   "stability": "development"
+   "stability": "development",
+   "example": "relevant"
   },
   "gen_ai.evaluation.score.value": {
    "type": "double",
    "brief": "The evaluation score returned by the evaluator.",
-   "stability": "development"
+   "stability": "development",
+   "example": 4.0
   },
   "gen_ai.input.messages": {
    "type": "any",
@@ -165,37 +190,44 @@
   "gen_ai.input.messages_ref": {
    "type": "string",
    "brief": "An absolute URI identifying the input messages in external storage.",
-   "stability": "development"
+   "stability": "development",
+   "uri": true
   },
   "gen_ai.main_agent.description": {
    "type": "string",
    "brief": "The free-form description of the top-level Generative AI agent in the process.",
-   "stability": "development"
+   "stability": "development",
+   "example": "Helps with math problems"
   },
   "gen_ai.main_agent.id": {
    "type": "string",
    "brief": "The unique and stable identifier of the top-level Generative AI agent in the process",
-   "stability": "development"
+   "stability": "development",
+   "example": "asst_5j66UpCpwteGg4YSxUnt7lPY"
   },
   "gen_ai.main_agent.name": {
    "type": "string",
    "brief": "The human-readable name of the top-level Generative AI agent in the process.",
-   "stability": "development"
+   "stability": "development",
+   "example": "Math Tutor"
   },
   "gen_ai.memory.query.text": {
    "type": "string",
    "brief": "The search query used to retrieve memories.",
-   "stability": "development"
+   "stability": "development",
+   "example": "user dietary preferences"
   },
   "gen_ai.memory.record.count": {
    "type": "int",
    "brief": "The number of memory records relevant to the operation.",
-   "stability": "development"
+   "stability": "development",
+   "example": 3
   },
   "gen_ai.memory.record.id": {
    "type": "string",
    "brief": "The unique identifier of the memory record.",
-   "stability": "development"
+   "stability": "development",
+   "example": "mem_5j66UpCpwteGg4YSxUnt7lPY"
   },
   "gen_ai.memory.records": {
    "type": "any",
@@ -205,14 +237,19 @@
   "gen_ai.memory.store.id": {
    "type": "string",
    "brief": "The unique identifier of the memory store.",
-   "stability": "development"
+   "stability": "development",
+   "example": "ms_abc123"
   },
   "gen_ai.openai.request.response_format": {
    "type": "enum",
    "brief": "Deprecated, use `gen_ai.output.type`.",
    "stability": "deprecated",
    "deprecated": {
-    "replacement": "gen_ai.output.type"
+    "replacement": "gen_ai.output.type",
+    "values": {
+     "json_object": "json",
+     "json_schema": "json"
+    }
    }
   },
   "gen_ai.openai.request.seed": {
@@ -283,7 +320,8 @@
   "gen_ai.output.messages_ref": {
    "type": "string",
    "brief": "An absolute URI identifying the output messages in external storage.",
-   "stability": "development"
+   "stability": "development",
+   "uri": true
   },
   "gen_ai.output.type": {
    "type": "enum",
@@ -294,20 +332,23 @@
     "json",
     "image",
     "speech"
-   ]
+   ],
+   "earlier": {
+    "json_object": "json",
+    "json_schema": "json"
+   }
   },
   "gen_ai.prompt": {
    "type": "string",
    "brief": "Deprecated, use Event API to report prompt contents.",
    "stability": "deprecated",
-   "deprecated": {
-    "replacement": null
-   }
+   "deprecated": {}
   },
   "gen_ai.prompt.name": {
    "type": "string",
    "brief": "The name of the prompt that uniquely identifies it.",
-   "stability": "development"
+   "stability": "development",
+   "example": "analyze-code"
   },
   "gen_ai.prompt.variables": {
    "type": "any",
@@ -317,7 +358,8 @@
   "gen_ai.prompt.version": {
    "type": "string",
    "brief": "The version of the prompt template used.",
-   "stability": "development"
+   "stability": "development",
+   "example": "1.0.0"
   },
   "gen_ai.provider.name": {
    "type": "enum",
@@ -341,62 +383,86 @@
     "mistral",
     "moonshot_ai",
     "ollama"
-   ]
+   ],
+   "earlier": {
+    "vertex_ai": "gcp.vertex_ai",
+    "gemini": "gcp.gemini",
+    "az.ai.inference": "azure.ai.inference",
+    "az.ai.openai": "azure.ai.openai",
+    "xai": "x_ai",
+    "mistral_ai": "mistral"
+   }
   },
   "gen_ai.realtime_session.id": {
    "type": "string",
    "brief": "The unique identifier for a realtime, bidirectional streaming session.",
-   "stability": "development"
+   "stability": "development",
+   "example": "sess_5j66UpCpwteGg4YSxUnt7lPY"
   },
   "gen_ai.request.choice.count": {
    "type": "int",
    "brief": "The target number of candidate completions to return.",
-   "stability": "development"
+   "stability": "development",
+   "example": 3
   },
   "gen_ai.request.encoding_formats": {
    "type": "string[]",
    "brief": "The encoding formats requested in an embeddings operation, if specified.",
-   "stability": "development"
+   "stability": "development",
+   "example": [
+    "base64"
+   ]
   },
   "gen_ai.request.frequency_penalty": {
    "type": "double",
    "brief": "The frequency penalty setting for the GenAI request.",
-   "stability": "development"
+   "stability": "development",
+   "example": 0.1
   },
   "gen_ai.request.max_tokens": {
    "type": "int",
    "brief": "The maximum number of tokens the model generates for a request.",
-   "stability": "development"
+   "stability": "development",
+   "example": 100
   },
   "gen_ai.request.model": {
    "type": "string",
    "brief": "The name of the GenAI model a request is being made to.",
-   "stability": "development"
+   "stability": "development",
+   "example": "gpt-4"
   },
   "gen_ai.request.presence_penalty": {
    "type": "double",
    "brief": "The presence penalty setting for the GenAI request.",
-   "stability": "development"
+   "stability": "development",
+   "example": 0.1
   },
   "gen_ai.request.previous_response.id": {
    "type": "string",
    "brief": "The unique identifier of a previous response or interaction used to provide context for the current operation.",
-   "stability": "development"
+   "stability": "development",
+   "example": "resp_0123456789aBCdef"
   },
   "gen_ai.request.reasoning.level": {
    "type": "string",
    "brief": "The reasoning or thinking effort level requested for a GenAI model.",
-   "stability": "development"
+   "stability": "development",
+   "example": "low"
   },
   "gen_ai.request.seed": {
    "type": "int",
    "brief": "Requests with same seed value more likely to return same result.",
-   "stability": "development"
+   "stability": "development",
+   "example": 100
   },
   "gen_ai.request.stop_sequences": {
    "type": "string[]",
    "brief": "List of sequences that the model will use to stop generating further tokens.",
-   "stability": "development"
+   "stability": "development",
+   "example": [
+    "forest",
+    "lived"
+   ]
   },
   "gen_ai.request.stream": {
    "type": "boolean",
@@ -406,37 +472,46 @@
   "gen_ai.request.stream_cursor": {
    "type": "string",
    "brief": "The cursor identifying the last streamed event already received, used to resume a streamed response from that position.",
-   "stability": "development"
+   "stability": "development",
+   "example": "42"
   },
   "gen_ai.request.temperature": {
    "type": "double",
    "brief": "The temperature setting for the GenAI request.",
-   "stability": "development"
+   "stability": "development",
+   "example": 0.0
   },
   "gen_ai.request.top_k": {
    "type": "int",
    "brief": "The top-K sampling setting for the GenAI request: restricts token generation at each step to the K most likely next tokens.",
-   "stability": "development"
+   "stability": "development",
+   "example": 40
   },
   "gen_ai.request.top_p": {
    "type": "double",
    "brief": "The top_p sampling setting for the GenAI request.",
-   "stability": "development"
+   "stability": "development",
+   "example": 1.0
   },
   "gen_ai.response.finish_reasons": {
    "type": "string[]",
    "brief": "Array of reasons the model stopped generating tokens, corresponding to each generation received.",
-   "stability": "development"
+   "stability": "development",
+   "example": [
+    "stop"
+   ]
   },
   "gen_ai.response.id": {
    "type": "string",
    "brief": "The unique identifier for the completion.",
-   "stability": "development"
+   "stability": "development",
+   "example": "chatcmpl-123"
   },
   "gen_ai.response.model": {
    "type": "string",
    "brief": "The name of the model that generated the response.",
-   "stability": "development"
+   "stability": "development",
+   "example": "gpt-4-0613"
   },
   "gen_ai.response.status": {
    "type": "enum",
@@ -449,12 +524,14 @@
     "incomplete",
     "failed",
     "cancelled"
-   ]
+   ],
+   "example": "completed"
   },
   "gen_ai.response.time_to_first_chunk": {
    "type": "double",
    "brief": "Time from the start of a logical inference operation to the first chunk in its streaming response, in seconds.",
-   "stability": "development"
+   "stability": "development",
+   "example": 0.5
   },
   "gen_ai.retrieval.documents": {
    "type": "any",
@@ -464,39 +541,52 @@
   "gen_ai.retrieval.query.text": {
    "type": "string",
    "brief": "The query text used for retrieval.",
-   "stability": "development"
+   "stability": "development",
+   "example": "What is the capital of France?"
   },
   "gen_ai.retrieval.top_k": {
    "type": "int",
    "brief": "The maximum number of documents the retriever was asked to return for the query (also known as `k`, `limit`, or `max_num_results`).",
-   "stability": "development"
+   "stability": "development",
+   "example": 5
   },
   "gen_ai.skill.description": {
    "type": "string",
-   "brief": "The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format).",
+   "brief": "The description of the Agent Skill.",
    "stability": "development"
   },
   "gen_ai.skill.name": {
    "type": "string",
-   "brief": "The name of the [Agent Skill](https://agentskills.io/specification#skill-md-format).",
-   "stability": "development"
+   "brief": "The name of the Agent Skill.",
+   "stability": "development",
+   "example": "code-review"
   },
   "gen_ai.skill.resource.name": {
    "type": "string",
    "brief": "The skill-relative name of the resource (script, reference, or asset) being accessed or executed.",
-   "stability": "development"
+   "stability": "development",
+   "example": "references/review_policy.md"
   },
   "gen_ai.skill.source.uri": {
    "type": "string",
    "brief": "The source URI for loading the skill.",
-   "stability": "development"
+   "stability": "development",
+   "example": "https://skills.example.com/code-review"
   },
   "gen_ai.system": {
    "type": "enum",
    "brief": "Deprecated, use `gen_ai.provider.name` instead.",
    "stability": "deprecated",
    "deprecated": {
-    "replacement": "gen_ai.provider.name"
+    "replacement": "gen_ai.provider.name",
+    "values": {
+     "vertex_ai": "gcp.vertex_ai",
+     "gemini": "gcp.gemini",
+     "az.ai.inference": "azure.ai.inference",
+     "az.ai.openai": "azure.ai.openai",
+     "xai": "x_ai",
+     "mistral_ai": "mistral"
+    }
    }
   },
   "gen_ai.system_instructions": {
@@ -507,7 +597,8 @@
   "gen_ai.system_instructions_ref": {
    "type": "string",
    "brief": "An absolute URI identifying the system instructions in external storage.",
-   "stability": "development"
+   "stability": "development",
+   "uri": true
   },
   "gen_ai.token.modality": {
    "type": "enum",
@@ -518,15 +609,14 @@
     "image",
     "audio",
     "unknown"
-   ]
+   ],
+   "example": "text"
   },
   "gen_ai.token.type": {
    "type": "enum",
    "brief": "The type of token being counted.",
    "stability": "deprecated",
-   "deprecated": {
-    "replacement": null
-   }
+   "deprecated": {}
   },
   "gen_ai.tool.call.arguments": {
    "type": "any",
@@ -536,7 +626,8 @@
   "gen_ai.tool.call.id": {
    "type": "string",
    "brief": "The tool call identifier supplied by the model or provider.",
-   "stability": "development"
+   "stability": "development",
+   "example": "call_mszuSIzqtI65i1wAUOE8w5H4"
   },
   "gen_ai.tool.call.result": {
    "type": "any",
@@ -551,22 +642,26 @@
   "gen_ai.tool.definitions_ref": {
    "type": "string",
    "brief": "An absolute URI identifying the tool definitions in external storage.",
-   "stability": "development"
+   "stability": "development",
+   "uri": true
   },
   "gen_ai.tool.description": {
    "type": "string",
    "brief": "The tool description.",
-   "stability": "development"
+   "stability": "development",
+   "example": "Multiply two numbers"
   },
   "gen_ai.tool.name": {
    "type": "string",
    "brief": "Name of the tool utilized by the agent.",
-   "stability": "development"
+   "stability": "development",
+   "example": "Flights"
   },
   "gen_ai.tool.type": {
    "type": "string",
    "brief": "Type of the tool utilized by the agent",
-   "stability": "development"
+   "stability": "development",
+   "example": "function"
   },
   "gen_ai.transfer.mode": {
    "type": "enum",
@@ -580,22 +675,36 @@
   "gen_ai.transfer.target.name": {
    "type": "string",
    "brief": "The human-readable name of the agent targeted by the transfer.",
-   "stability": "development"
+   "stability": "development",
+   "example": "weather_agent"
   },
   "gen_ai.usage.audio.cache_read.input_tokens": {
    "type": "int",
    "brief": "The number of audio input tokens served from a provider-managed cache.",
-   "stability": "development"
+   "stability": "development",
+   "example": 60,
+   "part_of": [
+    "gen_ai.usage.cache_read.input_tokens",
+    "gen_ai.usage.audio.input_tokens"
+   ]
   },
   "gen_ai.usage.audio.input_tokens": {
    "type": "int",
    "brief": "The number of audio input tokens.",
-   "stability": "development"
+   "stability": "development",
+   "example": 120,
+   "part_of": [
+    "gen_ai.usage.input_tokens"
+   ]
   },
   "gen_ai.usage.audio.output_tokens": {
    "type": "int",
    "brief": "The number of audio output tokens.",
-   "stability": "development"
+   "stability": "development",
+   "example": 240,
+   "part_of": [
+    "gen_ai.usage.output_tokens"
+   ]
   },
   "gen_ai.usage.cache_creation.input_tokens": {
    "type": "int",
@@ -608,12 +717,20 @@
   "gen_ai.usage.cache_read.input_tokens": {
    "type": "int",
    "brief": "The number of input tokens served from a provider-managed cache.",
-   "stability": "development"
+   "stability": "development",
+   "example": 50,
+   "part_of": [
+    "gen_ai.usage.input_tokens"
+   ]
   },
   "gen_ai.usage.cache_write.input_tokens": {
    "type": "int",
    "brief": "The number of input tokens written to a provider-managed cache.",
-   "stability": "development"
+   "stability": "development",
+   "example": 25,
+   "part_of": [
+    "gen_ai.usage.input_tokens"
+   ]
   },
   "gen_ai.usage.completion_tokens": {
    "type": "int",
@@ -626,27 +743,42 @@
   "gen_ai.usage.image.cache_read.input_tokens": {
    "type": "int",
    "brief": "The number of image input tokens served from a provider-managed cache.",
-   "stability": "development"
+   "stability": "development",
+   "example": 128,
+   "part_of": [
+    "gen_ai.usage.cache_read.input_tokens",
+    "gen_ai.usage.image.input_tokens"
+   ]
   },
   "gen_ai.usage.image.input_tokens": {
    "type": "int",
    "brief": "The number of image input tokens.",
-   "stability": "development"
+   "stability": "development",
+   "example": 258,
+   "part_of": [
+    "gen_ai.usage.input_tokens"
+   ]
   },
   "gen_ai.usage.image.output_tokens": {
    "type": "int",
    "brief": "The number of image output tokens.",
-   "stability": "development"
+   "stability": "development",
+   "example": 1290,
+   "part_of": [
+    "gen_ai.usage.output_tokens"
+   ]
   },
   "gen_ai.usage.input_tokens": {
    "type": "int",
    "brief": "The total number of input (prompt) tokens across all modalities.",
-   "stability": "development"
+   "stability": "development",
+   "example": 100
   },
   "gen_ai.usage.output_tokens": {
    "type": "int",
    "brief": "The total number of output (completion) tokens across all modalities.",
-   "stability": "development"
+   "stability": "development",
+   "example": 180
   },
   "gen_ai.usage.prompt_tokens": {
    "type": "int",
@@ -659,39 +791,64 @@
   "gen_ai.usage.reasoning.output_tokens": {
    "type": "int",
    "brief": "The number of output tokens used for reasoning (e.g. chain-of-thought, extended thinking).",
-   "stability": "development"
+   "stability": "development",
+   "example": 50,
+   "part_of": [
+    "gen_ai.usage.output_tokens"
+   ]
   },
   "gen_ai.usage.text.cache_read.input_tokens": {
    "type": "int",
    "brief": "The number of text input tokens served from a provider-managed cache.",
-   "stability": "development"
+   "stability": "development",
+   "example": 40,
+   "part_of": [
+    "gen_ai.usage.cache_read.input_tokens",
+    "gen_ai.usage.text.input_tokens"
+   ]
   },
   "gen_ai.usage.text.input_tokens": {
    "type": "int",
    "brief": "The number of text input tokens.",
-   "stability": "development"
+   "stability": "development",
+   "example": 100,
+   "part_of": [
+    "gen_ai.usage.input_tokens"
+   ]
   },
   "gen_ai.usage.text.output_tokens": {
    "type": "int",
    "brief": "The number of text output tokens.",
-   "stability": "development"
+   "stability": "development",
+   "example": 180,
+   "part_of": [
+    "gen_ai.usage.output_tokens"
+   ]
   },
   "gen_ai.workflow.name": {
    "type": "string",
    "brief": "Human-readable name of the GenAI workflow provided by the application.",
    "stability": "deprecated",
    "deprecated": {
-    "replacement": null
+    "replacement": "gen_ai.agent.name"
    }
+  },
+  "http.response.status_code": {
+   "type": "int",
+   "brief": "HTTP response status code.",
+   "example": 200,
+   "stability": "stable"
   },
   "jsonrpc.protocol.version": {
    "type": "string",
    "brief": "JSON-RPC protocol version.",
+   "example": "2.0",
    "stability": "stable"
   },
   "jsonrpc.request.id": {
    "type": "string",
    "brief": "JSON-RPC request id.",
+   "example": "10",
    "stability": "stable"
   },
   "mcp.method.name": {
@@ -728,32 +885,47 @@
   },
   "mcp.protocol.version": {
    "type": "string",
-   "brief": "The [version](https://modelcontextprotocol.io/specification/versioning) of the Model Context Protocol used.",
-   "stability": "development"
+   "brief": "The version of the Model Context Protocol used.",
+   "stability": "development",
+   "example": "2025-06-18"
   },
   "mcp.resource.uri": {
    "type": "string",
    "brief": "The value of the resource uri.",
-   "stability": "development"
+   "stability": "development",
+   "example": "postgres://database/customers/schema"
   },
   "mcp.session.id": {
    "type": "string",
-   "brief": "Identifies [MCP session](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#session-management).",
-   "stability": "development"
+   "brief": "Identifies MCP session.",
+   "stability": "development",
+   "example": "191c4850af6c49e08843a3f6c80e5046"
   },
   "network.protocol.name": {
    "type": "string",
    "brief": "Application layer protocol.",
+   "example": "http",
    "stability": "stable"
   },
   "network.protocol.version": {
    "type": "string",
    "brief": "Version of the protocol.",
+   "example": "2",
    "stability": "stable"
   },
   "network.transport": {
-   "type": "string",
+   "type": "enum",
    "brief": "Transport protocol.",
+   "members": [
+    "tcp",
+    "udp",
+    "pipe",
+    "unix",
+    "quic"
+   ],
+   "earlier": {
+    "stdio": "pipe"
+   },
    "stability": "stable"
   },
   "openai.api.type": {
@@ -772,36 +944,51 @@
    "members": [
     "auto",
     "default"
-   ]
+   ],
+   "example": "auto"
   },
   "openai.response.service_tier": {
    "type": "string",
    "brief": "The service tier used for the response.",
-   "stability": "development"
+   "stability": "development",
+   "example": "scale"
   },
   "openai.response.system_fingerprint": {
    "type": "string",
    "brief": "A fingerprint to track any eventual change in the Generative AI environment.",
-   "stability": "development"
+   "stability": "development",
+   "example": "fp_44709d6fcb"
   },
   "rpc.response.status_code": {
    "type": "string",
    "brief": "Status code of the RPC.",
+   "deprecated": {
+    "replacement": "rpc.status_code"
+   },
+   "stability": "stable"
+  },
+  "rpc.status_code": {
+   "type": "string",
+   "brief": "Status code of the RPC.",
+   "example": "-32602",
    "stability": "stable"
   },
   "server.address": {
    "type": "string",
    "brief": "Server domain name, IP address or Unix domain socket name.",
+   "example": "api.example.com",
    "stability": "stable"
   },
   "server.port": {
    "type": "int",
    "brief": "Server port number.",
+   "example": 443,
    "stability": "stable"
   },
   "url.full": {
    "type": "string",
    "brief": "Absolute URL.",
+   "uri": true,
    "stability": "stable"
   }
  },
@@ -870,6 +1057,9 @@
   },
   "delete_memory_store": {
    "client": "gen_ai.memory.client"
+  },
+  "invoke_*": {
+   "internal": "gen_ai.invoke_agent.internal"
   }
  },
  "protocols": {
@@ -1207,7 +1397,10 @@
     },
     "gen_ai.request.stream": {
      "level": "conditionally_required",
-     "condition": "If and only if the request is streaming. If unset, the request is assumed to be non-streaming."
+     "condition": "If and only if the request is streaming. If unset, the request is assumed to be non-streaming.",
+     "when": {
+      "set": "gen_ai.response.time_to_first_chunk"
+     }
     },
     "gen_ai.request.reasoning.level": {
      "level": "recommended",
@@ -1615,7 +1808,10 @@
     },
     "gen_ai.request.stream": {
      "level": "conditionally_required",
-     "condition": "If and only if the request is streaming. If unset, the request is assumed to be non-streaming."
+     "condition": "If and only if the request is streaming. If unset, the request is assumed to be non-streaming.",
+     "when": {
+      "set": "gen_ai.response.time_to_first_chunk"
+     }
     },
     "gen_ai.request.stream_cursor": {
      "level": "conditionally_required",
@@ -1645,7 +1841,8 @@
      "level": "recommended",
      "condition": ""
     }
-   }
+   },
+   "no_usage": true
   },
   "gen_ai.memory.client": {
    "kind": "client",
@@ -1942,7 +2139,10 @@
     },
     "gen_ai.request.stream": {
      "level": "conditionally_required",
-     "condition": "If and only if the request is streaming. If unset, the request is assumed to be non-streaming."
+     "condition": "If and only if the request is streaming. If unset, the request is assumed to be non-streaming.",
+     "when": {
+      "set": "gen_ai.response.time_to_first_chunk"
+     }
     },
     "gen_ai.request.previous_response.id": {
      "level": "recommended",
@@ -2223,8 +2423,10 @@
      "when": {
       "methods": [
        "tools/call"
-      ]
-     }
+      ],
+      "only": true
+     },
+     "value": "execute_tool"
     },
     "gen_ai.prompt.name": {
      "level": "conditionally_required",
@@ -2338,8 +2540,10 @@
      "when": {
       "methods": [
        "tools/call"
-      ]
-     }
+      ],
+      "only": true
+     },
+     "value": "execute_tool"
     },
     "gen_ai.prompt.name": {
      "level": "conditionally_required",
@@ -2560,7 +2764,8 @@
    "attributes": {
     "openai.api.type": {
      "level": "recommended",
-     "condition": ""
+     "condition": "",
+     "value": "responses"
     },
     "gen_ai.response.status": {
      "level": "recommended",
@@ -2582,7 +2787,8 @@
    "attributes": {
     "azure.resource_provider.namespace": {
      "level": "recommended",
-     "condition": ""
+     "condition": "",
+     "value": "Microsoft.CognitiveServices"
     },
     "server.port": {
      "level": "conditionally_required",

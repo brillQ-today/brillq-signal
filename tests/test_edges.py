@@ -21,8 +21,24 @@ def test_values_the_conventions_do_not_list():
     own = findings({"gen_ai.provider.name": "our-own-gateway"})
     assert own["custom-value"].level == "info" and "our-own-gateway" in own["custom-value"].message
     assert findings({"gen_ai.provider.name": "OpenAI"})["enum-case"].level == "warning"
-    assert findings({"gen_ai.operation.name": "translate"})["unknown-operation"].level == "warning"
     assert not {"custom-value", "enum-case", "unknown-operation"} & set(findings({}))
+
+
+def test_an_operation_of_ones_own_is_no_mistake_and_a_misspelt_one_is():
+    """ "If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used." """
+    for own in ("rerank", "translate", "speech", "chat_completion", "image_generation"):
+        found = findings({"gen_ai.operation.name": own})
+        assert found["custom-value"].level == "info" and "nothing is asked" in found["custom-value"].message and "unknown-operation" not in found
+    for misspelt, meant in {"excute_tool": "execute_tool", "executeTool": "execute_tool", "embedding": "embeddings", "invoke agent": "invoke_agent", "chats": "chat"}.items():
+        found = findings({"gen_ai.operation.name": misspelt})
+        assert (found["unknown-operation"].level, found["unknown-operation"].fix) == ("warning", f'record "{meant}"') and "custom-value" not in found
+
+
+def test_the_name_of_a_span_follows_from_the_operation_that_is_meant():
+    """Otherwise the repair of the one finding would lead to the next."""
+    for name, wrong in {"chat gpt-x": {"enum-case"}, "Chat gpt-x": {"enum-case", "span-name"}}.items():
+        report = lint(spans_from_otlp(trace([span(name, "1", None, 3, {**GOOD_CHAT, "gen_ai.operation.name": "Chat"})])))
+        assert {f.code for f in report.findings} == wrong
 
 
 def test_the_demo_only_names_problems_that_are_in_its_trace(capsys):

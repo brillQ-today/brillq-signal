@@ -4,19 +4,11 @@ from __future__ import annotations
 
 __version__ = "0.1.0"
 
-from .lint import (
-    Finding,
-    Report,
-    Span,
-    Tally,
-    lint,
-    lint_span,
-    load_spans,
-    make_span,
-    span_type,
-    spans_from_otlp,
-)
+from .files import load_spans
+from .lint import Report, Tally, lint, lint_span, span_type
+from .otlp import spans_from_otlp
 from .rules import Conventions, conventions
+from .spans import Finding, Span, make_span
 
 __all__ = [
     "Conventions",

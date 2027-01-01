@@ -1,5 +1,6 @@
 """Compares brillQ Signal with OpenTelemetry's own checker on the spans of spans.jsonl.xz, for two versions of the
-conventions: the release that the package carries and a state of the coming version.
+conventions: the release that the package carries and a state of the coming version. Then its reader of OTLP JSON decides
+the cases that protobuf has for its own parsers (wire.py).
 
     python validation/run.py            # measures and writes results.json
     python validation/run.py --check    # exit code 1 when a figure differs from results.json
@@ -22,7 +23,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from checker import COMING, RELEASE, Checker, Problems
+import wire
+from checker import COMING, RELEASE, Checker, Problems, download
 from documents import Documents
 
 from brillq_signal import Conventions, conventions, lint_span, spans_from_otlp
@@ -30,7 +32,8 @@ from brillq_signal.lint import NAMESPACES, Span
 
 HERE = Path(__file__).resolve().parent
 KINDS = {"unknown-attribute": "name of an attribute", "deprecated-attribute": "name of an attribute", "wrong-type": "type",
-         "enum-case": "value", "custom-value": "value", "unknown-operation": "value", "missing-required": "missing attribute",
+         "enum-case": "value", "outdated-value": "value", "custom-value": "value", "unknown-operation": "value",
+         "out-of-range": "meaning", "contradiction": "meaning", "wrong-value": "meaning", "not-wanted": "meaning", "missing-required": "missing attribute",
          "missing-recommended": "missing attribute", "missing-conditional": "missing attribute", "missing-error-type": "missing attribute",
          "span-name": "name of the span", "span-kind": "kind of the span", "status-not-error": "status of the span",
          "status-ok": "status of the span", "wrong-content": "content"}
@@ -59,7 +62,9 @@ def halves(packages: Iterable[str]) -> dict[str, list[str]]:
 
 
 def read(row: Row) -> Span:
-    [span] = spans_from_otlp({"resourceSpans": [{"scopeSpans": [{"spans": [row]}]}]})
+    """The recording has neither ids nor times. A span without a duration says that it is not known."""
+    whole = {**row, "traceId": "1" * 32, "spanId": "1" * 16, "startTimeUnixNano": "1767225600000000000", "endTimeUnixNano": "1767225600000000000"}
+    [span] = spans_from_otlp({"resourceSpans": [{"scopeSpans": [{"spans": [whole]}]}]})
     return span
 
 
@@ -103,13 +108,27 @@ def compare(rows: list[Row], found: list[Problems], documents: Documents, rules:
     def judged(by: Counter[str]) -> str:
         return next(verdict for verdict in ("no", "open", "yes", "checker") if by[verdict])
 
-    def share(units: list[Unit]) -> dict[str, int]:
-        return {"found": sum(known[unit][0] == known[unit][1] for unit in units), "of": len(units)}
+    def once(units: Iterable[Unit]) -> dict[tuple[str, str], list[Unit]]:
+        """The same problem in several packages or operations is one kind of problem: the kind and the attribute."""
+        out: dict[tuple[str, str], list[Unit]] = defaultdict(list)
+        for unit in units:
+            out[unit[2:]].append(unit)
+        return out
 
-    def borne_out(units: list[Unit]) -> dict[str, int]:
-        verdicts = Counter(judged(own[unit]) for unit in units)
-        return {"by the checker": verdicts["checker"], "by the documents only": verdicts["yes"], "open": verdicts["open"],
-                "against the documents": verdicts["no"], "of": len(units)}
+    def share(units: list[Unit]) -> dict[str, int]:
+        found = {unit for unit in units if known[unit][0] == known[unit][1]}
+        kinds = once(units)
+        return {"found": len(found), "of": len(units), "kinds found": sum(found.issuperset(same) for same in kinds.values()), "kinds": len(kinds)}
+
+    def verdicts(each: list[str]) -> dict[str, int]:
+        by = Counter(each)
+        return {"by the checker": by["checker"], "by the documents only": by["yes"], "open": by["open"], "against the documents": by["no"], "of": len(each)}
+
+    def borne_out(units: list[Unit]) -> dict[str, Any]:
+        # A kind of problem that the checker reports in one package is not one that only the documents bear out.
+        kinds = [{judged(own[unit]) for unit in same} for same in once(units).values()]
+        return {**verdicts([judged(own[unit]) for unit in units]),
+                "kinds": verdicts([next(verdict for verdict in ("no", "checker", "open", "yes") if verdict in by) for by in kinds])}
 
     def listed(units: Iterable[Unit], spans: dict[Unit, int]) -> list[dict[str, Any]]:
         return [dict(zip(("package", "operation", "kind", "attribute"), unit, strict=True)) | {"spans": spans[unit]} for unit in sorted(units)]
@@ -129,6 +148,9 @@ def compare(rows: list[Row], found: list[Problems], documents: Documents, rules:
         "problems of brillQ Signal": {
             "all": borne_out(list(own)),
             "by kind": {kind: borne_out([unit for unit in own if unit[2] == kind]) for kind in sorted({unit[2] for unit in own})},
+            "by the documents only": [{"kind": kind, "attribute": attribute, "problems": len(same), "operations": sorted({unit[1] for unit in same}),
+                                       "the checker reports it elsewhere": any(own[unit]["checker"] for unit in once(own)[kind, attribute])}
+                                      for (kind, attribute), same in sorted(once(unit for unit in own if judged(own[unit]) == "yes").items())],
             "not decided": listed(undecided, undecided)},
     }
 
@@ -175,6 +197,13 @@ class Measurement:
         return {"conventions": self.rules["version"], "date": self.rules["date"], "versions": self.versions, "not read": self.unread, "figures": figures}
 
 
+def format_tests(cache: Path) -> dict[str, Any]:
+    file = cache / f"protobuf-{wire.COMMIT[:12]}.cc"
+    if not file.exists():
+        file.write_bytes(download(wire.SUITE))
+    return wire.measure(file.read_text(encoding="utf-8"))
+
+
 def show(name: str, figures: dict[str, Any]) -> None:
     known, own = figures["problems of the checker"], figures["problems of brillQ Signal"]
     print(f"\n{name} half: {len(figures['packages'])} packages, {figures['spans']:,} spans")
@@ -184,6 +213,12 @@ def show(name: str, figures: dict[str, Any]) -> None:
         ours = own["all"] if kind == "all" else own["by kind"].get(kind, dict.fromkeys(own["all"], 0))
         print(f"  {kind:22}{theirs['found']:>14} of {theirs['of']:>5}   {ours['of']:>12}: {ours['by the checker']:>5}, "
               f"{ours['by the documents only']:>5}, {ours['open']:>5}, {ours['against the documents']:>5}")
+    theirs, ours = known["all"], own["all"]["kinds"]
+    print(f"  each kind and attribute counted once: {theirs['kinds found']} of {theirs['kinds']} found everywhere; {ours['of']} reported: {ours['by the checker']} by the checker, "
+          f"{ours['by the documents only']} by the documents only, {ours['open']} open, {ours['against the documents']} against")
+    for entry in own["by the documents only"]:
+        print(f"    by the documents: {entry['problems']:>3} x {entry['kind']} {entry['attribute']} ({', '.join(entry['operations'])})"
+              + ("; the checker reports it elsewhere" if entry["the checker reports it elsewhere"] else ""))
     whole = sum(share["found"] == share["of"] for share in known["by package"].values())
     print(f"  everything found in {whole} of {len(figures['packages'])} packages")
     for entry in known["not found"]:
@@ -233,6 +268,9 @@ def main() -> int:
             sample(*measured.half(results[name]["figures"]["published"]["packages"]), measured.documents, measured.rules, args.sample)
     if args.spans != HERE / "spans.jsonl.xz":
         return 0
+    results["format"] = tests = format_tests(args.cache)
+    print(f"\nOTLP JSON: of {tests['cases']} cases that protobuf has for its own parsers, "
+          + " and ".join(f"{who} decides {count}" for who, count in tests["decided rightly"].items()) + " as they ask")
     file_with_results = HERE / "results.json"
     if args.check:
         same = json.loads(file_with_results.read_text(encoding="utf-8")) == results

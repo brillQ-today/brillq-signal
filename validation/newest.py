@@ -55,7 +55,7 @@ def _attributes(before: Conventions, after: Conventions) -> list[Difference]:
         members = [f"`{member}`" for member in meta.get("members", ()) if member not in (known or {}).get("members", ())]
         if "deprecated" in meta:
             if known and "deprecated" not in known:
-                instead = meta["deprecated"]["replacement"]
+                instead = meta["deprecated"].get("replacement")
                 out.append((f"`{key}`", "an attribute", "outdated" + (f", `{instead}` takes its place" if instead else "")))
         elif known is None:
             out.append((f"`{key}`", "unknown", f"an attribute, {meta['type']}"))

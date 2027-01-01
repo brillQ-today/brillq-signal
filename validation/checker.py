@@ -66,7 +66,7 @@ RELEASE = "d0e74ba6c48bcc4ded473b1828a8212f06b23753"  # v0.1.0
 COMING = "753c589d59b8e5d3224059f5579ed4d460d3da5d"  # what is being prepared after it, as of 29 December 2026
 
 
-def _download(address: str) -> bytes:
+def download(address: str) -> bytes:
     for attempt in range(4):
         try:
             with urllib.request.urlopen(address, timeout=120) as answer:
@@ -95,7 +95,7 @@ def _source(name: str, commit: str, cache: Path) -> Path:
     """A project of OpenTelemetry at a commit."""
     folder = cache / f"{name}-{commit[:12]}"
     if not folder.exists():
-        _unpack(_download(f"https://codeload.github.com/open-telemetry/{name}/tar.gz/{commit}"), folder)
+        _unpack(download(f"https://codeload.github.com/open-telemetry/{name}/tar.gz/{commit}"), folder)
     return folder
 
 
@@ -104,8 +104,8 @@ def _weaver(version: str, cache: Path) -> Path:
     folder = cache / f"weaver-{version}"
     if not folder.exists():
         address = f"{GITHUB}/weaver/releases/download/{version}/weaver-{system}.tar.xz"
-        data = _download(address)
-        digest = SHA256.get((version, system)) or _download(f"{address}.sha256").decode().split()[0]
+        data = download(address)
+        digest = SHA256.get((version, system)) or download(f"{address}.sha256").decode().split()[0]
         if hashlib.sha256(data).hexdigest() != digest:
             raise SystemExit(f"the downloaded weaver {version} is not the one that it should be")
         _unpack(data, folder)

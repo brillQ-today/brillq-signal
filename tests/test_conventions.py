@@ -42,16 +42,17 @@ def test_a_trace_is_checked_against_another_version():
     assert report.by_type == {"gen_ai.client.inference": 1, "gen_ai.tool.call": 1} and span_type(tool, version) == "gen_ai.tool.call"
     assert {(f.code, f.attribute or f.message) for f in report.findings} == {
         ("deprecated-attribute", "gen_ai.usage.input_tokens"), ("missing-recommended", "gen_ai.usage.read_tokens"),
-        ("missing-conditional", "gen_ai.request.service_tier"), ("span-name", "span name should be 'chat: gpt-x'"),
-        ("missing-required", "gen_ai.tool.name"), ("tool-outside-agent", "tool span has no agent or inference span above it")}
+        ("missing-conditional", "gen_ai.request.service_tier"), ("span-name", "name"),
+        ("missing-required", "gen_ai.tool.name"), ("tool-outside-agent", "parentSpanId")}
+    assert "span name should be 'chat: gpt-x'" in {f.message for f in report.findings}
     assert lint([chat]).findings == [] and span_type(tool) == "unknown"  # the version of the package stays as it is
 
 
 def test_suggested_names_come_from_the_version_that_is_checked_against():
     typed = make_span("chat gpt-x", {**GOOD_CHAT, "gen_ai.usage.read_token": 1})
-    for version, hint in ((None, ""), (other_version(), "; did you mean gen_ai.usage.read_tokens?"), (None, "")):
+    for version, hint in ((None, "my_app.usage.read_token"), (other_version(), "gen_ai.usage.read_tokens"), (None, "my_app.usage.read_token")):
         [finding] = [f for f in lint([typed], version).findings if f.code == "unknown-attribute"]
-        assert finding.message == f"gen_ai.usage.read_token is not in the conventions{hint}"
+        assert finding.message == "gen_ai.usage.read_token is not in the conventions" and hint in finding.fix
 
 
 def test_the_version_is_an_option_of_the_command(tmp_path, capsys):
@@ -61,7 +62,7 @@ def test_the_version_is_an_option_of_the_command(tmp_path, capsys):
     assert main(["check", str(traces), "--strict"]) == 0 and "(conventions v0.1.0)" in capsys.readouterr().out
     assert main(["check", str(traces), "--strict", "--conventions", str(version), "--report", str(tmp_path / "r.html")]) == 1
     out = capsys.readouterr().out
-    assert "(conventions v9.0.0)" in out and "use gen_ai.usage.read_tokens" in out
+    assert "(conventions v9.0.0)" in out and "record gen_ai.usage.read_tokens = 120 in its place" in out
     assert "OpenTelemetry GenAI conventions v9.0.0" in (tmp_path / "r.html").read_text(encoding="utf-8")
     assert main(["conventions", str(version)]) == 0 and "gen_ai.tool.call (internal)" in capsys.readouterr().out
 
@@ -78,7 +79,7 @@ def test_a_file_that_holds_no_conventions_is_named(tmp_path, capsys, content, me
 def test_what_the_package_carries():
     """Everything that the rules look up in the data is there."""
     conv = conventions()
-    known = {"set", "true", "failed", "methods", "operation", "more"}
+    known = {"set", "true", "failed", "methods", "operation", "more", "only"}
     for name, spec in conv["spans"].items():
         assert spec["kind"] in ("client", "server", "internal") and spec["name_templates"], name
     for group in (conv["spans"], conv["refinements"]):
@@ -87,7 +88,7 @@ def test_what_the_package_carries():
                 assert key in conv["attributes"] or key.startswith(("http.", "rpc.", "azure.", "process.", "url.", "network.", "client.", "user_agent.", "server.")), key
                 assert rule.get("when", {}).keys() <= known and (rule["condition"] or "when" not in rule)
     types = {name for kinds in (conv["operations"] | conv["protocols"]).values() for name in kinds.values()}
-    assert types == conv["spans"].keys() and set(conv["operations"]) == set(conv["attributes"]["gen_ai.operation.name"]["members"])
+    assert types == conv["spans"].keys() and set(conv["operations"]) == {*conv["attributes"]["gen_ai.operation.name"]["members"], "invoke_*"}
     assert set(conv["tools"]) | set(conv["callers"]) <= types and set(conv["private"]) <= conv["attributes"].keys()
     assert {spec.get("provider") for spec in conv["refinements"].values()} == {None, "openai", "anthropic", "aws.bedrock", "azure.ai.inference"}
 
@@ -167,8 +168,8 @@ def built(tmp_path, *changes, schema=SCHEMA, before=()):
     folder.mkdir(parents=True)
     for name, text in (("../manifest.yaml", MANIFEST), ("registry.yaml", registry), ("spans.yaml", spans), ("messages.json", json.dumps(schema))):
         (folder / name).write_text(text, encoding="utf-8")
-    made = tool["Build"](tmp_path, [OUTDATED], {key: {} for key in before})
-    return Conventions({"format": 1, "source": "made up", "commit": "", "date": "", **made.data}), sorted(made.open)
+    made = tool["Build"](tmp_path, "", [OUTDATED], {key: {} for key in before})
+    return Conventions({"format": 1, "source": "made up", "commit": "", "date": "2027-01-01", **made.data}), sorted(made.open)
 
 
 def test_a_version_is_built_and_checked_against(tmp_path):
@@ -184,7 +185,7 @@ def test_a_version_is_built_and_checked_against(tmp_path):
     bad = {**good, "gen_ai.system": "x", "gen_ai.usage.old_tokens": 3, "gen_ai.input.messages": [{}], "server.address": "a"}
     del bad["gen_ai.request.model"]
     assert {f.message for f in lint([make_span("x", bad)], version).findings if f.level != "info"} == {
-        "gen_ai.system is deprecated; use gen_ai.provider.name", "gen_ai.usage.old_tokens is deprecated; use gen_ai.usage.tokens",
+        "gen_ai.system is deprecated", "gen_ai.usage.old_tokens is deprecated",
         "gen_ai.input.messages does not follow its JSON schema: [0].role is missing", "server.port is required when server.address is set",
         "gen_ai.request.model is required on gen_ai.client.inference spans", "span name should be 'chat'"}
 
@@ -216,3 +217,13 @@ def test_lost_attributes_and_unchecked_schemas_are_open_points(tmp_path):
     assert built(tmp_path, schema=schema, before=["gen_ai.request.model", "gen_ai.lost"])[1] == [
         "gen_ai.lost is gone, and nothing says what replaces it",
         "the JSON schema of gen_ai.input.messages uses 'maxItems', which the library does not check"]
+
+
+def test_only_a_version_after_the_one_in_the_package_can_lose_an_attribute(tmp_path, monkeypatch):
+    """One before it, as --earlier reads them for the package, does not have what came later."""
+    built(tmp_path)
+    build = runpy.run_path(str(ROOT / "tools" / "build_conventions.py"))["build"]
+    monkeypatch.setitem(build.__globals__, "earlier_names", lambda folder: [OUTDATED])
+    monkeypatch.setitem(build.__globals__, "BEFORE", ("v0.0.9",))
+    assert "mcp.method.name is gone, and nothing says what replaces it" in build(tmp_path, "", "", "v0.3.0")[1]
+    assert build(tmp_path, "", "", "v0.0.9")[1] == []

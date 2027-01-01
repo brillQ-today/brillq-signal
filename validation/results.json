@@ -43,150 +43,228 @@
     "different spans": 5147,
     "problems of the checker": {
      "all": {
-      "found": 404,
-      "of": 412
+      "found": 398,
+      "of": 412,
+      "kinds found": 88,
+      "kinds": 96
      },
      "by kind": {
       "content": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 3,
+       "kinds": 3
       },
       "missing attribute": {
-       "found": 189,
-       "of": 194
+       "found": 183,
+       "of": 194,
+       "kinds found": 5,
+       "kinds": 12
       },
       "name of an attribute": {
        "found": 138,
-       "of": 138
+       "of": 138,
+       "kinds found": 69,
+       "kinds": 69
       },
       "name of the span": {
        "found": 19,
-       "of": 22
+       "of": 22,
+       "kinds found": 0,
+       "kinds": 1
       },
       "status of the span": {
        "found": 7,
-       "of": 7
+       "of": 7,
+       "kinds found": 1,
+       "kinds": 1
       },
       "type": {
        "found": 7,
-       "of": 7
+       "of": 7,
+       "kinds found": 6,
+       "kinds": 6
       },
       "value": {
        "found": 34,
-       "of": 34
+       "of": 34,
+       "kinds found": 4,
+       "kinds": 4
       }
      },
      "by package": {
       "logfire-anthropic": {
        "found": 14,
-       "of": 14
+       "of": 14,
+       "kinds found": 13,
+       "kinds": 13
       },
       "logfire-claude_agent_sdk": {
        "found": 13,
-       "of": 13
+       "of": 13,
+       "kinds found": 12,
+       "kinds": 12
       },
       "logfire-google_genai": {
        "found": 15,
-       "of": 15
+       "of": 15,
+       "kinds found": 9,
+       "kinds": 9
       },
       "logfire-langchain": {
        "found": 19,
-       "of": 19
+       "of": 19,
+       "kinds found": 12,
+       "kinds": 12
       },
       "logfire-litellm": {
        "found": 15,
-       "of": 15
+       "of": 15,
+       "kinds found": 13,
+       "kinds": 13
       },
       "logfire-mcp_v2": {
        "found": 1,
-       "of": 1
+       "of": 1,
+       "kinds found": 1,
+       "kinds": 1
       },
       "openllmetry-agno": {
        "found": 1,
-       "of": 1
+       "of": 1,
+       "kinds found": 1,
+       "kinds": 1
       },
       "openllmetry-alephalpha": {
        "found": 5,
-       "of": 5
+       "of": 5,
+       "kinds found": 5,
+       "kinds": 5
       },
       "openllmetry-anthropic": {
        "found": 19,
-       "of": 19
+       "of": 19,
+       "kinds found": 12,
+       "kinds": 12
       },
       "openllmetry-bedrock": {
        "found": 24,
-       "of": 24
+       "of": 24,
+       "kinds found": 15,
+       "kinds": 15
       },
       "openllmetry-crewai": {
        "found": 14,
-       "of": 14
+       "of": 14,
+       "kinds found": 12,
+       "kinds": 12
       },
       "openllmetry-google-generativeai": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 10,
+       "kinds": 10
       },
       "openllmetry-haystack": {
        "found": 4,
-       "of": 4
+       "of": 4,
+       "kinds found": 4,
+       "kinds": 4
       },
       "openllmetry-litellm": {
-       "found": 11,
-       "of": 11
+       "found": 10,
+       "of": 11,
+       "kinds found": 7,
+       "kinds": 8
       },
       "openllmetry-llamaindex": {
        "found": 14,
-       "of": 14
+       "of": 14,
+       "kinds found": 14,
+       "kinds": 14
       },
       "openllmetry-openai-agents": {
        "found": 26,
-       "of": 31
+       "of": 31,
+       "kinds found": 11,
+       "kinds": 16
       },
       "openllmetry-replicate": {
        "found": 3,
-       "of": 3
+       "of": 3,
+       "kinds found": 3,
+       "kinds": 3
       },
       "openllmetry-voyageai": {
-       "found": 28,
-       "of": 28
+       "found": 27,
+       "of": 28,
+       "kinds found": 24,
+       "kinds": 25
       },
       "otel-genai-anthropic": {
        "found": 9,
-       "of": 9
+       "of": 9,
+       "kinds found": 9,
+       "kinds": 9
       },
       "otel-genai-bedrock": {
-       "found": 17,
-       "of": 18
+       "found": 15,
+       "of": 18,
+       "kinds found": 9,
+       "kinds": 12
       },
       "otel-genai-llama-index": {
        "found": 11,
-       "of": 13
+       "of": 13,
+       "kinds found": 9,
+       "kinds": 10
       },
       "otel-genai-ollama": {
-       "found": 11,
-       "of": 11
+       "found": 10,
+       "of": 11,
+       "kinds found": 8,
+       "kinds": 9
       },
       "otel-genai-openai": {
-       "found": 23,
-       "of": 23
+       "found": 22,
+       "of": 23,
+       "kinds found": 12,
+       "kinds": 13
       },
       "otel-genai-portkey": {
        "found": 9,
-       "of": 9
+       "of": 9,
+       "kinds found": 9,
+       "kinds": 9
       },
       "otel-genai-qwen-agent": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 8,
+       "kinds": 8
       },
       "otel-genai-qwenpaw": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 8,
+       "kinds": 8
       },
       "pydantic-ai": {
        "found": 72,
-       "of": 72
+       "of": 72,
+       "kinds found": 42,
+       "kinds": 42
       }
      },
      "not found": [
+      {
+       "package": "openllmetry-litellm",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 3,
+       "the documents bear it out": "open"
+      },
       {
        "package": "openllmetry-openai-agents",
        "operation": "realtime",
@@ -228,12 +306,36 @@
        "the documents bear it out": "no"
       },
       {
+       "package": "openllmetry-voyageai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 4,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-bedrock",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 13,
+       "the documents bear it out": "open"
+      },
+      {
        "package": "otel-genai-bedrock",
        "operation": "invoke_workflow",
        "kind": "name of the span",
        "attribute": "",
        "spans": 2,
        "the documents bear it out": "no"
+      },
+      {
+       "package": "otel-genai-bedrock",
+       "operation": "retrieval",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.retrieval.top_k",
+       "spans": 4,
+       "the documents bear it out": "open"
       },
       {
        "package": "otel-genai-llama-index",
@@ -250,16 +352,39 @@
        "attribute": "",
        "spans": 1,
        "the documents bear it out": "no"
+      },
+      {
+       "package": "otel-genai-ollama",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 12,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-openai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 37,
+       "the documents bear it out": "open"
       }
      ]
     },
     "problems of brillQ Signal": {
      "all": {
-      "by the checker": 282,
-      "by the documents only": 99,
-      "open": 9,
+      "by the checker": 267,
+      "by the documents only": 105,
+      "open": 11,
       "against the documents": 0,
-      "of": 390
+      "of": 383,
+      "kinds": {
+       "by the checker": 30,
+       "by the documents only": 13,
+       "open": 3,
+       "against the documents": 0,
+       "of": 46
+      }
      },
      "by kind": {
       "content": {
@@ -267,59 +392,350 @@
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 10
+       "of": 10,
+       "kinds": {
+        "by the checker": 3,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 3
+       }
       },
       "kind of the span": {
        "by the checker": 0,
        "by the documents only": 6,
-       "open": 0,
+       "open": 1,
        "against the documents": 0,
-       "of": 6
+       "of": 7,
+       "kinds": {
+        "by the checker": 0,
+        "by the documents only": 0,
+        "open": 1,
+        "against the documents": 0,
+        "of": 1
+       }
+      },
+      "meaning": {
+       "by the checker": 0,
+       "by the documents only": 6,
+       "open": 1,
+       "against the documents": 0,
+       "of": 7,
+       "kinds": {
+        "by the checker": 0,
+        "by the documents only": 5,
+        "open": 1,
+        "against the documents": 0,
+        "of": 6
+       }
       },
       "missing attribute": {
-       "by the checker": 186,
+       "by the checker": 180,
        "by the documents only": 86,
        "open": 9,
        "against the documents": 0,
-       "of": 281
+       "of": 275,
+       "kinds": {
+        "by the checker": 10,
+        "by the documents only": 8,
+        "open": 1,
+        "against the documents": 0,
+        "of": 19
+       }
       },
       "name of an attribute": {
        "by the checker": 43,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 43
+       "of": 43,
+       "kinds": {
+        "by the checker": 8,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 8
+       }
       },
       "name of the span": {
        "by the checker": 19,
        "by the documents only": 7,
        "open": 0,
        "against the documents": 0,
-       "of": 26
+       "of": 26,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       },
       "status of the span": {
        "by the checker": 7,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 7
+       "of": 7,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       },
       "type": {
        "by the checker": 7,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 7
+       "of": 7,
+       "kinds": {
+        "by the checker": 6,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 6
+       }
       },
       "value": {
-       "by the checker": 10,
+       "by the checker": 1,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 10
+       "of": 1,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       }
      },
+     "by the documents only": [
+      {
+       "kind": "kind of the span",
+       "attribute": "",
+       "problems": 6,
+       "operations": [
+        "chat",
+        "embeddings",
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.cache_read.input_tokens",
+       "problems": 1,
+       "operations": [
+        "fetch_response"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.cache_write.input_tokens",
+       "problems": 1,
+       "operations": [
+        "fetch_response"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.input_tokens",
+       "problems": 2,
+       "operations": [
+        "chat",
+        "fetch_response"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.output_tokens",
+       "problems": 1,
+       "operations": [
+        "fetch_response"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.reasoning.output_tokens",
+       "problems": 1,
+       "operations": [
+        "fetch_response"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.embeddings.dimension.count",
+       "problems": 1,
+       "operations": [
+        "embeddings"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.operation.name",
+       "problems": 13,
+       "operations": [
+        "none",
+        "tools/call"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.model",
+       "problems": 2,
+       "operations": [
+        "chat",
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.stream",
+       "problems": 1,
+       "operations": [
+        "chat"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.response.finish_reasons",
+       "problems": 7,
+       "operations": [
+        "invoke_agent"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.response.time_to_first_chunk",
+       "problems": 5,
+       "operations": [
+        "chat"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.tool.name",
+       "problems": 3,
+       "operations": [
+        "execute_tool",
+        "tools/call"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.usage.input_tokens",
+       "problems": 7,
+       "operations": [
+        "embeddings",
+        "invoke_agent"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.usage.output_tokens",
+       "problems": 6,
+       "operations": [
+        "invoke_agent"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "mcp.protocol.version",
+       "problems": 9,
+       "operations": [
+        "execute_tool",
+        "initialize",
+        "server/discover",
+        "tools/call",
+        "tools/list"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "network.transport",
+       "problems": 9,
+       "operations": [
+        "execute_tool",
+        "initialize",
+        "server/discover",
+        "tools/call",
+        "tools/list"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "openai.api.type",
+       "problems": 12,
+       "operations": [
+        "chat",
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "server.address",
+       "problems": 1,
+       "operations": [
+        "embeddings"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "server.port",
+       "problems": 10,
+       "operations": [
+        "chat",
+        "embeddings",
+        "fetch_response",
+        "invoke_agent",
+        "text_completion"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "name of the span",
+       "attribute": "",
+       "problems": 7,
+       "operations": [
+        "initialize",
+        "server/discover",
+        "tools/call",
+        "tools/list"
+       ],
+       "the checker reports it elsewhere": true
+      }
+     ],
      "not decided": [
+      {
+       "package": "logfire-google_genai",
+       "operation": "chat",
+       "kind": "kind of the span",
+       "attribute": "",
+       "spans": 1
+      },
       {
        "package": "logfire-google_genai",
        "operation": "chat",
@@ -347,6 +763,13 @@
        "kind": "missing attribute",
        "attribute": "gen_ai.request.model",
        "spans": 2
+      },
+      {
+       "package": "openllmetry-bedrock",
+       "operation": "text_completion",
+       "kind": "meaning",
+       "attribute": "gen_ai.request.top_p",
+       "spans": 3
       },
       {
        "package": "openllmetry-voyageai",
@@ -387,8 +810,8 @@
     },
     "complete spans": {
      "spans": 4114,
-     "complete": 324,
-     "complete and wrong": 45
+     "complete": 329,
+     "complete and wrong": 46
     }
    },
    "published": {
@@ -423,138 +846,226 @@
     "different spans": 3390,
     "problems of the checker": {
      "all": {
-      "found": 438,
-      "of": 443
+      "found": 431,
+      "of": 443,
+      "kinds found": 106,
+      "kinds": 110
      },
      "by kind": {
       "content": {
        "found": 6,
-       "of": 6
+       "of": 6,
+       "kinds found": 3,
+       "kinds": 3
       },
       "missing attribute": {
-       "found": 164,
-       "of": 165
+       "found": 157,
+       "of": 165,
+       "kinds found": 8,
+       "kinds": 11
       },
       "name of an attribute": {
        "found": 210,
-       "of": 210
+       "of": 210,
+       "kinds found": 88,
+       "kinds": 88
       },
       "name of the span": {
        "found": 17,
-       "of": 21
+       "of": 21,
+       "kinds found": 0,
+       "kinds": 1
       },
       "type": {
        "found": 5,
-       "of": 5
+       "of": 5,
+       "kinds found": 2,
+       "kinds": 2
       },
       "value": {
        "found": 36,
-       "of": 36
+       "of": 36,
+       "kinds found": 5,
+       "kinds": 5
       }
      },
      "by package": {
       "logfire-anthropic_bedrock": {
        "found": 5,
-       "of": 5
+       "of": 5,
+       "kinds found": 5,
+       "kinds": 5
       },
       "logfire-llm_request_errors": {
        "found": 7,
-       "of": 7
+       "of": 7,
+       "kinds found": 7,
+       "kinds": 7
       },
       "logfire-openai": {
-       "found": 31,
-       "of": 31
+       "found": 30,
+       "of": 31,
+       "kinds found": 14,
+       "kinds": 15
       },
       "logfire-openai_agents": {
        "found": 11,
-       "of": 11
+       "of": 11,
+       "kinds found": 10,
+       "kinds": 10
       },
       "logfire-openai_stream_errors": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 8,
+       "kinds": 8
       },
       "openllmetry-cohere": {
        "found": 30,
-       "of": 30
+       "of": 30,
+       "kinds found": 30,
+       "kinds": 30
       },
       "openllmetry-groq": {
        "found": 9,
-       "of": 9
+       "of": 9,
+       "kinds found": 8,
+       "kinds": 8
       },
       "openllmetry-langchain": {
        "found": 47,
-       "of": 47
+       "of": 47,
+       "kinds found": 26,
+       "kinds": 26
       },
       "openllmetry-mcp": {
        "found": 2,
-       "of": 2
+       "of": 2,
+       "kinds found": 2,
+       "kinds": 2
       },
       "openllmetry-mistralai": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 8,
+       "kinds": 8
       },
       "openllmetry-ollama": {
        "found": 9,
-       "of": 9
+       "of": 9,
+       "kinds found": 9,
+       "kinds": 9
       },
       "openllmetry-openai": {
-       "found": 48,
-       "of": 48
+       "found": 47,
+       "of": 48,
+       "kinds found": 23,
+       "kinds": 24
       },
       "openllmetry-pinecone": {
-       "found": 12,
-       "of": 12
+       "found": 11,
+       "of": 12,
+       "kinds found": 6,
+       "kinds": 7
       },
       "openllmetry-sagemaker": {
        "found": 1,
-       "of": 1
+       "of": 1,
+       "kinds found": 1,
+       "kinds": 1
       },
       "openllmetry-together": {
        "found": 16,
-       "of": 16
+       "of": 16,
+       "kinds found": 10,
+       "kinds": 10
       },
       "openllmetry-traceloop-sdk": {
        "found": 39,
-       "of": 40
+       "of": 40,
+       "kinds found": 32,
+       "kinds": 33
       },
       "openllmetry-writer": {
        "found": 37,
-       "of": 37
+       "of": 37,
+       "kinds found": 37,
+       "kinds": 37
       },
       "otel-genai-agno": {
-       "found": 17,
-       "of": 18
+       "found": 16,
+       "of": 18,
+       "kinds found": 9,
+       "kinds": 11
       },
       "otel-genai-claude-agent-sdk": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 8,
+       "kinds": 8
       },
       "otel-genai-crewai": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 8,
+       "kinds": 8
       },
       "otel-genai-dspy": {
-       "found": 15,
-       "of": 15
+       "found": 14,
+       "of": 15,
+       "kinds found": 9,
+       "kinds": 10
       },
       "otel-genai-langchain": {
-       "found": 21,
-       "of": 22
+       "found": 20,
+       "of": 22,
+       "kinds found": 11,
+       "kinds": 13
       },
       "otel-genai-openai-agents": {
        "found": 9,
-       "of": 11
+       "of": 11,
+       "kinds found": 8,
+       "kinds": 9
       },
       "otel-genai-smolagents": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 8,
+       "kinds": 8
       },
       "otel-google-genai": {
-       "found": 32,
-       "of": 32
+       "found": 31,
+       "of": 32,
+       "kinds found": 12,
+       "kinds": 13
       }
      },
      "not found": [
+      {
+       "package": "logfire-openai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 4,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "openllmetry-openai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 19,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "openllmetry-pinecone",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 1,
+       "the documents bear it out": "open"
+      },
       {
        "package": "openllmetry-traceloop-sdk",
        "operation": "none",
@@ -565,11 +1076,27 @@
       },
       {
        "package": "otel-genai-agno",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 2,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-agno",
        "operation": "invoke_workflow",
        "kind": "name of the span",
        "attribute": "",
        "spans": 71,
        "the documents bear it out": "no"
+      },
+      {
+       "package": "otel-genai-dspy",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 23,
+       "the documents bear it out": "open"
       },
       {
        "package": "otel-genai-langchain",
@@ -578,6 +1105,14 @@
        "attribute": "",
        "spans": 179,
        "the documents bear it out": "no"
+      },
+      {
+       "package": "otel-genai-langchain",
+       "operation": "retrieval",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.retrieval.top_k",
+       "spans": 154,
+       "the documents bear it out": "open"
       },
       {
        "package": "otel-genai-openai-agents",
@@ -594,16 +1129,31 @@
        "attribute": "",
        "spans": 9,
        "the documents bear it out": "no"
+      },
+      {
+       "package": "otel-google-genai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 9,
+       "the documents bear it out": "open"
       }
      ]
     },
     "problems of brillQ Signal": {
      "all": {
-      "by the checker": 235,
-      "by the documents only": 72,
-      "open": 4,
+      "by the checker": 227,
+      "by the documents only": 75,
+      "open": 6,
       "against the documents": 0,
-      "of": 311
+      "of": 308,
+      "kinds": {
+       "by the checker": 26,
+       "by the documents only": 8,
+       "open": 2,
+       "against the documents": 0,
+       "of": 36
+      }
      },
      "by kind": {
       "content": {
@@ -611,51 +1161,242 @@
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 6
+       "of": 6,
+       "kinds": {
+        "by the checker": 3,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 3
+       }
       },
       "kind of the span": {
        "by the checker": 0,
        "by the documents only": 5,
        "open": 0,
        "against the documents": 0,
-       "of": 5
+       "of": 5,
+       "kinds": {
+        "by the checker": 0,
+        "by the documents only": 1,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
+      },
+      "meaning": {
+       "by the checker": 0,
+       "by the documents only": 3,
+       "open": 2,
+       "against the documents": 0,
+       "of": 5,
+       "kinds": {
+        "by the checker": 0,
+        "by the documents only": 3,
+        "open": 1,
+        "against the documents": 0,
+        "of": 4
+       }
       },
       "missing attribute": {
-       "by the checker": 164,
+       "by the checker": 157,
        "by the documents only": 67,
        "open": 4,
        "against the documents": 0,
-       "of": 235
+       "of": 228,
+       "kinds": {
+        "by the checker": 9,
+        "by the documents only": 4,
+        "open": 1,
+        "against the documents": 0,
+        "of": 14
+       }
       },
       "name of an attribute": {
        "by the checker": 37,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 37
+       "of": 37,
+       "kinds": {
+        "by the checker": 10,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 10
+       }
       },
       "name of the span": {
        "by the checker": 17,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 17
+       "of": 17,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       },
       "type": {
        "by the checker": 5,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 5
+       "of": 5,
+       "kinds": {
+        "by the checker": 2,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 2
+       }
       },
       "value": {
-       "by the checker": 6,
+       "by the checker": 5,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 6
+       "of": 5,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       }
      },
+     "by the documents only": [
+      {
+       "kind": "kind of the span",
+       "attribute": "",
+       "problems": 5,
+       "operations": [
+        "chat",
+        "create_agent",
+        "text_completion"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.input_tokens",
+       "problems": 1,
+       "operations": [
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.output_tokens",
+       "problems": 1,
+       "operations": [
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.text.input_tokens",
+       "problems": 1,
+       "operations": [
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.operation.name",
+       "problems": 10,
+       "operations": [
+        "none"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.model",
+       "problems": 1,
+       "operations": [
+        "chat"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.response.finish_reasons",
+       "problems": 9,
+       "operations": [
+        "invoke_agent"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.response.time_to_first_chunk",
+       "problems": 3,
+       "operations": [
+        "chat",
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.usage.input_tokens",
+       "problems": 9,
+       "operations": [
+        "invoke_agent"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.usage.output_tokens",
+       "problems": 9,
+       "operations": [
+        "invoke_agent"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "openai.api.type",
+       "problems": 16,
+       "operations": [
+        "chat",
+        "text_completion"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "server.address",
+       "problems": 1,
+       "operations": [
+        "create_agent"
+       ],
+       "the checker reports it elsewhere": true
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "server.port",
+       "problems": 9,
+       "operations": [
+        "chat",
+        "embeddings",
+        "fetch_response",
+        "generate_content",
+        "invoke_agent",
+        "text_completion"
+       ],
+       "the checker reports it elsewhere": false
+      }
+     ],
      "not decided": [
       {
        "package": "openllmetry-langchain",
@@ -684,6 +1425,20 @@
        "kind": "missing attribute",
        "attribute": "gen_ai.request.model",
        "spans": 12
+      },
+      {
+       "package": "otel-google-genai",
+       "operation": "chat",
+       "kind": "meaning",
+       "attribute": "gen_ai.request.top_p",
+       "spans": 4
+      },
+      {
+       "package": "otel-google-genai",
+       "operation": "generate_content",
+       "kind": "meaning",
+       "attribute": "gen_ai.request.top_p",
+       "spans": 1
       }
      ]
     },
@@ -739,151 +1494,223 @@
     "different spans": 5147,
     "problems of the checker": {
      "all": {
-      "found": 434,
-      "of": 445
+      "found": 427,
+      "of": 445,
+      "kinds found": 95,
+      "kinds": 98
      },
      "by kind": {
       "content": {
        "found": 7,
-       "of": 7
+       "of": 7,
+       "kinds found": 3,
+       "kinds": 3
       },
       "kind of the span": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 1,
+       "kinds": 1
       },
       "missing attribute": {
-       "found": 226,
-       "of": 226
+       "found": 219,
+       "of": 226,
+       "kinds found": 12,
+       "kinds": 14
       },
       "name of an attribute": {
        "found": 126,
-       "of": 126
+       "of": 126,
+       "kinds found": 67,
+       "kinds": 67
       },
       "name of the span": {
        "found": 19,
-       "of": 19
+       "of": 19,
+       "kinds found": 1,
+       "kinds": 1
       },
       "status of the span": {
        "found": 7,
-       "of": 7
+       "of": 7,
+       "kinds found": 1,
+       "kinds": 1
       },
       "type": {
        "found": 7,
-       "of": 7
+       "of": 7,
+       "kinds found": 6,
+       "kinds": 6
       },
       "value": {
        "found": 34,
-       "of": 45
+       "of": 45,
+       "kinds found": 4,
+       "kinds": 5
       }
      },
      "by package": {
       "logfire-anthropic": {
        "found": 15,
-       "of": 15
+       "of": 15,
+       "kinds found": 14,
+       "kinds": 14
       },
       "logfire-claude_agent_sdk": {
        "found": 15,
-       "of": 15
+       "of": 15,
+       "kinds found": 13,
+       "kinds": 13
       },
       "logfire-google_genai": {
        "found": 19,
-       "of": 19
+       "of": 19,
+       "kinds found": 12,
+       "kinds": 12
       },
       "logfire-langchain": {
        "found": 20,
-       "of": 20
+       "of": 20,
+       "kinds found": 13,
+       "kinds": 13
       },
       "logfire-litellm": {
        "found": 17,
-       "of": 19
+       "of": 19,
+       "kinds found": 15,
+       "kinds": 16
       },
       "logfire-mcp_v2": {
        "found": 1,
-       "of": 1
+       "of": 1,
+       "kinds found": 1,
+       "kinds": 1
       },
       "openllmetry-agno": {
        "found": 1,
-       "of": 2
+       "of": 2,
+       "kinds found": 1,
+       "kinds": 2
       },
       "openllmetry-alephalpha": {
        "found": 5,
-       "of": 6
+       "of": 6,
+       "kinds found": 5,
+       "kinds": 6
       },
       "openllmetry-anthropic": {
        "found": 19,
-       "of": 19
+       "of": 19,
+       "kinds found": 12,
+       "kinds": 12
       },
       "openllmetry-bedrock": {
        "found": 24,
-       "of": 24
+       "of": 24,
+       "kinds found": 15,
+       "kinds": 15
       },
       "openllmetry-crewai": {
        "found": 18,
-       "of": 18
+       "of": 18,
+       "kinds found": 13,
+       "kinds": 13
       },
       "openllmetry-google-generativeai": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 10,
+       "kinds": 10
       },
       "openllmetry-haystack": {
        "found": 4,
-       "of": 5
+       "of": 5,
+       "kinds found": 4,
+       "kinds": 5
       },
       "openllmetry-litellm": {
-       "found": 12,
-       "of": 12
+       "found": 11,
+       "of": 12,
+       "kinds found": 8,
+       "kinds": 9
       },
       "openllmetry-llamaindex": {
        "found": 17,
-       "of": 17
+       "of": 17,
+       "kinds found": 17,
+       "kinds": 17
       },
       "openllmetry-openai-agents": {
        "found": 29,
-       "of": 29
+       "of": 29,
+       "kinds found": 17,
+       "kinds": 17
       },
       "openllmetry-replicate": {
        "found": 3,
-       "of": 4
+       "of": 4,
+       "kinds found": 3,
+       "kinds": 4
       },
       "openllmetry-voyageai": {
-       "found": 28,
-       "of": 30
+       "found": 27,
+       "of": 30,
+       "kinds found": 24,
+       "kinds": 26
       },
       "otel-genai-anthropic": {
        "found": 7,
-       "of": 7
+       "of": 7,
+       "kinds found": 7,
+       "kinds": 7
       },
       "otel-genai-bedrock": {
-       "found": 16,
-       "of": 16
+       "found": 14,
+       "of": 16,
+       "kinds found": 8,
+       "kinds": 10
       },
       "otel-genai-llama-index": {
        "found": 12,
-       "of": 12
+       "of": 12,
+       "kinds found": 8,
+       "kinds": 8
       },
       "otel-genai-ollama": {
-       "found": 11,
-       "of": 11
+       "found": 10,
+       "of": 11,
+       "kinds found": 8,
+       "kinds": 9
       },
       "otel-genai-openai": {
-       "found": 23,
-       "of": 23
+       "found": 22,
+       "of": 23,
+       "kinds found": 11,
+       "kinds": 12
       },
       "otel-genai-portkey": {
        "found": 9,
-       "of": 9
+       "of": 9,
+       "kinds found": 9,
+       "kinds": 9
       },
       "otel-genai-qwen-agent": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 7,
+       "kinds": 7
       },
       "otel-genai-qwenpaw": {
        "found": 11,
-       "of": 11
+       "of": 11,
+       "kinds found": 8,
+       "kinds": 8
       },
       "pydantic-ai": {
-       "found": 78,
-       "of": 81
+       "found": 77,
+       "of": 81,
+       "kinds found": 45,
+       "kinds": 47
       }
      },
      "not found": [
@@ -928,11 +1755,27 @@
        "the documents bear it out": "open"
       },
       {
+       "package": "openllmetry-litellm",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 3,
+       "the documents bear it out": "open"
+      },
+      {
        "package": "openllmetry-replicate",
        "operation": "none",
        "kind": "value",
        "attribute": "gen_ai.system",
        "spans": 21,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "openllmetry-voyageai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 4,
        "the documents bear it out": "open"
       },
       {
@@ -949,6 +1792,38 @@
        "kind": "value",
        "attribute": "gen_ai.system",
        "spans": 2,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-bedrock",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 13,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-bedrock",
+       "operation": "retrieval",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.retrieval.top_k",
+       "spans": 4,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-ollama",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 12,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-openai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 37,
        "the documents bear it out": "open"
       },
       {
@@ -969,6 +1844,14 @@
       },
       {
        "package": "pydantic-ai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 19,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "pydantic-ai",
        "operation": "none",
        "kind": "value",
        "attribute": "gen_ai.system",
@@ -979,11 +1862,18 @@
     },
     "problems of brillQ Signal": {
      "all": {
-      "by the checker": 319,
-      "by the documents only": 61,
-      "open": 9,
+      "by the checker": 303,
+      "by the documents only": 63,
+      "open": 10,
       "against the documents": 0,
-      "of": 389
+      "of": 376,
+      "kinds": {
+       "by the checker": 32,
+       "by the documents only": 9,
+       "open": 1,
+       "against the documents": 0,
+       "of": 42
+      }
      },
      "by kind": {
       "content": {
@@ -991,58 +1881,237 @@
        "by the documents only": 5,
        "open": 0,
        "against the documents": 0,
-       "of": 12
+       "of": 12,
+       "kinds": {
+        "by the checker": 3,
+        "by the documents only": 1,
+        "open": 0,
+        "against the documents": 0,
+        "of": 4
+       }
       },
       "kind of the span": {
        "by the checker": 8,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 8
+       "of": 8,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
+      },
+      "meaning": {
+       "by the checker": 0,
+       "by the documents only": 1,
+       "open": 1,
+       "against the documents": 0,
+       "of": 2,
+       "kinds": {
+        "by the checker": 0,
+        "by the documents only": 1,
+        "open": 1,
+        "against the documents": 0,
+        "of": 2
+       }
       },
       "missing attribute": {
-       "by the checker": 225,
-       "by the documents only": 49,
+       "by the checker": 218,
+       "by the documents only": 50,
        "open": 9,
        "against the documents": 0,
-       "of": 283
+       "of": 277,
+       "kinds": {
+        "by the checker": 12,
+        "by the documents only": 7,
+        "open": 0,
+        "against the documents": 0,
+        "of": 19
+       }
       },
       "name of an attribute": {
        "by the checker": 36,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 36
+       "of": 36,
+       "kinds": {
+        "by the checker": 7,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 7
+       }
       },
       "name of the span": {
        "by the checker": 19,
        "by the documents only": 7,
        "open": 0,
        "against the documents": 0,
-       "of": 26
+       "of": 26,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       },
       "status of the span": {
        "by the checker": 7,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 7
+       "of": 7,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       },
       "type": {
        "by the checker": 7,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 7
+       "of": 7,
+       "kinds": {
+        "by the checker": 6,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 6
+       }
       },
       "value": {
-       "by the checker": 10,
+       "by the checker": 1,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 10
+       "of": 1,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       }
      },
+     "by the documents only": [
+      {
+       "kind": "content",
+       "attribute": "gen_ai.tool.call.result",
+       "problems": 5,
+       "operations": [
+        "execute_tool"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.input_tokens",
+       "problems": 1,
+       "operations": [
+        "chat"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.operation.name",
+       "problems": 13,
+       "operations": [
+        "none",
+        "tools/call"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.stream",
+       "problems": 1,
+       "operations": [
+        "chat"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.response.time_to_first_chunk",
+       "problems": 5,
+       "operations": [
+        "chat"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.tool.name",
+       "problems": 3,
+       "operations": [
+        "execute_tool",
+        "tools/call"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "mcp.protocol.version",
+       "problems": 9,
+       "operations": [
+        "execute_tool",
+        "initialize",
+        "server/discover",
+        "tools/call",
+        "tools/list"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "network.transport",
+       "problems": 9,
+       "operations": [
+        "execute_tool",
+        "initialize",
+        "server/discover",
+        "tools/call",
+        "tools/list"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "server.port",
+       "problems": 10,
+       "operations": [
+        "chat",
+        "embeddings",
+        "fetch_response",
+        "invoke_agent",
+        "text_completion"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "name of the span",
+       "attribute": "",
+       "problems": 7,
+       "operations": [
+        "initialize",
+        "server/discover",
+        "tools/call",
+        "tools/list"
+       ],
+       "the checker reports it elsewhere": true
+      }
+     ],
      "not decided": [
       {
        "package": "logfire-google_genai",
@@ -1071,6 +2140,13 @@
        "kind": "missing attribute",
        "attribute": "gen_ai.request.model",
        "spans": 2
+      },
+      {
+       "package": "openllmetry-bedrock",
+       "operation": "text_completion",
+       "kind": "meaning",
+       "attribute": "gen_ai.request.top_p",
+       "spans": 3
       },
       {
        "package": "openllmetry-voyageai",
@@ -1111,8 +2187,8 @@
     },
     "complete spans": {
      "spans": 4114,
-     "complete": 324,
-     "complete and wrong": 124
+     "complete": 329,
+     "complete and wrong": 125
     }
    },
    "published": {
@@ -1147,142 +2223,216 @@
     "different spans": 3390,
     "problems of the checker": {
      "all": {
-      "found": 474,
-      "of": 482
+      "found": 467,
+      "of": 482,
+      "kinds found": 108,
+      "kinds": 115
      },
      "by kind": {
       "content": {
        "found": 3,
-       "of": 3
+       "of": 3,
+       "kinds found": 3,
+       "kinds": 3
       },
       "kind of the span": {
        "found": 5,
-       "of": 5
+       "of": 5,
+       "kinds found": 1,
+       "kinds": 1
       },
       "missing attribute": {
-       "found": 211,
-       "of": 212
+       "found": 204,
+       "of": 212,
+       "kinds found": 10,
+       "kinds": 13
       },
       "name of an attribute": {
        "found": 198,
-       "of": 198
+       "of": 198,
+       "kinds found": 87,
+       "kinds": 87
       },
       "name of the span": {
        "found": 17,
-       "of": 17
+       "of": 17,
+       "kinds found": 1,
+       "kinds": 1
       },
       "type": {
        "found": 5,
-       "of": 7
+       "of": 7,
+       "kinds found": 2,
+       "kinds": 4
       },
       "value": {
        "found": 35,
-       "of": 40
+       "of": 40,
+       "kinds found": 4,
+       "kinds": 6
       }
      },
      "by package": {
       "logfire-anthropic_bedrock": {
        "found": 5,
-       "of": 5
+       "of": 5,
+       "kinds found": 5,
+       "kinds": 5
       },
       "logfire-llm_request_errors": {
        "found": 8,
-       "of": 8
+       "of": 8,
+       "kinds found": 8,
+       "kinds": 8
       },
       "logfire-openai": {
-       "found": 33,
-       "of": 33
+       "found": 32,
+       "of": 33,
+       "kinds found": 15,
+       "kinds": 16
       },
       "logfire-openai_agents": {
        "found": 13,
-       "of": 13
+       "of": 13,
+       "kinds found": 12,
+       "kinds": 12
       },
       "logfire-openai_stream_errors": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 10,
+       "kinds": 10
       },
       "openllmetry-cohere": {
        "found": 30,
-       "of": 33
+       "of": 33,
+       "kinds found": 30,
+       "kinds": 33
       },
       "openllmetry-groq": {
        "found": 9,
-       "of": 9
+       "of": 9,
+       "kinds found": 8,
+       "kinds": 8
       },
       "openllmetry-langchain": {
        "found": 55,
-       "of": 55
+       "of": 55,
+       "kinds found": 29,
+       "kinds": 29
       },
       "openllmetry-mcp": {
        "found": 2,
-       "of": 2
+       "of": 2,
+       "kinds found": 2,
+       "kinds": 2
       },
       "openllmetry-mistralai": {
        "found": 8,
-       "of": 9
+       "of": 9,
+       "kinds found": 8,
+       "kinds": 9
       },
       "openllmetry-ollama": {
        "found": 9,
-       "of": 10
+       "of": 10,
+       "kinds found": 9,
+       "kinds": 10
       },
       "openllmetry-openai": {
-       "found": 52,
-       "of": 53
+       "found": 51,
+       "of": 53,
+       "kinds found": 26,
+       "kinds": 28
       },
       "openllmetry-pinecone": {
-       "found": 13,
-       "of": 13
+       "found": 12,
+       "of": 13,
+       "kinds found": 7,
+       "kinds": 8
       },
       "openllmetry-sagemaker": {
        "found": 1,
-       "of": 1
+       "of": 1,
+       "kinds found": 1,
+       "kinds": 1
       },
       "openllmetry-together": {
        "found": 15,
-       "of": 15
+       "of": 15,
+       "kinds found": 9,
+       "kinds": 9
       },
       "openllmetry-traceloop-sdk": {
        "found": 44,
-       "of": 45
+       "of": 45,
+       "kinds found": 35,
+       "kinds": 36
       },
       "openllmetry-writer": {
        "found": 37,
-       "of": 38
+       "of": 38,
+       "kinds found": 37,
+       "kinds": 38
       },
       "otel-genai-agno": {
-       "found": 19,
-       "of": 19
+       "found": 18,
+       "of": 19,
+       "kinds found": 9,
+       "kinds": 10
       },
       "otel-genai-claude-agent-sdk": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 7,
+       "kinds": 7
       },
       "otel-genai-crewai": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 7,
+       "kinds": 7
       },
       "otel-genai-dspy": {
-       "found": 18,
-       "of": 18
+       "found": 17,
+       "of": 18,
+       "kinds found": 9,
+       "kinds": 10
       },
       "otel-genai-langchain": {
-       "found": 22,
-       "of": 22
+       "found": 21,
+       "of": 22,
+       "kinds found": 9,
+       "kinds": 10
       },
       "otel-genai-openai-agents": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 7,
+       "kinds": 7
       },
       "otel-genai-smolagents": {
        "found": 10,
-       "of": 10
+       "of": 10,
+       "kinds found": 7,
+       "kinds": 7
       },
       "otel-google-genai": {
-       "found": 31,
-       "of": 31
+       "found": 30,
+       "of": 31,
+       "kinds found": 12,
+       "kinds": 13
       }
      },
      "not found": [
+      {
+       "package": "logfire-openai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 4,
+       "the documents bear it out": "open"
+      },
       {
        "package": "openllmetry-cohere",
        "operation": "none",
@@ -1332,6 +2482,22 @@
        "the documents bear it out": "open"
       },
       {
+       "package": "openllmetry-openai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 19,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "openllmetry-pinecone",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 1,
+       "the documents bear it out": "open"
+      },
+      {
        "package": "openllmetry-traceloop-sdk",
        "operation": "none",
        "kind": "missing attribute",
@@ -1346,16 +2512,55 @@
        "attribute": "gen_ai.system",
        "spans": 78,
        "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-agno",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 2,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-dspy",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 23,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-genai-langchain",
+       "operation": "retrieval",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.retrieval.top_k",
+       "spans": 154,
+       "the documents bear it out": "open"
+      },
+      {
+       "package": "otel-google-genai",
+       "operation": "embeddings",
+       "kind": "missing attribute",
+       "attribute": "gen_ai.request.encoding_formats",
+       "spans": 9,
+       "the documents bear it out": "open"
       }
      ]
     },
     "problems of brillQ Signal": {
      "all": {
-      "by the checker": 282,
-      "by the documents only": 27,
-      "open": 4,
+      "by the checker": 274,
+      "by the documents only": 30,
+      "open": 6,
       "against the documents": 0,
-      "of": 313
+      "of": 310,
+      "kinds": {
+       "by the checker": 29,
+       "by the documents only": 7,
+       "open": 1,
+       "against the documents": 0,
+       "of": 37
+      }
      },
      "by kind": {
       "content": {
@@ -1363,51 +2568,185 @@
        "by the documents only": 5,
        "open": 0,
        "against the documents": 0,
-       "of": 8
+       "of": 8,
+       "kinds": {
+        "by the checker": 3,
+        "by the documents only": 1,
+        "open": 0,
+        "against the documents": 0,
+        "of": 4
+       }
       },
       "kind of the span": {
        "by the checker": 5,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 5
+       "of": 5,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
+      },
+      "meaning": {
+       "by the checker": 0,
+       "by the documents only": 3,
+       "open": 2,
+       "against the documents": 0,
+       "of": 5,
+       "kinds": {
+        "by the checker": 0,
+        "by the documents only": 3,
+        "open": 1,
+        "against the documents": 0,
+        "of": 4
+       }
       },
       "missing attribute": {
-       "by the checker": 211,
+       "by the checker": 204,
        "by the documents only": 22,
        "open": 4,
        "against the documents": 0,
-       "of": 237
+       "of": 230,
+       "kinds": {
+        "by the checker": 11,
+        "by the documents only": 3,
+        "open": 0,
+        "against the documents": 0,
+        "of": 14
+       }
       },
       "name of an attribute": {
        "by the checker": 35,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 35
+       "of": 35,
+       "kinds": {
+        "by the checker": 10,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 10
+       }
       },
       "name of the span": {
        "by the checker": 17,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 17
+       "of": 17,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       },
       "type": {
        "by the checker": 5,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 5
+       "of": 5,
+       "kinds": {
+        "by the checker": 2,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 2
+       }
       },
       "value": {
-       "by the checker": 6,
+       "by the checker": 5,
        "by the documents only": 0,
        "open": 0,
        "against the documents": 0,
-       "of": 6
+       "of": 5,
+       "kinds": {
+        "by the checker": 1,
+        "by the documents only": 0,
+        "open": 0,
+        "against the documents": 0,
+        "of": 1
+       }
       }
      },
+     "by the documents only": [
+      {
+       "kind": "content",
+       "attribute": "gen_ai.tool.call.result",
+       "problems": 5,
+       "operations": [
+        "execute_tool"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.input_tokens",
+       "problems": 1,
+       "operations": [
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.output_tokens",
+       "problems": 1,
+       "operations": [
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "meaning",
+       "attribute": "gen_ai.usage.text.input_tokens",
+       "problems": 1,
+       "operations": [
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.operation.name",
+       "problems": 10,
+       "operations": [
+        "none"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "gen_ai.response.time_to_first_chunk",
+       "problems": 3,
+       "operations": [
+        "chat",
+        "generate_content"
+       ],
+       "the checker reports it elsewhere": false
+      },
+      {
+       "kind": "missing attribute",
+       "attribute": "server.port",
+       "problems": 9,
+       "operations": [
+        "chat",
+        "embeddings",
+        "fetch_response",
+        "generate_content",
+        "invoke_agent",
+        "text_completion"
+       ],
+       "the checker reports it elsewhere": false
+      }
+     ],
      "not decided": [
       {
        "package": "openllmetry-langchain",
@@ -1436,6 +2775,20 @@
        "kind": "missing attribute",
        "attribute": "gen_ai.request.model",
        "spans": 12
+      },
+      {
+       "package": "otel-google-genai",
+       "operation": "chat",
+       "kind": "meaning",
+       "attribute": "gen_ai.request.top_p",
+       "spans": 4
+      },
+      {
+       "package": "otel-google-genai",
+       "operation": "generate_content",
+       "kind": "meaning",
+       "attribute": "gen_ai.request.top_p",
+       "spans": 1
       }
      ]
     },
@@ -1445,6 +2798,42 @@
      "complete and wrong": 68
     }
    }
+  }
+ },
+ "format": {
+  "protobuf": "57aab0176bf995aba977546bad7ea427af0853db",
+  "cases": 164,
+  "to take": 60,
+  "decided rightly": {
+   "brillQ Signal": 164,
+   "the official parser for Python": 142
+  },
+  "decided otherwise": {
+   "brillQ Signal": [],
+   "the official parser for Python": [
+    "DoubleFieldFalseValue",
+    "DoubleFieldInfinityExplicitPlus",
+    "DoubleFieldInfinityLeadingWhitespace",
+    "DoubleFieldInfinityShort",
+    "DoubleFieldInfinityShortAllCapital",
+    "DoubleFieldInfinityTrailingWhitespace",
+    "DoubleFieldNanAllCapital",
+    "DoubleFieldNanLeadingWhitespace",
+    "DoubleFieldNanSignedNegative",
+    "DoubleFieldNanSignedPositive",
+    "DoubleFieldNanTrailingWhitespace",
+    "DoubleFieldNegativeInfinityLeadingWhitespace",
+    "DoubleFieldNegativeInfinityShort",
+    "DoubleFieldNegativeInfinityShortAllCapital",
+    "DoubleFieldNegativeInfinityTrailingWhitespace",
+    "DoubleFieldStringValueArabicIndicDigits",
+    "DoubleFieldStringValueFullwidthDigits",
+    "DoubleFieldTrueValue",
+    "EnumFieldFalseValue",
+    "EnumFieldTrueValue",
+    "Int32FieldStringValueArabicIndicDigits",
+    "Int64FieldStringValueFullwidthDigits"
+   ]
   }
  }
 }
