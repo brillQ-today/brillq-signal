@@ -14,7 +14,7 @@ from brillq_signal.cli import main
 
 PROG = "brillq-signal"
 DEBUG = "BRILLQ_DEBUG"
-PHRASES = ['From 58 to 100 out of 100']
+PHRASES = ["Nothing is missing, but an exporter writes every value as text", "36 of 57 values are right", "Complete and correct"]
 ESCAPE = "\x1b["
 
 

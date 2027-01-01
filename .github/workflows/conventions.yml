@@ -1,0 +1,76 @@
+name: Conventions
+
+# Reads the last release of the OpenTelemetry conventions for GenAI and what is being prepared after it, and compares
+# brillQ Signal with OpenTelemetry's own checker by both. The page and the data go to the branch `conventions`. A red run
+# means that somebody has to look: the page says why.
+on:
+  push:
+    branches: [main]
+    paths: ["src/brillq_signal/conventions.json", "tools/**", "validation/newest.py", ".github/workflows/conventions.yml"]
+  schedule:
+    - cron: "37 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conventions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: The last release and the coming version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      written: ${{ steps.measure.outputs.written }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install -e . -r validation/requirements.txt
+      - name: Measure
+        id: measure
+        run: |
+          result=0
+          python validation/newest.py page || result=$?
+          if [ -f page/README.md ]; then
+            cat page/README.md >> "$GITHUB_STEP_SUMMARY"
+            echo "written=yes" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$result"
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.measure.outputs.written == 'yes'
+        with:
+          name: conventions-page
+          path: page/
+          retention-days: 7
+
+  # Only this job may write, only to the conventions branch, and it runs no code of the repository.
+  publish:
+    needs: measure
+    if: always() && needs.measure.outputs.written == 'yes' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: conventions-page
+          path: page
+      - name: Publish on the conventions branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          cd page
+          git init --quiet --initial-branch=conventions
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md release.json coming.json
+          git commit --quiet --message "The conventions on $(date -u +%Y-%m-%d)"
+          git push --quiet --force "$remote" conventions

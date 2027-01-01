@@ -11,7 +11,7 @@ Problems, ideas, measurements and pull requests are welcome, in English or Polis
 
 ## Good places to start
 
-- **The next release of the conventions**: `tools/build_conventions.py` turns it into the bundled data.
+- **The next release of the conventions**: `tools/build_conventions.py` turns it into the bundled data, and [a weekly page](https://github.com/brillQ-today/brillq-signal/tree/conventions) shows what it asks differently.
 - **Traces of an SDK or framework** that are read wrongly, or a finding that is not justified.
 - **A mistake in instrumentation** that made a cost report or a dashboard wrong and that a check could have shown.
 
@@ -59,7 +59,9 @@ GitHub runs the same checks for every pull request, on Linux with Python 3.10 to
 | [`cli.py`](src/brillq_signal/cli.py) | Command line interface |
 | [`content.py`](src/brillq_signal/content.py) | Recorded messages, tool definitions and documents, checked against the JSON schemas of the conventions |
 | [`lint.py`](src/brillq_signal/lint.py) | Checking spans against the OpenTelemetry GenAI semantic conventions |
-| [`visual.py`](src/brillq_signal/visual.py) | The picture and the report of checked traces: which attributes each span carries and which are missing |
+| [`rules.py`](src/brillq_signal/rules.py) | The conventions as data: the bundled release, or another version from a file |
+| [`visual.py`](src/brillq_signal/visual.py) | The picture and the report of checked traces: what is missing on each span, and what is there and wrong |
+| [`examples/`](examples) | traces to try the tool on; the README shows what it says about them |
 | [`tools/`](tools) | how the bundled data is made |
 | [`validation/`](validation) | measurements on data made by others |
 | [`skills/`](skills) | the skill that teaches coding agents to use the library |

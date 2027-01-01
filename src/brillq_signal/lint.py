@@ -2,28 +2,21 @@
 
 from __future__ import annotations
 
-import difflib
 import json
 import math
 import re
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
-from functools import lru_cache
-from importlib import resources
 from pathlib import Path
 from typing import Any
 
 from .content import problem
+from .rules import Conventions, conventions
 
 KINDS = {0: "unspecified", 1: "internal", 2: "server", 3: "client", 4: "producer", 5: "consumer"}
-INFERENCE = {"chat", "generate_content", "text_completion"}
-MEMORY = {"search_memory", "create_memory", "update_memory", "upsert_memory", "delete_memory",
-          "create_memory_store", "delete_memory_store"}
-CONTENT = {"gen_ai.input.messages", "gen_ai.output.messages", "gen_ai.system_instructions",
-           "gen_ai.tool.call.arguments", "gen_ai.tool.call.result", "gen_ai.prompt.variables",
-           "gen_ai.retrieval.documents", "gen_ai.retrieval.query.text", "gen_ai.memory.records",
-           "gen_ai.memory.query.text", "gen_ai.prompt", "gen_ai.completion"}
+# Findings about something that is not there. All other errors and warnings are about something that is there and wrong.
+MISSING = {"missing-required", "missing-conditional", "missing-recommended", "missing-error-type", "missing-service-name"}
 # The form in which older instrumentations record each message, such as gen_ai.prompt.0.content.
 NUMBERED_CONTENT = re.compile(r"gen_ai\.(prompt|completion)\.\d+\.")
 # The names that belong to the conventions. An attribute of anybody else is left alone.
@@ -33,26 +26,8 @@ NAMESPACES = ("gen_ai.", "mcp.", "a2a.", "openai.", "aws.bedrock.")
 ONLY_WHEN_GIVEN = {"gen_ai.request.temperature", "gen_ai.request.top_p", "gen_ai.request.top_k", "gen_ai.request.max_tokens",
                    "gen_ai.request.stop_sequences", "gen_ai.request.presence_penalty", "gen_ai.request.frequency_penalty",
                    "openai.response.system_fingerprint", "aws.bedrock.guardrail.id", "aws.bedrock.knowledge_base.id"}
-# Refinements of span types for each provider. A refinement applies to the span type it names.
-REFINEMENTS = {"openai": ("openai.gen_ai.client.inference", "openai.fetch_response.client"),
-               "anthropic": ("anthropic.gen_ai.client.inference",),
-               "aws.bedrock": ("aws.bedrock.gen_ai.client.inference",),
-               "azure.ai.inference": ("azure.ai.gen_ai.client.inference",)}
 # Attributes that spans of any kind carry to belong to an agent or a conversation.
 CONTEXT = ("gen_ai.agent.", "gen_ai.main_agent.", "gen_ai.conversation.")
-AGENT_LIKE = {"gen_ai.invoke_agent.internal", "gen_ai.client.invoke_agent", "gen_ai.client.inference"}
-# MCP requests that concern a tool, a prompt or a resource, and the attribute that says which one.
-MCP_SUBJECT = {"tools/call": ("gen_ai.tool.name", "gen_ai.operation.name"), "prompts/get": ("gen_ai.prompt.name",),
-               "resources/read": ("mcp.resource.uri",), "resources/subscribe": ("mcp.resource.uri",),
-               "resources/unsubscribe": ("mcp.resource.uri",)}
-
-
-@lru_cache(maxsize=1)
-def conventions() -> dict[str, Any]:
-    """The bundled conventions (generated from semantic-conventions-genai v0.1.0)."""
-    text = resources.files("brillq_signal").joinpath("conventions.json").read_text(encoding="utf-8")
-    data: dict[str, Any] = json.loads(text)
-    return data
 
 
 def _printable(text: str) -> str:
@@ -68,6 +43,11 @@ class Finding:
     span: str = ""
     span_id: str = ""
     attribute: str = ""
+
+    @property
+    def about(self) -> str:
+        """What the finding says: that something is "missing", that something recorded is "wrong", or a "note"."""
+        return "note" if self.level == "info" else "missing" if self.code in MISSING else "wrong"
 
     def __str__(self) -> str:
         where = f"[{self.span}] " if self.span else ""
@@ -206,40 +186,25 @@ def _operation(attrs: dict[str, Any]) -> str:
     return _text(attrs.get("gen_ai.operation.name")).lower()  # another letter case is a finding of its own
 
 
-def span_type(span: Span) -> str | None:
+def _of_kind(types: dict[str, str], kind: str, otherwise: str) -> str:
+    """The span type for this kind of span, or else the one for another kind."""
+    return types.get(kind) or types.get(otherwise) or next(iter(types.values()))
+
+
+def span_type(span: Span, against: Conventions | None = None) -> str | None:
     """The span type in the conventions, None for a span that is not about GenAI, or "unknown" when its
     attributes say that it is, but the operation is missing or is not a known one."""
+    conv = conventions() if against is None else against
     attrs = span.attributes
-    if "mcp.method.name" in attrs:
-        return "mcp.server" if span.kind == "server" else "mcp.client"
-    if "a2a.method.name" in attrs:
-        return "a2a.server" if span.kind == "server" else "a2a.client"
-    op = _operation(attrs)
-    if not op:
+    for method, types in conv["protocols"].items():
+        if method in attrs:
+            return _of_kind(types, span.kind, "client")
+    operation = _operation(attrs)
+    if not operation:
         about = any(key.startswith("gen_ai.") and not key.startswith(CONTEXT) for key in attrs)
         return "unknown" if about else None
-    if op in INFERENCE:
-        return "gen_ai.client.inference"
-    if op in MEMORY:
-        return "gen_ai.memory.client"
-    table = {
-        "realtime_inference": "gen_ai.realtime_inference.client",
-        "user_speech": "gen_ai.user_speech.internal",
-        "embeddings": "gen_ai.client.embeddings",
-        "fetch_response": "gen_ai.fetch_response.client",
-        "create_agent": "gen_ai.create_agent.client",
-        "execute_tool": "gen_ai.execute_tool",
-        "plan": "gen_ai.plan.internal",
-        "invoke_workflow": "gen_ai.invoke_agent.internal",
-        "invoke_runner": "gen_ai.invoke_agent.internal",
-    }
-    if op in table:
-        return table[op]
-    if op == "invoke_agent":
-        return "gen_ai.client.invoke_agent" if span.kind == "client" else "gen_ai.invoke_agent.internal"
-    if op == "retrieval":
-        return "gen_ai.retrieval.client" if span.kind == "client" else "gen_ai.retrieval"
-    return "unknown"
+    types = conv["operations"].get(operation)
+    return _of_kind(types, span.kind, "internal") if types else "unknown"
 
 
 def _expected_type(kind: str) -> set[str]:
@@ -258,13 +223,10 @@ def _expected_type(kind: str) -> set[str]:
 
 def _fill(span: Span, template: str) -> tuple[str, bool]:
     """A name template with the values of the span, and whether all of them are known. What is not known is left out."""
-    words = []
-    for word in template.split(" "):
-        if word.startswith("{"):
-            keys = ("gen_ai.tool.name", "gen_ai.prompt.name") if word == "{target}" else (word[1:-1],)
-            word = next((str(span.attributes[key]) for key in keys if span.attributes.get(key) not in (None, "")), "")
-        words.append(word)
-    return " ".join(filter(None, words)), all(words)
+    values = {key: span.attributes.get(key) for key in re.findall(r"\{(.+?)\}", template)}
+    known = {key: str(value) for key, value in values.items() if value not in (None, "")}
+    name = re.sub(r"( ?)\{(.+?)\}", lambda place: place[1] + known[place[2]] if place[2] in known else "", template)
+    return name, known.keys() == values.keys()
 
 
 def _expected_name(span: Span, templates: list[str]) -> str:
@@ -274,7 +236,7 @@ def _expected_name(span: Span, templates: list[str]) -> str:
     return next((name for name, complete in filled if complete), filled[-1][0] if filled else "")
 
 
-def _name_is_free(span: Span, expected: str) -> bool:
+def _name_is_free(span: Span, expected: str, kind_name: str, conv: Conventions) -> bool:
     """Whether another name is fine: an A2A request recorded on the HTTP or RPC span that carried it, an MCP span
     named after a target that no attribute gives, or a tool that adds its skill, resource or program to the name."""
     attrs = span.attributes
@@ -282,156 +244,164 @@ def _name_is_free(span: Span, expected: str) -> bool:
         return True
     if expected == attrs.get("mcp.method.name"):
         return span.name.startswith(expected + " ")
-    return _operation(attrs) == "execute_tool" and any(
+    return kind_name in conv["tools"] and any(
         (span.name, True) == _fill(span, template)
-        for refinement in conventions()["refinements"].values() for template in refinement.get("name_templates", ()))
+        for refinement in conv["refinements"].values() for template in refinement.get("name_templates", ()))
 
 
-@lru_cache(maxsize=4096)
-def _intended(key: str) -> str | None:
-    """The attribute that an unknown name most likely stands for: the same words with a spelling mistake, or
-    with one word more or less. Names that differ in a whole word (total_tokens, input_tokens) are not matched."""
-    registry = conventions()["attributes"]
-    words = Counter(re.split(r"[._]", key.lower()))
-    for candidate in difflib.get_close_matches(key, list(registry), n=5, cutoff=0.85):
-        other = Counter(re.split(r"[._]", candidate))
-        left, right = list((words - other).elements()), list((other - words).elements())
-        same = len(left) == len(right) and all(
-            difflib.SequenceMatcher(None, a, b).ratio() >= 0.7 for a, b in zip(left, right))
-        if same or not left or not right:
-            replacement = registry[candidate].get("deprecated", {}).get("replacement")
-            return str(replacement or candidate)
-    return None
-
-
-def _applies(key: str, rule: dict[str, str], span: Span) -> bool | None:
+def _applies(rule: dict[str, Any], span: Span) -> bool | None:
     """Whether the condition of a requirement holds, or None when the span does not tell."""
-    attrs, condition = span.attributes, rule["condition"]
-    if not condition:
-        return True
-    for address in ("server.address", "client.address"):
-        if f"`{address}` is set" in condition:
-            return bool(attrs.get(address))
-    if "`gen_ai.operation.name` is `invoke_agent`" in condition:
-        if _operation(attrs) != "invoke_agent":
-            return False
-        return None if "applicable" in condition or "available" in condition else True
-    if "streaming request" in condition:
-        return attrs.get("gen_ai.request.stream") is True
-    if "mcp.method.name" in attrs and any(key in subject for subject in MCP_SUBJECT.values()):
-        return key in MCP_SUBJECT.get(_text(attrs["mcp.method.name"]), ())
-    return None
+    attrs, when = span.attributes, rule.get("when")
+    if when is None:
+        return None if rule["condition"] else True
+    if "operation" in when and _operation(attrs) != when["operation"]:
+        return False
+    if when.get("more"):  # the condition asks for something else too
+        return None
+    if "set" in when:
+        return bool(attrs.get(when["set"]))
+    if "true" in when:
+        return attrs.get(when["true"]) is True
+    if "methods" in when:
+        return _text(attrs.get("mcp.method.name")) in when["methods"]
+    return span.error if "failed" in when else True
 
 
-def lint_span(span: Span) -> tuple[list[Finding], dict[str, Any]]:
-    """Findings for one span and its coverage counts. The counts of a span with an unknown operation stay at
-    zero, because nothing says what it should carry; one without an operation misses that attribute."""
-    conv = conventions()
-    registry = conv["attributes"]
+@dataclass
+class Tally:
+    """What one span has to show. The keys of the first two are the attributes that the conventions ask for, with
+    True for those that are there. The keys of the third are the recorded values, with True for those that hold: the
+    attributes, and "name", "kind" and "status" for those of the span."""
+
+    type: str | None = None  # None for a span that is not about GenAI, "unknown" when its operation is missing or unknown
+    required: dict[str, bool] = field(default_factory=dict)
+    recommended: dict[str, bool] = field(default_factory=dict)
+    values: dict[str, bool] = field(default_factory=dict)
+
+
+def _check_value(key: str, span: Span, conv: Conventions) -> Iterator[tuple[str, str, str]]:
+    """Level, code and message of everything there is to say about a recorded attribute."""
+    value, meta = span.attributes[key], conv["attributes"].get(key)
+    if meta is None:
+        close = None if NUMBERED_CONTENT.match(key) else conv.intended(key)
+        hint = f"; did you mean {close}?" if close else ""
+        yield "warning" if close else "info", "unknown-attribute", f"{key} is not in the conventions{hint}"
+    elif "deprecated" in meta:
+        replacement = meta["deprecated"].get("replacement")
+        yield "warning", "deprecated-attribute", f"{key} is deprecated" + (f"; use {replacement}" if replacement else "")
+    else:
+        expected, actual = _expected_type(meta["type"]), span.types.get(key)
+        if expected and actual is not None and actual not in expected:
+            yield "error", "wrong-type", f"{key} should be {'string' if meta['type'] == 'enum' else meta['type']}, found {actual}"
+        schema = conv["content"].get(key)
+        reason = problem(value, schema) if schema else None
+        if reason:
+            yield "error", "wrong-content", f"{key} does not follow its JSON schema: {reason}"
+        members = meta.get("members")
+        if members and isinstance(value, str) and value not in members:
+            lower = {member.lower(): member for member in members}
+            if value.lower() in lower:
+                yield "warning", "enum-case", f"{key} is {value!r}; the conventions use {lower[value.lower()]!r}"
+            elif key == "gen_ai.operation.name":
+                yield "warning", "unknown-operation", f"{key} {value!r} is not a known operation"
+            else:
+                yield "info", "custom-value", f"{key} {value!r} is not one of the well-known values"
+    if key in conv["private"] or (NUMBERED_CONTENT.match(key) and key.endswith(".content")):
+        yield "info", "content-captured", f"{key} records message content; check that this is intended"
+
+
+def lint_span(span: Span, against: Conventions | None = None) -> tuple[list[Finding], Tally]:
+    """Findings for one span, and what it has to show. Of a span with an unknown operation nothing is asked, because
+    nothing says what it should carry; one without an operation misses that attribute."""
+    conv = conventions() if against is None else against
+    kind_name = span_type(span, conv)
+    tally = Tally(kind_name)
     findings: list[Finding] = []
-    label, sid = span.name, span.span_id
+    attrs = span.attributes
 
     def add(level: str, code: str, message: str, attribute: str = "") -> None:
-        findings.append(Finding(level, code, message, label, sid, attribute))
+        findings.append(Finding(level, code, message, span.name, span.span_id, attribute))
 
-    for key, value in span.attributes.items():
-        meta = registry.get(key)
-        if meta is not None and "deprecated" in meta:
-            replacement = meta["deprecated"].get("replacement")
-            add("warning", "deprecated-attribute",
-                f"{key} is deprecated" + (f"; use {replacement}" if replacement else ""), key)
-        elif meta is None and key.startswith(NAMESPACES):
-            close = None if NUMBERED_CONTENT.match(key) else _intended(key)
-            hint = f"; did you mean {close}?" if close else ""
-            add("warning" if close else "info", "unknown-attribute", f"{key} is not in the conventions{hint}", key)
-        elif meta is not None:
-            expected = _expected_type(meta["type"])
-            actual = span.types.get(key)
-            if expected and actual not in (None, "empty") and actual not in expected:  # one without a value counts as missing
-                add("error", "wrong-type", f"{key} should be {'string' if meta['type'] == 'enum' else meta['type']}, found {actual}", key)
-            schema = conv["content"].get(key)
-            wrong = problem(value, schema) if schema and value is not None else None
-            if wrong:
-                add("error", "wrong-content", f"{key} does not follow its JSON schema: {wrong}", key)
-            members = meta.get("members")
-            if members and isinstance(value, str) and value not in members:
-                lower = {m.lower(): m for m in members}
-                if value.lower() in lower:
-                    add("warning", "enum-case", f"{key} is {value!r}; the conventions use {lower[value.lower()]!r}", key)
-                elif key == "gen_ai.operation.name":
-                    add("warning", "unknown-operation", f"{key} {value!r} is not a known operation", key)
-                else:
-                    add("info", "custom-value", f"{key} {value!r} is not one of the well-known values", key)
-        if key in CONTENT or (NUMBERED_CONTENT.match(key) and key.endswith(".content")):
-            add("info", "content-captured", f"{key} records message content; check that this is intended", key)
+    def ask(key: str, code: str, message: str) -> None:
+        there = attrs.get(key) not in (None, "", [])
+        (tally.recommended if code == "missing-recommended" else tally.required)[key] = there
+        if not there:
+            add("error" if code in ("missing-required", "missing-error-type") else "warning", code, message, key)
 
-    kind_name = span_type(span)
-    counts: dict[str, Any] = {"type": kind_name, "required": 0, "required_present": 0,
-                              "recommended": 0, "recommended_present": 0}
+    for key, value in attrs.items():
+        # Names outside the conventions' own, such as server.port, are theirs on GenAI spans only.
+        ours = key.startswith(NAMESPACES) or (kind_name is not None and key in conv["attributes"])
+        if ours and value is not None:  # an attribute without a value counts as missing
+            found = [Finding(*about, span.name, span.span_id, key) for about in _check_value(key, span, conv)]
+            tally.values[key] = all(finding.about != "wrong" for finding in found)
+            findings += found
+
     if kind_name is None:
-        return findings, counts
-    reason = span.attributes.get("error.type")
-    if span.error and not reason:
-        add("error", "missing-error-type", "the span failed (status ERROR) but has no error.type", "error.type")
-    elif reason and not span.error:
-        add("warning", "missing-error-status", "the span has an error.type, but its status is not ERROR", "error.type")
+        return findings, tally
+    reason = attrs.get("error.type")
+    if span.error:
+        ask("error.type", "missing-error-type", "the span failed (status ERROR) but has no error.type")
+    elif reason:
+        add("warning", "status-not-error", "the span has an error.type, but its status is not ERROR")
     if span.ok:
         add("warning", "status-ok", "the status is OK; the conventions leave it unset when nothing failed")
+    tally.values["status"] = span.error or not (reason or span.ok)
     if kind_name == "unknown":
-        if not _operation(span.attributes):
-            counts["required"] = 1
-            add("error", "missing-required", "gen_ai.operation.name is required on GenAI spans", "gen_ai.operation.name")
-        return findings, counts
+        if not _operation(attrs):
+            ask("gen_ai.operation.name", "missing-required", "gen_ai.operation.name is required on GenAI spans")
+        return findings, tally
+
     spec = conv["spans"][kind_name]
     rules = dict(spec["attributes"])
-    provider = _text(span.attributes.get("gen_ai.provider.name")).lower()
-    for name in REFINEMENTS.get(provider, ()):
-        if conv["refinements"][name]["span"] == kind_name:
-            rules.update(conv["refinements"][name]["attributes"])
-    templates = spec.get("name_templates", [])
+    provider = _text(attrs.get("gen_ai.provider.name")).lower()
+    for refinement in conv["refinements"].values():
+        if refinement["span"] == kind_name and refinement.get("provider") == provider:
+            rules.update(refinement["attributes"])
+    templates = spec["name_templates"]
     for key, rule in rules.items():
-        if key in ONLY_WHEN_GIVEN:
+        if key in ONLY_WHEN_GIVEN or key == "error.type":
             continue
-        level = rule["level"]
-        present = span.attributes.get(key) not in (None, "", [])
-        applies = _applies(key, rule, span)
+        level, applies = rule["level"], _applies(rule, span)
         if level == "required":
-            counts["required"] += 1
-            counts["required_present"] += present
-            if not present:
-                add("error", "missing-required", f"{key} is required on {kind_name} spans", key)
+            ask(key, "missing-required", f"{key} is required on {kind_name} spans")
         elif level == "recommended" and applies:
-            counts["recommended"] += 1
-            counts["recommended_present"] += present
-            if not present:
-                add("warning", "missing-recommended", f"{key} is recommended on {kind_name} spans", key)
-        elif level == "conditionally_required" and not present:
-            if key == "server.port" and applies:
-                add("warning", "missing-conditional", "server.port is required when server.address is set", key)
-            elif key == "gen_ai.request.model" and any(key in template for template in templates):
-                add("warning", "missing-conditional", "gen_ai.request.model is missing (required if available)", key)
-            elif applies:
-                add("warning", "missing-conditional", f"{key} is required on {span.attributes['mcp.method.name']} spans", key)
-    expected_kind = spec.get("kind")
-    # A model or a memory in the same process may be an internal span, but the providers in the list all answer from
-    # another one.
-    same_process = kind_name in ("gen_ai.client.inference", "gen_ai.memory.client") and \
-        provider not in registry["gen_ai.provider.name"]["members"]
-    if expected_kind and span.kind != expected_kind and not (same_process and span.kind == "internal"):
-        add("warning", "span-kind", f"span kind is {span.kind}; {kind_name} spans should be {expected_kind}")
+            ask(key, "missing-recommended", f"{key} is recommended on {kind_name} spans")
+        elif level == "conditionally_required" and applies:
+            when = rule["when"]
+            reason = f"when {when['set']} is set" if "set" in when else f"on {attrs['mcp.method.name']} spans"
+            ask(key, "missing-conditional", f"{key} is required {reason}")
+        elif level == "conditionally_required" and key == "gen_ai.request.model" and any(key in template for template in templates):
+            ask(key, "missing-conditional", f"{key} is missing (required if available)")
+    # A model or a memory in the same process may be an internal span where the conventions say so, but the providers
+    # in their list all answer from another one.
+    same_process = spec.get("same_process") and provider not in conv["attributes"]["gen_ai.provider.name"]["members"]
+    tally.values["kind"] = span.kind == spec["kind"] or bool(same_process and span.kind == "internal")
+    if not tally.values["kind"]:
+        add("warning", "span-kind", f"span kind is {span.kind}; {kind_name} spans should be {spec['kind']}")
     right_name = _expected_name(span, templates)
-    if right_name and span.name != right_name and not _name_is_free(span, right_name):
+    tally.values["name"] = not right_name or span.name == right_name or _name_is_free(span, right_name, kind_name, conv)
+    if not tally.values["name"]:
         add("warning", "span-name", f"span name should be {right_name!r}")
-    return findings, counts
+    return findings, tally
 
 
 @dataclass
 class Report:
+    """The findings of a set of spans and two scores from 0 to 100, which say different things. Completeness: how much
+    of what the conventions ask for is there. Correctness: how many of the recorded values hold. A trace can have
+    all of its attributes and still be wrong."""
+
     spans: int
     genai_spans: int
     findings: list[Finding]
-    coverage: float
+    completeness: float
+    correctness: float
+    asked: int  # attributes that the conventions ask for on these spans
+    missing: int
+    values: int  # recorded values: attributes of the conventions, and the name, kind and status of each GenAI span
+    wrong: int
     by_type: dict[str, int]
+    version: str  # of the conventions
 
     @property
     def errors(self) -> list[Finding]:
@@ -443,30 +413,38 @@ class Report:
 
     def summary(self) -> dict[str, Any]:
         codes = Counter(f"{f.level}:{f.code}" for f in self.findings)
-        return {"spans": self.spans, "genai_spans": self.genai_spans, "coverage": self.coverage,
+        return {"spans": self.spans, "genai_spans": self.genai_spans,
+                "completeness": self.completeness, "asked": self.asked, "missing": self.missing,
+                "correctness": self.correctness, "values": self.values, "wrong": self.wrong,
                 "errors": len(self.errors), "warnings": len(self.warnings), "by_type": self.by_type,
                 "findings_by_code": dict(codes.most_common())}
 
+    def scores(self) -> list[str]:
+        """Both scores in words."""
+        return [f"completeness {self.completeness:g}/100: {self.missing} of the {self.asked} attributes that the conventions ask for are missing",
+                f"correctness {self.correctness:g}/100: {self.wrong} of the {self.values} recorded values are wrong"]
+
     def to_dict(self) -> dict[str, Any]:
-        return {**self.summary(), "conventions": conventions()["version"],
-                "findings": [asdict(f) for f in self.findings]}
+        return {**self.summary(), "conventions": self.version,
+                "findings": [{**asdict(f), "about": f.about} for f in self.findings]}
 
     def to_markdown(self) -> str:
-        lines = [f"**GenAI telemetry coverage {self.coverage:g}/100** ({self.genai_spans} GenAI spans of "
-                 f"{self.spans}; {len(self.errors)} errors, {len(self.warnings)} warnings; conventions "
-                 f"{conventions()['version']})", "", "| Level | Finding | Count | Example |", "|---|---|---|---|"]
-        groups: dict[tuple[str, str], list[Finding]] = {}
+        lines = [f"**GenAI telemetry: completeness {self.completeness:g}/100, correctness {self.correctness:g}/100** "
+                 f"({self.genai_spans} GenAI spans of {self.spans}; {len(self.errors)} errors, {len(self.warnings)} warnings; "
+                 f"conventions {self.version})", "", *(f"- {score}" for score in self.scores()), "",
+                 "| About | Level | Finding | Count | Example |", "|---|---|---|---|---|"]
+        groups: dict[tuple[str, str, str], list[Finding]] = {}
         for finding in self.findings:
-            groups.setdefault((finding.level, finding.code), []).append(finding)
-        order = {"error": 0, "warning": 1, "info": 2}
-        for (level, code), items in sorted(groups.items(), key=lambda kv: (order[kv[0][0]], -len(kv[1]))):
+            groups.setdefault((finding.about, finding.level, finding.code), []).append(finding)
+        order = ("missing", "wrong", "note", "error", "warning", "info")
+        for (about, level, code), items in sorted(groups.items(), key=lambda kv: (order.index(kv[0][0]), order.index(kv[0][1]), -len(kv[1]))):
             example = items[0]
             text = _printable(f"{example.span}: {example.message}").replace("&", "&amp;").replace("<", "&lt;")
-            lines.append(f"| {level} | {code} | {len(items)} | {text.replace('|', chr(92) + '|')} |")
+            lines.append(f"| {about} | {level} | {code} | {len(items)} | {text.replace('|', chr(92) + '|')} |")
         return "\n".join(lines)
 
 
-def _outside_agents(spans: list[Span], types: list[str | None]) -> set[int]:
+def _outside_agents(spans: list[Span], types: list[str | None], callers: list[str]) -> set[int]:
     """Positions of the spans with a complete line of ancestors, none of which is an agent or inference span."""
     # Span ids are unique within a trace only, and OTLP does not fix the letter case of their digits.
     at = {(s.trace_id.lower(), s.span_id.lower()): i for i, s in enumerate(spans) if s.span_id}
@@ -484,7 +462,7 @@ def _outside_agents(spans: list[Span], types: list[str | None]) -> set[int]:
             if (span.parent_id and node is None) or node in on_line:
                 verdict = False  # the export does not hold the whole line, or it is a circle
                 node = None
-            elif node is not None and types[node] in AGENT_LIKE:
+            elif node is not None and types[node] in callers:
                 verdict = False
                 node = None
         if node is not None:
@@ -494,36 +472,50 @@ def _outside_agents(spans: list[Span], types: list[str | None]) -> set[int]:
     return {i for i, verdict in outside.items() if verdict}
 
 
-def lint(spans: list[Span]) -> Report:
-    """Check a set of spans (one or more traces) and score their coverage of the conventions: 60% for required
-    and 40% for recommended attributes, or the required ones alone when nothing is recommended for the spans."""
+def _score(share: float) -> float:
+    """From 0 to 100 with one decimal, rounded down, so that 100 means that nothing is missing or wrong."""
+    return math.floor(1000 * share + 1e-6) / 10
+
+
+def lint(spans: list[Span], against: Conventions | None = None) -> Report:
+    """Check a set of spans (one or more traces). Completeness counts 60% for required and 40% for recommended
+    attributes, or the required ones alone when nothing is recommended for the spans; correctness is the share of
+    recorded values that hold. Both are 0 when there is nothing to judge. Without ``against`` the spans are checked
+    against the conventions that come with the package."""
+    conv = conventions() if against is None else against
     findings: list[Finding] = []
-    totals = {"required": 0, "required_present": 0, "recommended": 0, "recommended_present": 0}
+    required: list[bool] = []
+    recommended: list[bool] = []
+    values: list[bool] = []
     by_type: Counter[str] = Counter()
-    genai = 0
     ids = {(s.trace_id.lower(), s.span_id.lower()) for s in spans}
-    outside = _outside_agents(spans, [span_type(s) for s in spans])
+    outside = _outside_agents(spans, [span_type(s, conv) for s in spans], conv["callers"])
     for position, span in enumerate(spans):
-        span_findings, counts = lint_span(span)
-        findings.extend(span_findings)
-        if counts["type"] is not None:
-            genai += 1
-            by_type[counts["type"]] += 1
-            for key in totals:
-                totals[key] += counts[key]
+        found, tally = lint_span(span, conv)
+        findings += found
+        required += tally.required.values()
+        recommended += tally.recommended.values()
+        values += tally.values.values()
+        if tally.type is not None:
+            by_type[tally.type] += 1
         if span.parent_id and (span.trace_id.lower(), span.parent_id.lower()) not in ids:
             findings.append(Finding("info", "orphan-span", "parent span is not in this export (incomplete trace)",
                                     span.name, span.span_id))
-        if counts["type"] == "gen_ai.execute_tool" and position in outside:
+        if tally.type in conv["tools"] and position in outside:
             findings.append(Finding("info", "tool-outside-agent",
                                     "tool span has no agent or inference span above it", span.name, span.span_id))
-    if any(not s.resource.get("service.name") for s in spans):
+    named = all(span.resource.get("service.name") for span in spans)
+    if not named:
         findings.append(Finding("warning", "missing-service-name", "resource has no service.name"))
-    required = totals["required_present"] / totals["required"] if totals["required"] else 1.0
-    recommended = totals["recommended_present"] / totals["recommended"] if totals["recommended"] else required
-    # Rounded down, so that 100 means that nothing is missing; without a span that can be judged there is no score.
-    coverage = math.floor(1000 * (0.6 * required + 0.4 * recommended) + 1e-6) / 10 if totals["required"] else 0.0
-    return Report(len(spans), genai, findings, coverage, dict(by_type))
+    complete = 0.0
+    if required:
+        required.append(named)
+        complete = sum(required) / len(required)
+        if recommended:
+            complete = 0.6 * complete + 0.4 * sum(recommended) / len(recommended)
+    asked = [*required, *recommended]
+    return Report(len(spans), sum(by_type.values()), findings, _score(complete), _score(sum(values) / len(values)) if values else 0.0,
+                  len(asked), asked.count(False), len(values), values.count(False), dict(by_type), conv["version"])
 
 
 def _python_type(value: Any) -> str:

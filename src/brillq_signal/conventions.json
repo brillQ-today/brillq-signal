@@ -1,6 +1,8 @@
 {
+ "format": 1,
  "source": "open-telemetry/semantic-conventions-genai",
- "schema_url": "https://opentelemetry.io/schemas/semconv-genai-dev/0.1.0-dev",
+ "commit": "d0e74ba6c48bcc4ded473b1828a8212f06b23753",
+ "date": "2026-11-21",
  "version": "v0.1.0",
  "attributes": {
   "a2a.message.id": {
@@ -803,6 +805,91 @@
    "stability": "stable"
   }
  },
+ "operations": {
+  "chat": {
+   "client": "gen_ai.client.inference"
+  },
+  "generate_content": {
+   "client": "gen_ai.client.inference"
+  },
+  "realtime_inference": {
+   "client": "gen_ai.realtime_inference.client"
+  },
+  "user_speech": {
+   "internal": "gen_ai.user_speech.internal"
+  },
+  "text_completion": {
+   "client": "gen_ai.client.inference"
+  },
+  "embeddings": {
+   "client": "gen_ai.client.embeddings"
+  },
+  "retrieval": {
+   "client": "gen_ai.retrieval.client",
+   "internal": "gen_ai.retrieval"
+  },
+  "fetch_response": {
+   "client": "gen_ai.fetch_response.client"
+  },
+  "create_agent": {
+   "client": "gen_ai.create_agent.client"
+  },
+  "invoke_agent": {
+   "client": "gen_ai.client.invoke_agent",
+   "internal": "gen_ai.invoke_agent.internal"
+  },
+  "execute_tool": {
+   "internal": "gen_ai.execute_tool"
+  },
+  "invoke_workflow": {
+   "internal": "gen_ai.invoke_agent.internal"
+  },
+  "invoke_runner": {
+   "internal": "gen_ai.invoke_agent.internal"
+  },
+  "plan": {
+   "internal": "gen_ai.plan.internal"
+  },
+  "search_memory": {
+   "client": "gen_ai.memory.client"
+  },
+  "create_memory": {
+   "client": "gen_ai.memory.client"
+  },
+  "update_memory": {
+   "client": "gen_ai.memory.client"
+  },
+  "upsert_memory": {
+   "client": "gen_ai.memory.client"
+  },
+  "delete_memory": {
+   "client": "gen_ai.memory.client"
+  },
+  "create_memory_store": {
+   "client": "gen_ai.memory.client"
+  },
+  "delete_memory_store": {
+   "client": "gen_ai.memory.client"
+  }
+ },
+ "protocols": {
+  "a2a.method.name": {
+   "client": "a2a.client",
+   "server": "a2a.server"
+  },
+  "mcp.method.name": {
+   "client": "mcp.client",
+   "server": "mcp.server"
+  }
+ },
+ "tools": [
+  "gen_ai.execute_tool"
+ ],
+ "callers": [
+  "gen_ai.client.inference",
+  "gen_ai.client.invoke_agent",
+  "gen_ai.invoke_agent.internal"
+ ],
  "spans": {
   "a2a.client": {
    "kind": "client",
@@ -845,7 +932,10 @@
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If and only if the operation fails."
+     "condition": "If and only if the operation fails.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.agent.name": {
      "level": "conditionally_required",
@@ -865,7 +955,10 @@
     },
     "server.port": {
      "level": "recommended",
-     "condition": "When `server.address` is set."
+     "condition": "When `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     }
    }
   },
@@ -910,7 +1003,10 @@
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If and only if the operation fails."
+     "condition": "If and only if the operation fails.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.agent.name": {
      "level": "conditionally_required",
@@ -930,7 +1026,10 @@
     },
     "server.port": {
      "level": "recommended",
-     "condition": "When `server.address` is set."
+     "condition": "When `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "client.address": {
      "level": "recommended",
@@ -938,7 +1037,10 @@
     },
     "client.port": {
      "level": "recommended",
-     "condition": "When `client.address` is set."
+     "condition": "When `client.address` is set.",
+     "when": {
+      "set": "client.address"
+     }
     }
    }
   },
@@ -967,7 +1069,10 @@
     },
     "server.port": {
      "level": "conditionally_required",
-     "condition": "If `server.address` is set."
+     "condition": "If `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "gen_ai.request.max_tokens": {
      "level": "recommended",
@@ -1039,7 +1144,10 @@
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.usage.input_tokens": {
      "level": "recommended",
@@ -1123,7 +1231,10 @@
     },
     "gen_ai.response.time_to_first_chunk": {
      "level": "recommended",
-     "condition": "If the request was a streaming request."
+     "condition": "If the request was a streaming request.",
+     "when": {
+      "true": "gen_ai.request.stream"
+     }
     },
     "gen_ai.usage.reasoning.output_tokens": {
      "level": "recommended",
@@ -1149,7 +1260,8 @@
      "level": "recommended",
      "condition": "when available"
     }
-   }
+   },
+   "same_process": true
   },
   "gen_ai.realtime_inference.client": {
    "kind": "client",
@@ -1176,7 +1288,10 @@
     },
     "server.port": {
      "level": "conditionally_required",
-     "condition": "If `server.address` is set."
+     "condition": "If `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "gen_ai.usage.input_tokens": {
      "level": "recommended",
@@ -1232,7 +1347,10 @@
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.realtime_session.id": {
      "level": "conditionally_required",
@@ -1297,7 +1415,10 @@
    "attributes": {
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.realtime_session.id": {
      "level": "conditionally_required",
@@ -1342,11 +1463,17 @@
     },
     "server.port": {
      "level": "conditionally_required",
-     "condition": "If `server.address` is set."
+     "condition": "If `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.request.encoding_formats": {
      "level": "recommended",
@@ -1387,11 +1514,17 @@
     },
     "server.port": {
      "level": "conditionally_required",
-     "condition": "If `server.address` is set."
+     "condition": "If `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.retrieval.query.text": {
      "level": "opt_in",
@@ -1420,7 +1553,10 @@
    "attributes": {
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.operation.name": {
      "level": "required",
@@ -1453,11 +1589,17 @@
     },
     "server.port": {
      "level": "conditionally_required",
-     "condition": "If `server.address` is set."
+     "condition": "If `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.provider.name": {
      "level": "required",
@@ -1522,11 +1664,17 @@
     },
     "server.port": {
      "level": "conditionally_required",
-     "condition": "If `server.address` is set."
+     "condition": "If `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.provider.name": {
      "level": "conditionally_required",
@@ -1552,7 +1700,8 @@
      "level": "opt_in",
      "condition": ""
     }
-   }
+   },
+   "same_process": true
   },
   "gen_ai.create_agent.client": {
    "kind": "client",
@@ -1579,11 +1728,17 @@
     },
     "server.port": {
      "level": "conditionally_required",
-     "condition": "If `server.address` is set."
+     "condition": "If `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.agent.id": {
      "level": "conditionally_required",
@@ -1765,7 +1920,10 @@
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "server.address": {
      "level": "recommended",
@@ -1773,7 +1931,10 @@
     },
     "server.port": {
      "level": "conditionally_required",
-     "condition": "If `server.address` is set."
+     "condition": "If `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "gen_ai.provider.name": {
      "level": "required",
@@ -1800,7 +1961,8 @@
   "gen_ai.invoke_agent.internal": {
    "kind": "internal",
    "name_templates": [
-    "{gen_ai.operation.name} {gen_ai.agent.name}"
+    "{gen_ai.operation.name} {gen_ai.agent.name}",
+    "{gen_ai.operation.name}"
    ],
    "brief": "Describes an in-process GenAI agent, workflow, or framework entrypoint invocation.",
    "attributes": {
@@ -1810,7 +1972,10 @@
     },
     "gen_ai.response.finish_reasons": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.conversation.id": {
      "level": "conditionally_required",
@@ -1830,51 +1995,91 @@
     },
     "gen_ai.request.model": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`, if applicable."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`, if applicable.",
+     "when": {
+      "operation": "invoke_agent",
+      "more": true
+     }
     },
     "gen_ai.request.max_tokens": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.request.choice.count": {
      "level": "conditionally_required",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`, if available, in the request, and !=1."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`, if available, in the request, and !=1.",
+     "when": {
+      "operation": "invoke_agent",
+      "more": true
+     }
     },
     "gen_ai.request.temperature": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.request.top_p": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.request.stop_sequences": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.request.frequency_penalty": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.request.presence_penalty": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.request.seed": {
      "level": "conditionally_required",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`, if applicable and if the request includes a seed."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`, if applicable and if the request includes a seed.",
+     "when": {
+      "operation": "invoke_agent",
+      "more": true
+     }
     },
     "gen_ai.output.type": {
      "level": "conditionally_required",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`, when applicable and if the request includes an output format."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`, when applicable and if the request includes an output format.",
+     "when": {
+      "operation": "invoke_agent",
+      "more": true
+     }
     },
     "gen_ai.usage.input_tokens": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.usage.output_tokens": {
      "level": "recommended",
-     "condition": "When `gen_ai.operation.name` is `invoke_agent`."
+     "condition": "When `gen_ai.operation.name` is `invoke_agent`.",
+     "when": {
+      "operation": "invoke_agent"
+     }
     },
     "gen_ai.system_instructions": {
      "level": "opt_in",
@@ -1910,7 +2115,10 @@
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     }
    }
   },
@@ -1923,7 +2131,10 @@
    "attributes": {
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.tool.name": {
      "level": "required",
@@ -1973,7 +2184,10 @@
    "attributes": {
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If the operation ended in an error."
+     "condition": "If the operation ended in an error.",
+     "when": {
+      "failed": true
+     }
     },
     "gen_ai.operation.name": {
      "level": "required",
@@ -1988,26 +2202,45 @@
   "mcp.client": {
    "kind": "client",
    "name_templates": [
-    "{mcp.method.name} {target}",
+    "{mcp.method.name} {gen_ai.tool.name}",
+    "{mcp.method.name} {gen_ai.prompt.name}",
     "{mcp.method.name}"
    ],
    "brief": "This span describes the MCP call from the client side.",
    "attributes": {
     "gen_ai.tool.name": {
      "level": "conditionally_required",
-     "condition": "When operation is related to a specific tool."
+     "condition": "When operation is related to a specific tool.",
+     "when": {
+      "methods": [
+       "tools/call"
+      ]
+     }
     },
     "gen_ai.operation.name": {
      "level": "recommended",
-     "condition": "SHOULD be set to `execute_tool` when the operation describes a tool call and SHOULD NOT be set otherwise."
+     "condition": "SHOULD be set to `execute_tool` when the operation describes a tool call and SHOULD NOT be set otherwise.",
+     "when": {
+      "methods": [
+       "tools/call"
+      ]
+     }
     },
     "gen_ai.prompt.name": {
      "level": "conditionally_required",
-     "condition": "When operation is related to a specific prompt."
+     "condition": "When operation is related to a specific prompt.",
+     "when": {
+      "methods": [
+       "prompts/get"
+      ]
+     }
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If and only if the operation fails."
+     "condition": "If and only if the operation fails.",
+     "when": {
+      "failed": true
+     }
     },
     "mcp.method.name": {
      "level": "required",
@@ -2039,7 +2272,14 @@
     },
     "mcp.resource.uri": {
      "level": "conditionally_required",
-     "condition": "When the client executes a request type that includes a resource URI parameter."
+     "condition": "When the client executes a request type that includes a resource URI parameter.",
+     "when": {
+      "methods": [
+       "resources/read",
+       "resources/subscribe",
+       "resources/unsubscribe"
+      ]
+     }
     },
     "jsonrpc.request.id": {
      "level": "conditionally_required",
@@ -2063,7 +2303,10 @@
     },
     "server.port": {
      "level": "recommended",
-     "condition": "When `server.address` is set."
+     "condition": "When `server.address` is set.",
+     "when": {
+      "set": "server.address"
+     }
     },
     "rpc.status_code": {
      "level": "conditionally_required",
@@ -2074,26 +2317,45 @@
   "mcp.server": {
    "kind": "server",
    "name_templates": [
-    "{mcp.method.name} {target}",
+    "{mcp.method.name} {gen_ai.tool.name}",
+    "{mcp.method.name} {gen_ai.prompt.name}",
     "{mcp.method.name}"
    ],
    "brief": "This span describes the processing of the MCP request or notification initiated by the peer.",
    "attributes": {
     "gen_ai.tool.name": {
      "level": "conditionally_required",
-     "condition": "When operation is related to a specific tool."
+     "condition": "When operation is related to a specific tool.",
+     "when": {
+      "methods": [
+       "tools/call"
+      ]
+     }
     },
     "gen_ai.operation.name": {
      "level": "recommended",
-     "condition": "SHOULD be set to `execute_tool` when the operation describes a tool call and SHOULD NOT be set otherwise."
+     "condition": "SHOULD be set to `execute_tool` when the operation describes a tool call and SHOULD NOT be set otherwise.",
+     "when": {
+      "methods": [
+       "tools/call"
+      ]
+     }
     },
     "gen_ai.prompt.name": {
      "level": "conditionally_required",
-     "condition": "When operation is related to a specific prompt."
+     "condition": "When operation is related to a specific prompt.",
+     "when": {
+      "methods": [
+       "prompts/get"
+      ]
+     }
     },
     "error.type": {
      "level": "conditionally_required",
-     "condition": "If and only if the operation fails."
+     "condition": "If and only if the operation fails.",
+     "when": {
+      "failed": true
+     }
     },
     "mcp.method.name": {
      "level": "required",
@@ -2125,7 +2387,14 @@
     },
     "mcp.resource.uri": {
      "level": "conditionally_required",
-     "condition": "When the client executes a request type that includes a resource URI parameter."
+     "condition": "When the client executes a request type that includes a resource URI parameter.",
+     "when": {
+      "methods": [
+       "resources/read",
+       "resources/subscribe",
+       "resources/unsubscribe"
+      ]
+     }
     },
     "jsonrpc.request.id": {
      "level": "conditionally_required",
@@ -2153,7 +2422,10 @@
     },
     "client.port": {
      "level": "recommended",
-     "condition": "When `client.address` is set."
+     "condition": "When `client.address` is set.",
+     "when": {
+      "set": "client.address"
+     }
     }
    }
   }
@@ -2280,7 +2552,8 @@
      "level": "recommended",
      "condition": ""
     }
-   }
+   },
+   "provider": "openai"
   },
   "openai.fetch_response.client": {
    "span": "gen_ai.fetch_response.client",
@@ -2301,7 +2574,8 @@
      "level": "conditionally_required",
      "condition": "If the response was received and includes a service_tier."
     }
-   }
+   },
+   "provider": "openai"
   },
   "azure.ai.gen_ai.client.inference": {
    "span": "gen_ai.client.inference",
@@ -2314,7 +2588,8 @@
      "level": "conditionally_required",
      "condition": "If not default (443)."
     }
-   }
+   },
+   "provider": "azure.ai.inference"
   },
   "anthropic.gen_ai.client.inference": {
    "span": "gen_ai.client.inference",
@@ -2323,7 +2598,8 @@
      "level": "recommended",
      "condition": ""
     }
-   }
+   },
+   "provider": "anthropic"
   },
   "aws.bedrock.gen_ai.client.inference": {
    "span": "gen_ai.client.inference",
@@ -2340,7 +2616,8 @@
      "level": "recommended",
      "condition": ""
     }
-   }
+   },
+   "provider": "aws.bedrock"
   },
   "gen_ai.execute_tool.transfer": {
    "span": "gen_ai.execute_tool",
@@ -2443,6 +2720,211 @@
   }
  },
  "content": {
+  "gen_ai.tool.definitions": {
+   "$defs": {
+    "FunctionToolDefinition": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "function",
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "description": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "parameters": {
+       "anyOf": [
+        {
+         "$ref": "http://json-schema.org/draft-07/schema#"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "type",
+      "name"
+     ],
+     "type": "object"
+    },
+    "GenericToolDefinition": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "not": {
+        "enum": [
+         "function"
+        ]
+       },
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "name"
+     ],
+     "type": "object"
+    }
+   },
+   "items": {
+    "anyOf": [
+     {
+      "$ref": "#/$defs/FunctionToolDefinition"
+     },
+     {
+      "$ref": "#/$defs/GenericToolDefinition"
+     }
+    ]
+   },
+   "type": "array"
+  },
+  "gen_ai.retrieval.documents": {
+   "$defs": {
+    "RetrievalDocument": {
+     "additionalProperties": true,
+     "properties": {
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "score": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "type": "object"
+    }
+   },
+   "items": {
+    "$ref": "#/$defs/RetrievalDocument"
+   },
+   "type": "array"
+  },
+  "gen_ai.memory.records": {
+   "$defs": {
+    "MemoryRecord": {
+     "additionalProperties": true,
+     "properties": {
+      "content": {},
+      "id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "metadata": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "score": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "content"
+     ],
+     "type": "object"
+    }
+   },
+   "items": {
+    "$ref": "#/$defs/MemoryRecord"
+   },
+   "type": "array"
+  },
+  "gen_ai.system_instructions": {
+   "$defs": {
+    "GenericSystemInstructionPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "not": {
+        "enum": [
+         "text"
+        ]
+       },
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "TextPart": {
+     "additionalProperties": true,
+     "properties": {
+      "type": {
+       "const": "text",
+       "type": "string"
+      },
+      "content": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "content"
+     ],
+     "type": "object"
+    }
+   },
+   "items": {
+    "anyOf": [
+     {
+      "$ref": "#/$defs/TextPart"
+     },
+     {
+      "$ref": "#/$defs/GenericSystemInstructionPart"
+     }
+    ]
+   },
+   "type": "array"
+  },
   "gen_ai.input.messages": {
    "$defs": {
     "BlobPart": {
@@ -3394,211 +3876,20 @@
     "$ref": "#/$defs/OutputMessage"
    },
    "type": "array"
-  },
-  "gen_ai.system_instructions": {
-   "$defs": {
-    "GenericSystemInstructionPart": {
-     "additionalProperties": true,
-     "properties": {
-      "type": {
-       "not": {
-        "enum": [
-         "text"
-        ]
-       },
-       "type": "string"
-      }
-     },
-     "required": [
-      "type"
-     ],
-     "type": "object"
-    },
-    "TextPart": {
-     "additionalProperties": true,
-     "properties": {
-      "type": {
-       "const": "text",
-       "type": "string"
-      },
-      "content": {
-       "type": "string"
-      }
-     },
-     "required": [
-      "type",
-      "content"
-     ],
-     "type": "object"
-    }
-   },
-   "items": {
-    "anyOf": [
-     {
-      "$ref": "#/$defs/TextPart"
-     },
-     {
-      "$ref": "#/$defs/GenericSystemInstructionPart"
-     }
-    ]
-   },
-   "type": "array"
-  },
-  "gen_ai.tool.definitions": {
-   "$defs": {
-    "FunctionToolDefinition": {
-     "additionalProperties": true,
-     "properties": {
-      "type": {
-       "const": "function",
-       "type": "string"
-      },
-      "name": {
-       "type": "string"
-      },
-      "description": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      },
-      "parameters": {
-       "anyOf": [
-        {
-         "$ref": "http://json-schema.org/draft-07/schema#"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     },
-     "required": [
-      "type",
-      "name"
-     ],
-     "type": "object"
-    },
-    "GenericToolDefinition": {
-     "additionalProperties": true,
-     "properties": {
-      "type": {
-       "not": {
-        "enum": [
-         "function"
-        ]
-       },
-       "type": "string"
-      },
-      "name": {
-       "type": "string"
-      }
-     },
-     "required": [
-      "type",
-      "name"
-     ],
-     "type": "object"
-    }
-   },
-   "items": {
-    "anyOf": [
-     {
-      "$ref": "#/$defs/FunctionToolDefinition"
-     },
-     {
-      "$ref": "#/$defs/GenericToolDefinition"
-     }
-    ]
-   },
-   "type": "array"
-  },
-  "gen_ai.retrieval.documents": {
-   "$defs": {
-    "RetrievalDocument": {
-     "additionalProperties": true,
-     "properties": {
-      "id": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      },
-      "score": {
-       "anyOf": [
-        {
-         "type": "number"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     },
-     "type": "object"
-    }
-   },
-   "items": {
-    "$ref": "#/$defs/RetrievalDocument"
-   },
-   "type": "array"
-  },
-  "gen_ai.memory.records": {
-   "$defs": {
-    "MemoryRecord": {
-     "additionalProperties": true,
-     "properties": {
-      "content": {},
-      "id": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      },
-      "metadata": {
-       "anyOf": [
-        {
-         "additionalProperties": true,
-         "type": "object"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      },
-      "score": {
-       "anyOf": [
-        {
-         "type": "number"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      }
-     },
-     "required": [
-      "content"
-     ],
-     "type": "object"
-    }
-   },
-   "items": {
-    "$ref": "#/$defs/MemoryRecord"
-   },
-   "type": "array"
   }
- }
+ },
+ "private": [
+  "gen_ai.completion",
+  "gen_ai.input.messages",
+  "gen_ai.memory.query.text",
+  "gen_ai.memory.records",
+  "gen_ai.output.messages",
+  "gen_ai.prompt",
+  "gen_ai.prompt.variables",
+  "gen_ai.retrieval.documents",
+  "gen_ai.retrieval.query.text",
+  "gen_ai.system_instructions",
+  "gen_ai.tool.call.arguments",
+  "gen_ai.tool.call.result"
+ ]
 }

@@ -78,9 +78,9 @@ def test_span_types():
 
 
 def test_compliant_chat_span_has_no_errors():
-    findings, counts = lint_span(make_span("chat gpt-x", GOOD_CHAT))
+    findings, tally = lint_span(make_span("chat gpt-x", GOOD_CHAT))
     assert [f for f in findings if f.level in ("error", "warning")] == []
-    assert counts["required"] == counts["required_present"]
+    assert all(tally.required.values()) and all(tally.recommended.values()) and all(tally.values.values())
 
 
 def test_common_mistakes_are_reported():
@@ -139,8 +139,8 @@ def test_tool_span_and_trace_level_checks(tmp_path):
     assert report.by_type["gen_ai.execute_tool"] == 2
     codes = {f.code for f in report.findings}
     assert {"orphan-span", "missing-error-type"} <= codes
-    assert 0 < report.coverage <= 100
-    assert "| error | missing-error-type | 1 |" in report.to_markdown()
+    assert 0 < report.completeness < 100 and report.correctness == 100
+    assert "| missing | error | missing-error-type | 1 |" in report.to_markdown()
 
 
 def test_jsonl_and_missing_service_name(tmp_path):
@@ -157,11 +157,14 @@ def test_cli(tmp_path, capsys):
     good = tmp_path / "good.json"
     good.write_text(json.dumps(trace([span("chat gpt-x", "c1", None, 3, GOOD_CHAT)])), encoding="utf-8")
     assert main(["check", str(good)]) == 0
-    assert "coverage 100/100" in capsys.readouterr().out
+    assert capsys.readouterr().out.splitlines()[1:3] == [
+        "completeness 100/100: 0 of the 12 attributes that the conventions ask for are missing",
+        "correctness 100/100: 0 of the 21 recorded values are wrong"]
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps(trace([span("llm", "c1", None, 3, {"gen_ai.operation.name": "chat"})])), encoding="utf-8")
     assert main(["check", str(bad)]) == 1
-    assert main(["check", str(good), "--min-coverage", "101"]) == 1
+    for option in ("--min-completeness", "--min-correctness"):
+        assert main(["check", str(good), option, "101"]) == 1 and main(["check", str(good), option, "100"]) == 0
     capsys.readouterr()
     assert main(["check", str(bad), "--json"]) == 1
     data = json.loads(capsys.readouterr().out)
@@ -260,7 +263,7 @@ def test_patterns_are_filled_in(tmp_path, capsys):
     assert main(["check", str(tmp_path / "?.json")]) == 0
     assert capsys.readouterr().out.startswith("2 spans")
     assert main(["check", str(tmp_path / "[x].json")]) == 0
-    assert capsys.readouterr().out.startswith("1 spans")
+    assert capsys.readouterr().out.startswith("1 span, 1 GenAI span, 0 errors")
     assert main(["check", str(tmp_path / "none*.json")]) == 2
 
 
@@ -278,16 +281,20 @@ def chat(**changes):
 def test_a_span_without_an_operation_is_reported():
     bare = {k: v for k, v in GOOD_CHAT.items() if k != "gen_ai.operation.name"}
     report = lint([make_span("chat gpt-x", bare), make_span("GET /", {"gen_ai.conversation.id": "1", "http.request.method": "GET"})])
-    assert report.genai_spans == 1 and report.coverage == 0 and report.by_type == {"unknown": 1}
+    assert report.genai_spans == 1 and report.by_type == {"unknown": 1}
+    assert (report.asked, report.missing) == (2, 1)  # the operation is missing, the name of the service is not
     assert [f.message for f in report.errors] == ["gen_ai.operation.name is required on GenAI spans"]
     both = lint([make_span("chat gpt-x", bare), make_span("chat gpt-x", GOOD_CHAT)])
-    assert both.coverage == 85  # three of four required attributes, all recommended ones
+    assert (both.asked, both.missing) == (13, 1) and both.completeness == math.floor(10 * (60 * 5 / 6 + 40)) / 10
 
 
-def test_an_unknown_operation_has_no_score():
-    report = lint([make_span("x", {"gen_ai.operation.name": "divine"})])
-    assert report.coverage == 0 and {f.code for f in report.warnings} == {"unknown-operation"}
-    assert lint([make_span("x", {"gen_ai.operation.name": "divine"}), make_span("chat gpt-x", GOOD_CHAT)]).coverage == 100
+def test_an_unknown_operation_asks_for_nothing():
+    unknown = make_span("x", {"gen_ai.operation.name": "divine"})
+    report = lint([unknown])
+    assert report.completeness == 0 and report.asked == 0 and {f.code for f in report.warnings} == {"unknown-operation"}
+    assert (report.values, report.wrong, report.correctness) == (2, 1, 50)  # the operation, and the status of the span
+    both = lint([unknown, make_span("chat gpt-x", GOOD_CHAT)])
+    assert both.completeness == 100 and both.wrong == 1
 
 
 def test_every_operation_of_the_conventions_has_a_span_type():
@@ -300,29 +307,96 @@ def test_every_operation_of_the_conventions_has_a_span_type():
     assert span_type(make_span("x", {"gen_ai.operation.name": ["chat"]})) == "unknown"
 
 
-def test_coverage_is_the_documented_formula():
+def test_completeness_is_the_documented_formula():
     required = {"gen_ai.operation.name": "chat", "gen_ai.request.model": "m"}
     report = lint([make_span("chat m", required)])
-    assert report.coverage == 30  # one of two required attributes, none of the recommended ones
+    assert report.completeness == 45  # three of four required ones (service.name is there), none of the recommended
     recommended = sum(1 for key, rule in conventions()["spans"]["gen_ai.client.inference"]["attributes"].items()
                       if rule["level"] == "recommended" and not rule["condition"] and key not in ONLY_WHEN_GIVEN)
-    half = lint([make_span("chat m", {**required, "gen_ai.provider.name": "x_ai", "gen_ai.usage.input_tokens": 0})])
-    assert half.coverage == math.floor(10 * (60 + 40 / recommended)) / 10
+    one = lint([make_span("chat m", {**required, "gen_ai.provider.name": "x_ai", "gen_ai.usage.input_tokens": 0})])
+    assert one.completeness == math.floor(10 * (60 + 40 / recommended)) / 10
     tool = lint([make_span("execute_tool", {"gen_ai.operation.name": "execute_tool"}, kind="internal")])
-    assert tool.coverage == 50  # nothing is recommended without a condition, so the required ones decide
+    assert tool.completeness == math.floor(1000 * 2 / 3) / 10  # nothing is recommended, so the required ones decide
+
+
+TEXT = {key: value if isinstance(value, str) else json.dumps(value) for key, value in GOOD_CHAT.items()}
+
+
+def test_a_complete_trace_with_wrong_types_is_not_correct(tmp_path, capsys):
+    """An exporter that writes every value as text leaves nothing out, and no sum of its token counts works."""
+    path = save(tmp_path, json.dumps(trace([span("chat gpt-x", "1", None, 3, TEXT)])))
+    report = lint(load_spans(path))
+    wrong = {key for key, value in GOOD_CHAT.items() if not isinstance(value, str)}
+    assert report.completeness == 100 and report.missing == 0
+    assert report.wrong == len(wrong) == 10 and report.values == len(GOOD_CHAT) + 3
+    assert report.correctness == math.floor(1000 * (len(GOOD_CHAT) - 7) / (len(GOOD_CHAT) + 3)) / 10
+    assert {f.attribute for f in report.errors} == wrong and {f.code for f in report.errors} == {"wrong-type"}
+    assert main(["check", str(path), "--min-completeness", "100"]) == 1
+    out = capsys.readouterr().out
+    assert "completeness 100/100: 0 of" in out and "correctness 52.3/100: 10 of the 21 recorded values are wrong" in out
+
+
+def test_each_finding_lowers_the_score_that_it_is_about():
+    """Completeness is 100 when nothing is missing and correctness when nothing is wrong, and not otherwise."""
+    good = {"name": "chat gpt-x", "attributes": GOOD_CHAT}
+    cases = {
+        "missing-required": {"attributes": {k: v for k, v in GOOD_CHAT.items() if k != "gen_ai.request.model"}, "name": "chat"},
+        "missing-recommended": {"attributes": {k: v for k, v in GOOD_CHAT.items() if k != "gen_ai.usage.output_tokens"}},
+        "missing-conditional": {"attributes": {k: v for k, v in GOOD_CHAT.items() if k != "server.port"}},
+        "missing-error-type": {"error": True},
+        "wrong-type": {"attributes": chat(gen_ai__usage__input_tokens="120")},
+        "wrong-content": {"attributes": chat(gen_ai__input__messages="Hi")},
+        "enum-case": {"attributes": chat(gen_ai__provider__name="OpenAI")},
+        "unknown-operation": {"attributes": {"gen_ai.operation.name": "divine"}},
+        "deprecated-attribute": {"attributes": chat(gen_ai__system="openai")},
+        "unknown-attribute": {"attributes": chat(gen_ai__usage__input_token=120)},
+        "span-name": {"name": "llm"}, "span-kind": {"kind": "server"}, "status-ok": {"ok": True},
+        "status-not-error": {"attributes": {**GOOD_CHAT, "error.type": "timeout"}},
+    }
+    for code, changes in {None: {}, **cases}.items():
+        report = lint([make_span(**{**good, **changes})])
+        about = {f.about for f in report.findings} - {"note"}
+        assert about == ({"missing" if code.startswith("missing") else "wrong"} if code else set()), code
+        assert code is None or code in {f.code for f in report.findings}
+        assert (report.missing > 0) == ("missing" in about) and (report.wrong > 0) == ("wrong" in about)
+        assert (report.correctness < 100) == (report.wrong > 0), code
+        assert code == "unknown-operation" or (report.completeness < 100) == (report.missing > 0), code
+    nameless = lint([Span("chat gpt-x", "client", GOOD_CHAT)])
+    assert {f.code for f in nameless.warnings} == {"missing-service-name"} and nameless.missing == 1 and nameless.completeness < 100
+
+
+def test_several_findings_about_one_value_count_once():
+    report = lint([make_span("chat gpt-x", {**GOOD_CHAT, "gen_ai.operation.name": ["chat"], "error.type": "x"}, ok=True)])
+    assert {f.code for f in report.warnings} == {"status-ok", "status-not-error"} and report.values == len(GOOD_CHAT) + 2
+    assert report.wrong == 2  # the operation and the status; without an operation nothing says what kind and name should be
+
+
+def test_one_wrong_value_among_many_is_not_rounded_away():
+    spans = [make_span("chat gpt-x", GOOD_CHAT) for _ in range(200)]
+    assert lint([*spans, make_span("chat", GOOD_CHAT)]).correctness == 99.9
+    assert lint([*spans, make_span("chat gpt-x", {**GOOD_CHAT, "gen_ai.response.id": ""})]).completeness == 99.9
+
+
+def test_values_of_other_spans_and_other_people_are_not_judged():
+    other = lint([make_span("GET /", {"http.request.method": "GET", "server.port": "443", "error.type": "500"})])
+    assert other.values == 0 and other.findings == [] and other.correctness == other.completeness == 0
+    agent = lint([make_span("GET /", {"gen_ai.agent.name": 5, "server.port": "443"})])
+    assert (agent.values, agent.wrong, agent.asked) == (1, 1, 0)  # the name of the agent is one of the conventions
+    assert lint([make_span("chat gpt-x", {**GOOD_CHAT, "team": 1, "gen_ai.response.model": None})]).values == len(GOOD_CHAT) + 2
 
 
 def test_the_printed_score_can_be_used_as_the_limit(tmp_path, capsys):
-    path = save(tmp_path, json.dumps(trace([span("chat m", "1", None, 3, {"gen_ai.operation.name": "chat", "gen_ai.request.model": "m",
-                                                                          "gen_ai.provider.name": "x_ai", "gen_ai.response.id": "1"})])))
+    path = save(tmp_path, json.dumps(trace([span("chat", "1", None, 3, {"gen_ai.operation.name": "chat", "gen_ai.request.model": "m",
+                                                                        "gen_ai.provider.name": "x_ai", "gen_ai.response.id": "1"})])))
     main(["check", str(path)])
-    shown = re.search(r"coverage ([\d.]+)/100", capsys.readouterr().out)[1]
-    assert "." in shown
-    assert main(["check", str(path), "--min-coverage", shown]) == 0
-    capsys.readouterr()
+    out = capsys.readouterr().out
     main(["check", str(path), "--markdown"])
-    assert f"coverage {shown}/100" in capsys.readouterr().out
-    assert main(["check", str(path), "--min-coverage", str(float(shown) + 0.1)]) == 1
+    markdown = capsys.readouterr().out
+    for score, option in (("completeness", "--min-completeness"), ("correctness", "--min-correctness")):
+        shown = re.search(rf"{score} ([\d.]+)/100", out)[1]
+        assert "." in shown and f"{score} {shown}/100" in markdown
+        assert main(["check", str(path), option, shown]) == 0
+        assert main(["check", str(path), option, str(float(shown) + 0.1)]) == 1
 
 
 def test_rules_of_the_providers():
@@ -397,6 +471,7 @@ def test_span_names():
     ("gen_ai.request.temprature", "gen_ai.request.temperature"), ("gen_ai.request.model_name", "gen_ai.request.model"),
     ("gen_ai.tool.arguments", "gen_ai.tool.call.arguments"), ("gen_ai.request.top_P", "gen_ai.request.top_p"),
     ("gen_ai.usage.prompt_token", "gen_ai.usage.input_tokens"),  # the replacement of the deprecated name
+    ("gen_ai.usage.partial.input_tokens", None), ("gen_ai.agent.call.id", None),  # more words say something else
     ("gen_ai.usage.total_tokens", None), ("gen_ai.request.n", None), ("gen_ai.response.text", None), ("gen_ai.request.type", None),
 ])
 def test_suggested_names(name, intended):
@@ -447,7 +522,7 @@ def test_a_request_without_optional_settings_is_complete():
     for provider in ("openai", "anthropic", "aws.bedrock", "x_ai"):
         attributes = {**bare, "gen_ai.provider.name": provider}
         assert found(attributes, "chat gpt-x") == set()
-        assert lint([make_span("chat gpt-x", attributes)]).coverage == 100
+        assert lint([make_span("chat gpt-x", attributes)]).completeness == 100
 
 
 def test_the_name_without_the_value_that_belongs_to_it():
@@ -478,7 +553,7 @@ def test_the_status_and_the_error_type_agree():
 
     failed = {**GOOD_CHAT, "error.type": "timeout"}
     assert codes(error=True) == {"missing-error-type"} and codes(error=True, attributes=failed) == set()
-    assert codes(attributes=failed) == {"missing-error-status"} and codes(ok=True) == {"status-ok"}
+    assert codes(attributes=failed) == {"status-not-error"} and codes(ok=True) == {"status-ok"}
     for attributes in ({"gen_ai.operation.name": "divine"}, {"gen_ai.request.model": "m"}):  # no rules, but the status counts
         assert "missing-error-type" in codes(attributes=attributes, error=True)
     assert codes(attributes={"http.request.method": "GET"}, error=True, ok=True) == set()
@@ -499,9 +574,10 @@ def test_every_finding_about_an_attribute_names_it():
     attributes = {"gen_ai.operation.name": "Chat", "gen_ai.system": "x", "gen_ai.usage.input_token": 1, "gen_ai.request.max_tokens": "5",
                   "gen_ai.input.messages": "x", "server.address": "a", "error.type": "x"}
     for finding in lint_span(make_span("chat", attributes, kind="server"))[0]:
-        expected = "" if finding.code in ("span-name", "span-kind") else "error.type" if "error" in finding.code else finding.message.split(" ")[0]
-        assert finding.attribute == expected, finding
-    assert "attribute" in lint([make_span("x", attributes)]).to_dict()["findings"][0]
+        of_the_span = finding.code.startswith(("span-", "status-"))
+        assert finding.attribute == ("" if of_the_span else finding.message.split(" ")[0]), finding
+    first = lint([make_span("x", attributes)]).to_dict()["findings"][0]
+    assert first["attribute"] == "gen_ai.operation.name" and first["about"] == "wrong"
 
 
 PART = {"type": "text", "content": "Hi"}
@@ -601,8 +677,8 @@ def test_names_from_a_trace_are_printed_on_one_line(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "\x1b" not in out and "[a|b [2J<i> ] gen_ai.system is deprecated" in out
     assert main(["check", str(path), "--markdown"]) == 1
-    rows = capsys.readouterr().out.splitlines()[4:]
-    assert rows and all(row.replace("\\|", "").count("|") == 5 for row in rows) and "&lt;i>" in rows[0]
+    rows = capsys.readouterr().out.partition("\n|---|---|---|---|---|\n")[2].splitlines()
+    assert rows and all(row.replace("\\|", "").count("|") == 6 for row in rows) and "&lt;i>" in rows[0]
 
 
 def test_strict_and_info(tmp_path, capsys):

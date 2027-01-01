@@ -2,6 +2,14 @@
 grpcio==1.86.1
 opentelemetry-proto==1.46.2
 
+# How the conventions are read: their files, and the JSON schemas of recorded content.
+PyYAML==6.0.5
+jsonschema==4.26.0
+
 # What these packages need, pinned so that the figures stay the same.
+attrs==26.2.0
+jsonschema-specifications==2025.9.1
 protobuf==7.37.1
+referencing==0.37.0
+rpds-py==2026.12.2
 typing-extensions==4.16.0

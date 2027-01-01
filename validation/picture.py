@@ -43,20 +43,29 @@ def share(hits: int, cases: int) -> tuple[float, float, float]:
 
 
 NAME = "Signal"
-HALF = RESULTS["figures"]["published"]
-FOUND = HALF["problems of the checker"]["all"]
+HALF = RESULTS["release"]["figures"]["published"]
+KNOWN = HALF["problems of the checker"]
+FOUND, MISSING = KNOWN["all"], KNOWN["by kind"]["missing attribute"]
+WRONG = {each: FOUND[each] - MISSING[each] for each in FOUND}
+NAMES = KNOWN["by kind"]["name of an attribute"]
 OWN = HALF["problems of brillQ Signal"]["all"]
-NAMES = HALF["problems of the checker"]["by kind"]["name of an attribute"]
 HOLD = OWN["by the checker"] + OWN["by the documents only"]
+NEXT = RESULTS["coming"]["figures"]["published"]["problems of the checker"]["all"]
 
 GROUPS = [
-    Group("Problems found", f"{FOUND['of']} that OpenTelemetry's checker reports", [
-        Bar("brillQ Signal", *share(FOUND["found"], FOUND["of"])),
-        Bar("a look at the attribute names alone", *share(NAMES["found"], FOUND["of"]), own=False),
+    Group("Missing data found", f"{MISSING['of']} attributes that OpenTelemetry's checker calls missing", [
+        Bar("brillQ Signal", *share(MISSING["found"], MISSING["of"])),
+    ]),
+    Group("Wrong data found", f"{WRONG['of']} names, types and values that it calls wrong", [
+        Bar("brillQ Signal", *share(WRONG["found"], WRONG["of"])),
+        Bar("a look at the attribute names alone", *share(NAMES["found"], WRONG["of"]), own=False),
     ]),
     Group("Reported problems that hold", f"{OWN['of']} errors and warnings of brillQ Signal", [
         Bar("by the checker or the documents", *share(HOLD, OWN["of"])),
         Bar("by the checker alone", *share(OWN["by the checker"], OWN["of"]), own=False),
+    ]),
+    Group("Found by the next conventions", f"{NEXT['of']} problems, {RESULTS['coming']['conventions']}", [
+        Bar("brillQ Signal", *share(NEXT["found"], NEXT["of"])),
     ]),
 ]
 MARKED = f"{FOUND['found']} of {FOUND['of']} problems"
@@ -64,7 +73,7 @@ VERDICT = f"{MARKED} that OpenTelemetry's own checker finds are found here as we
 WHOSE = f"The spans come from {len(HALF['packages'])} instrumentations by OpenTelemetry, OpenLLMetry and Logfire, the checker from OpenTelemetry."
 WEAK = "Not checked:"
 MISSED = "events, metrics and attributes outside GenAI. OpenTelemetry's checker judges them too."
-SOURCE = "Checker: weaver 0.28 with the rules of the conformance project. Measured by brillQ."
+SOURCE = "Checker: weaver with the rules of the conformance project. Measured by brillQ."
 
 
 def _bar(stage: Stage, bar: Bar, left: float, full: float, y: float, at: float) -> None:

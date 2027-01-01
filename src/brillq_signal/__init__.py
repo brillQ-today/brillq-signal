@@ -8,7 +8,7 @@ from .lint import (
     Finding,
     Report,
     Span,
-    conventions,
+    Tally,
     lint,
     lint_span,
     load_spans,
@@ -16,11 +16,14 @@ from .lint import (
     span_type,
     spans_from_otlp,
 )
+from .rules import Conventions, conventions
 
 __all__ = [
+    "Conventions",
     "Finding",
     "Report",
     "Span",
+    "Tally",
     "__version__",
     "conventions",
     "lint",

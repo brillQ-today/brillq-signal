@@ -1,4 +1,5 @@
-"""Compares brillQ Signal with OpenTelemetry's own checker on the spans of spans.jsonl.xz.
+"""Compares brillQ Signal with OpenTelemetry's own checker on the spans of spans.jsonl.xz, for two versions of the
+conventions: the release that the package carries and a state of the coming version.
 
     python validation/run.py            # measures and writes results.json
     python validation/run.py --check    # exit code 1 when a figure differs from results.json
@@ -12,27 +13,35 @@ import hashlib
 import json
 import lzma
 import random
+import runpy
 import sys
 import time
 from collections import Counter, defaultdict
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from checker import CONFORMANCE, CONVENTIONS, WEAVER, Checker, Problems
+from checker import COMING, RELEASE, Checker, Problems
 from documents import Documents
 
-from brillq_signal import lint_span, spans_from_otlp
+from brillq_signal import Conventions, conventions, lint_span, spans_from_otlp
 from brillq_signal.lint import NAMESPACES, Span
 
 HERE = Path(__file__).resolve().parent
 KINDS = {"unknown-attribute": "name of an attribute", "deprecated-attribute": "name of an attribute", "wrong-type": "type",
          "enum-case": "value", "custom-value": "value", "unknown-operation": "value", "missing-required": "missing attribute",
-         "missing-recommended": "missing attribute", "missing-conditional": "missing attribute", "span-name": "name of the span",
-         "span-kind": "kind of the span", "missing-error-type": "error", "missing-error-status": "error", "status-ok": "status",
-         "wrong-content": "content"}
-OF_THE_SPAN = ("name of the span", "kind of the span", "error", "status")
+         "missing-recommended": "missing attribute", "missing-conditional": "missing attribute", "missing-error-type": "missing attribute",
+         "span-name": "name of the span", "span-kind": "kind of the span", "status-not-error": "status of the span",
+         "status-ok": "status of the span", "wrong-content": "content"}
+OF_THE_SPAN = ("name of the span", "kind of the span", "status of the span")
 Unit = tuple[str, str, str, str]  # package, operation, kind of problem, attribute
+Row = dict[str, Any]
+
+
+def recording(file: Path = HERE / "spans.jsonl.xz") -> list[Row]:
+    with lzma.open(file, "rt", encoding="utf-8") as lines:
+        return [json.loads(line) for line in lines]
 
 
 def halves(packages: Iterable[str]) -> dict[str, list[str]]:
@@ -49,11 +58,16 @@ def halves(packages: Iterable[str]) -> dict[str, list[str]]:
     return out
 
 
-def signal(span: Span) -> tuple[Problems, Problems]:
+def read(row: Row) -> Span:
+    [span] = spans_from_otlp({"resourceSpans": [{"scopeSpans": [{"spans": [row]}]}]})
+    return span
+
+
+def signal(span: Span, rules: Conventions) -> tuple[Problems, Problems]:
     """What brillQ Signal finds on a span: everything, and the errors and warnings."""
     every: Problems = {}
     serious: Problems = {}
-    for finding in lint_span(span)[0]:
+    for finding in lint_span(span, rules)[0]:
         if finding.code in KINDS:
             kind = KINDS[finding.code]
             key = (kind, "" if kind in OF_THE_SPAN else finding.attribute)
@@ -68,14 +82,14 @@ def _operation(attributes: dict[str, Any]) -> str:
     return next((str(attributes[name]) for name in names if attributes.get(name)), "none")
 
 
-def compare(rows: list[dict[str, Any]], found: list[Problems], documents: Documents) -> dict[str, Any]:
+def compare(rows: list[Row], found: list[Problems], documents: Documents, rules: Conventions) -> dict[str, Any]:
     known: dict[Unit, list[int]] = defaultdict(lambda: [0, 0])  # spans with the problem, and those where brillQ Signal has it too
     words: dict[Unit, set[str]] = defaultdict(set)
     own: dict[Unit, Counter[str]] = defaultdict(Counter)  # what bears the problem out, by spans
     for row, theirs in zip(rows, found, strict=True):
-        [span] = spans_from_otlp({"resourceSpans": [{"scopeSpans": [{"spans": [row]}]}]})
-        seen = {"name": span.name, "kind": span.kind, "attributes": span.attributes}
-        every, serious = signal(span)
+        span = read(row)
+        seen: dict[str, Any] = {"name": span.name, "kind": span.kind, "attributes": span.attributes}
+        every, serious = signal(span, rules)
         about = (row["package"], _operation(span.attributes))
         for key in theirs:
             unit = (*about, *key)
@@ -119,6 +133,48 @@ def compare(rows: list[dict[str, Any]], found: list[Problems], documents: Docume
     }
 
 
+def complete(rows: list[Row], rules: Conventions) -> dict[str, int]:
+    """Spans on which everything is there that the conventions ask for, and those of them that hold a wrong value."""
+    out = {"spans": 0, "complete": 0, "complete and wrong": 0}
+    for row in rows:
+        tally = lint_span(read(row), rules)[1]
+        asked = {**tally.required, **tally.recommended}
+        if asked:
+            whole = all(asked.values())
+            out["spans"] += row["times"]
+            out["complete"] += row["times"] * whole
+            out["complete and wrong"] += row["times"] * (whole and not all(tally.values.values()))
+    return out
+
+
+class Measurement:
+    """What the checker and brillQ Signal find on the recorded spans by the conventions at one commit."""
+
+    def __init__(self, rows: list[Row], commit: str, cache: Path) -> None:
+        self.rows = rows
+        checker = Checker(commit, cache)
+        build = runpy.run_path(str(HERE.parent / "tools" / "build_conventions.py"))["build"]
+        data, self.unread = build(checker.conventions, commit, checker.date)
+        self.rules = Conventions(data)
+        self.documents = Documents(checker.conventions / "docs")
+        start = time.perf_counter()
+        self.found = checker.problems(rows, NAMESPACES)
+        self.seconds = time.perf_counter() - start
+        self.unread += [f"the checker has a finding that is not compared: {name}" for name in sorted(checker.unknown)]
+        self.versions = checker.versions
+
+    def half(self, packages: list[str]) -> tuple[list[Row], list[Problems]]:
+        chosen = [index for index, row in enumerate(self.rows) if row["package"] in packages]
+        return [self.rows[index] for index in chosen], [self.found[index] for index in chosen]
+
+    def results(self) -> dict[str, Any]:
+        figures: dict[str, Any] = {}
+        for name, packages in halves(row["package"] for row in self.rows).items():
+            rows, found = self.half(packages)
+            figures[name] = {**compare(rows, found, self.documents, self.rules), "complete spans": complete(rows, self.rules)}
+        return {"conventions": self.rules["version"], "date": self.rules["date"], "versions": self.versions, "not read": self.unread, "figures": figures}
+
+
 def show(name: str, figures: dict[str, Any]) -> None:
     known, own = figures["problems of the checker"], figures["problems of brillQ Signal"]
     print(f"\n{name} half: {len(figures['packages'])} packages, {figures['spans']:,} spans")
@@ -133,17 +189,19 @@ def show(name: str, figures: dict[str, Any]) -> None:
     for entry in known["not found"]:
         print(f"  not found: {entry['package']}, {entry['operation']}, {entry['kind']} {entry['attribute']} ({entry['spans']} spans; "
               f"the documents bear it out: {entry['the documents bear it out']})")
+    spans = figures["complete spans"]
+    print(f"  {spans['complete']:,} of {spans['spans']:,} GenAI spans are complete, {spans['complete and wrong']:,} of them hold a wrong value")
 
 
-def sample(rows: list[dict[str, Any]], found: list[Problems], documents: Documents, number: int) -> None:
-    cases = {}
+def sample(rows: list[Row], found: list[Problems], documents: Documents, rules: Conventions, number: int) -> None:
+    cases: dict[Unit, tuple[str, dict[str, Any], str, str]] = {}
     for row, theirs in zip(rows, found, strict=True):
-        [span] = spans_from_otlp({"resourceSpans": [{"scopeSpans": [{"spans": [row]}]}]})
-        seen = {"name": span.name, "kind": span.kind, "attributes": span.attributes}
-        for key, message in signal(span)[1].items():
+        span = read(row)
+        seen: dict[str, Any] = {"name": span.name, "kind": span.kind, "attributes": span.attributes}
+        for key, message in signal(span, rules)[1].items():
             if key not in theirs:
                 cases.setdefault((row["package"], _operation(span.attributes), *key), (row["test"], seen, message, documents.verdict(seen, *key)))
-    for unit in random.Random(2026).sample(sorted(cases), number):
+    for unit in random.Random(2026).sample(sorted(cases), min(number, len(cases))):
         test, seen, message, verdict = cases[unit]
         short = {key: str(value)[:60] for key, value in seen["attributes"].items()}
         print(f"\n{unit[0]}: {test}\n  {seen['name']!r}, {seen['kind']}, {short}\n  {message}\n  the documents bear it out: {verdict}")
@@ -153,31 +211,27 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="compare with results.json and write nothing")
     parser.add_argument("--sample", type=int, default=0, metavar="N", help="show N random problems that only brillQ Signal reports")
-    parser.add_argument("--spans", type=Path, help="measure another recording by record.py and only show the figures")
+    parser.add_argument("--spans", type=Path, default=HERE / "spans.jsonl.xz", help="measure another recording by record.py and only show the figures")
     parser.add_argument("--cache", type=Path, default=HERE / ".cache", help="where the downloads are kept")
     args = parser.parse_args()
-    checker = Checker(args.cache)
-    documents = Documents(checker.documents)
-    with lzma.open(args.spans or HERE / "spans.jsonl.xz", "rt", encoding="utf-8") as file:
-        rows = [json.loads(line) for line in file]
-    start = time.perf_counter()
-    found = checker.problems(rows, NAMESPACES)
-    theirs = time.perf_counter() - start
+    rows = recording(args.spans)
+    with ThreadPoolExecutor() as pool:  # the checkers are programs of their own, so they run side by side
+        release, coming = pool.map(lambda commit: Measurement(rows, commit, args.cache), (RELEASE, COMING))
+    if release.rules != conventions():
+        raise SystemExit("the package carries other conventions than tools/build_conventions.py makes from the release")
     start = time.perf_counter()
     for row in rows:
-        lint_span(spans_from_otlp({"resourceSpans": [{"scopeSpans": [{"spans": [row]}]}]})[0])
-    print(f"{len(rows):,} different spans: the checker took {theirs:.0f} s, brillQ Signal {time.perf_counter() - start:.1f} s")
-    figures: dict[str, Any] = {}
-    for name, packages in halves(row["package"] for row in rows).items():
-        chosen = [index for index, row in enumerate(rows) if row["package"] in packages]
-        half = [rows[index] for index in chosen], [found[index] for index in chosen]
-        figures[name] = compare(*half, documents)
-        show(name, figures[name])
-        if args.sample and name == "published":
-            sample(*half, documents, args.sample)
-    results = {"versions": {"weaver": WEAVER, "semantic-conventions-genai": CONVENTIONS, "semantic-conventions-conformance": CONFORMANCE},
-               "figures": figures}
-    if args.spans:
+        lint_span(read(row))
+    print(f"{len(rows):,} different spans: the checker took {release.seconds:.0f} s, brillQ Signal {time.perf_counter() - start:.1f} s")
+    results = {}
+    for name, measured in (("release", release), ("coming", coming)):
+        results[name] = measured.results()
+        print(f"\nConventions {results[name]['conventions']} of {results[name]['date']}" + "".join(f"\n  not read: {point}" for point in measured.unread))
+        for half, figures in results[name]["figures"].items():
+            show(half, figures)
+        if args.sample:
+            sample(*measured.half(results[name]["figures"]["published"]["packages"]), measured.documents, measured.rules, args.sample)
+    if args.spans != HERE / "spans.jsonl.xz":
         return 0
     file_with_results = HERE / "results.json"
     if args.check:
