@@ -45,7 +45,7 @@ def test_the_readme_names_every_program_with_the_version_that_is_installed():
     assert {file.stem for file in (ROOT / "examples" / "frameworks").glob("*.py")} == FRAMEWORKS.keys()
     for name, (package, *_) in FRAMEWORKS.items():
         [pinned] = re.findall(rf'"{package}(?:\[\w+\])?==(\d+\.\d+)', groups)
-        assert f"(examples/frameworks/{name}.py) {pinned} |" in README, (package, pinned)
+        assert f"examples/frameworks/{name}.py) {pinned} |" in README, (package, pinned)  # in the package for PyPI the links are whole addresses
 
 
 def lacks(report):
@@ -71,7 +71,7 @@ def test_the_readme_says_what_the_spans_of_the_framework_lack(name, surroundings
     report = json.loads(last)
     assert report["genai_spans"] >= 4 and {"gen_ai.client.inference", "gen_ai.execute_tool"} <= report["by_type"].keys(), "two calls of the model, the tool and the agent"
     cells = f"{report['completeness']:g} | {report['correctness']:g} | {lacks(report)}"
-    row = re.search(rf"^\| \[[^]]+\]\(examples/frameworks/{name}\.py\) {re.escape('.'.join(first.split('.')[:2]))} \| (.*) \|$", README, re.M)
+    row = re.search(rf"^\| \[[^]]+\]\(\S*examples/frameworks/{name}\.py\) {re.escape('.'.join(first.split('.')[:2]))} \| (.*) \|$", README, re.M)
     assert row and row[1] == cells, cells
     if name == "pydantic_ai_agent":
         assert f"```python\n{file.read_text(encoding='utf-8').split(chr(10), 2)[2]}```" in README and f"```text\n{chr(10).join(shown)}\n```" in README

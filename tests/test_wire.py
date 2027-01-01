@@ -167,14 +167,21 @@ def test_what_is_wrong_around_the_spans_stands_with_the_next_one():
     ({"resourceSpans": {}}, "no spans: resourceSpans is an object, and OTLP wants a list"),
     ({"resourceSpans": [5]}, "no spans: resourceSpans[0] is 5, and OTLP wants an object"),
     ({"resourceSpans": [{"scopeSpans": [{"spans": [None]}]}]}, "no spans: resourceSpans[0].scopeSpans[0].spans[0] is null, and OTLP wants an object"),
-    ({"resourceSpans": [{"scopeSpans": [{"spans": [{"attributes": [{"key": "a", "value": "NEST"}]}]}]}]}, "nested too deeply"),
-    ("DEEPER", "is nested too deeply")])
+    ({"resourceSpans": [{"scopeSpans": [{"spans": [{"attributes": [{"key": "a", "value": "NEST"}]}]}]}]}, "nested too deeply")])
 def test_a_file_without_a_readable_span_is_an_error_in_one_line(tmp_path, capsys, data, said):
     deep = '{"arrayValue":{"values":[' * 900 + "]}}" * 900
-    path = save(tmp_path, json.dumps(data).replace('"NEST"', deep).replace('"DEEPER"', "[" * 100_000))
+    path = save(tmp_path, json.dumps(data).replace('"NEST"', deep))
     assert main(["check", str(path)]) == 2
     error = capsys.readouterr().err
     assert said in error and str(path) in error and "Traceback" not in error
+
+
+def test_brackets_without_an_end(tmp_path, capsys):
+    """Some builds of Python give up on so many levels, and others read on to the ends that are missing."""
+    path = save(tmp_path, "[" * 100_000)
+    assert main(["check", str(path)]) == 2
+    error = capsys.readouterr().err
+    assert ("is nested too deeply" in error or "is not valid JSON" in error) and str(path) in error and "Traceback" not in error
 
 
 def test_earlier_names_of_fields_are_read_and_reported_once():
