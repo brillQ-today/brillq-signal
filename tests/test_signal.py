@@ -16,7 +16,7 @@ from brillq_signal import (
     spans_from_otlp,
 )
 from brillq_signal.cli import main
-from brillq_signal.lint import ONLY_WHEN_GIVEN
+from brillq_signal.lint import ONLY_WHEN_GIVEN, Report
 from brillq_signal.spans import MISSING
 from brillq_signal.visual import _SAID
 
@@ -710,3 +710,9 @@ def test_strict_and_info(tmp_path, capsys):
     assert "content-captured" in capsys.readouterr().out
     assert main(["check", str(path), "--strict"]) == 1
     assert "content-captured" not in capsys.readouterr().out
+
+
+def test_one_thing_is_told_as_one():
+    report = Report(spans=3, genai_spans=1, findings=[], completeness=91.6, correctness=92.8, asked=12, missing=1, values=14, wrong=1, by_type={}, version="v1")
+    assert report.scores()[0].endswith("1 of the 12 attributes that the conventions ask for is missing")
+    assert report.scores()[1].endswith("1 of the 14 recorded values is wrong") and "(1 GenAI span of 3; 0 errors, 0 warnings;" in report.to_markdown()

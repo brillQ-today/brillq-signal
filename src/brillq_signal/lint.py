@@ -16,7 +16,7 @@ from .content import problem
 from .meaning import judge
 from .otlp import KEEP, KINDS
 from .rules import Conventions, conventions, followed, types_of
-from .spans import CUT, Finding, Span, blank, printable
+from .spans import CUT, Finding, Span, blank, counted, printable
 
 # The form in which older instrumentations record each message, such as gen_ai.prompt.0.content.
 NUMBERED_CONTENT = re.compile(r"gen_ai\.(prompt|completion)\.\d+\.")
@@ -333,8 +333,8 @@ class Report:
 
     def scores(self) -> list[str]:
         """Both scores in words."""
-        return [f"completeness {self.completeness:g}/100: {self.missing} of the {self.asked} attributes that the conventions ask for are missing",
-                f"correctness {self.correctness:g}/100: {self.wrong} of the {self.values} recorded values are wrong"]
+        return [f"completeness {self.completeness:g}/100: {self.missing} of the {self.asked} attributes that the conventions ask for {'is' if self.missing == 1 else 'are'} missing",
+                f"correctness {self.correctness:g}/100: {self.wrong} of the {self.values} recorded values {'is' if self.wrong == 1 else 'are'} wrong"]
 
     def to_dict(self) -> dict[str, Any]:
         return {**self.summary(), "conventions": self.version,
@@ -344,7 +344,7 @@ class Report:
         """What the command line prints: the counts, both scores and the errors and warnings, each with its repair."""
         counts = {"span": self.spans, "GenAI span": self.genai_spans, "error": len(self.errors), "warning": len(self.warnings)}
         return "\n".join([
-            ", ".join(f"{count} {name}{'s' * (count != 1)}" for name, count in counts.items()) + f" (conventions {self.version}).",
+            ", ".join(counted(count, name) for name, count in counts.items()) + f" (conventions {self.version}).",
             *self.scores(),
             *(f"  {name}: {count}" + (", without an operation that the conventions know" if name == "unknown" else "") for name, count in sorted(self.by_type.items())),
             *(str(finding) for finding in self.findings if notes or finding.level != "info")])
@@ -354,7 +354,7 @@ class Report:
 
     def to_markdown(self) -> str:
         lines = [f"**GenAI telemetry: completeness {self.completeness:g}/100, correctness {self.correctness:g}/100** "
-                 f"({self.genai_spans} GenAI spans of {self.spans}; {len(self.errors)} errors, {len(self.warnings)} warnings; "
+                 f"({counted(self.genai_spans, 'GenAI span')} of {self.spans}; {counted(len(self.errors), 'error')}, {counted(len(self.warnings), 'warning')}; "
                  f"conventions {self.version})", "", *(f"- {score}" for score in self.scores()), "",
                  "| About | Level | Finding | Count | Example | What to do |", "|---|---|---|---|---|---|"]
         groups: dict[tuple[str, str, str], list[Finding]] = {}

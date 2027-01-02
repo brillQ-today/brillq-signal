@@ -48,7 +48,7 @@ def test_what_is_missing_and_what_is_wrong_are_drawn_apart(state, said, scores, 
 
 def test_a_trace_with_gaps_and_nothing_wrong():
     picture, _ = both([make_span("chat gpt-x", {k: v for k, v in GOOD_CHAT.items() if k != "gen_ai.response.id"})])
-    assert "1 of 12 attributes are missing. What is there is right." in picture
+    assert "1 of 12 attributes is missing. What is there is right." in picture
 
 
 def test_the_picture_names_the_repair_to_begin_with():

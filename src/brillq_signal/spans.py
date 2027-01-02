@@ -19,6 +19,11 @@ def printable(text: str) -> str:
     return re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff]+", " ", text)
 
 
+def counted(number: object, word: str) -> str:
+    """``1 row`` or ``2 rows``."""
+    return f"{number} {word}{'s' * (str(number) != '1')}"
+
+
 def blank(value: Any) -> bool:
     """Whether an attribute with this value counts as missing: it has none, or it says nothing."""
     return value is None or value == [] or (isinstance(value, str) and not value.strip())

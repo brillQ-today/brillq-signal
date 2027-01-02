@@ -48,8 +48,8 @@ def verdict(report: Report) -> tuple[str, str]:
     """The result in a sentence, and the part of it that matters most."""
     if not report.asked:
         return "Nothing in these traces can be judged.", "Nothing"
-    lacks = f"{report.missing} of {report.asked} attributes are missing"
-    wrong = f"{report.wrong} of {report.values} values are wrong"
+    lacks = f"{report.missing} of {report.asked} attributes {'is' if report.missing == 1 else 'are'} missing"
+    wrong = f"{report.wrong} of {report.values} values {'is' if report.wrong == 1 else 'are'} wrong"
     if report.missing and report.wrong:
         return f"{lacks}, and {wrong}.", wrong
     if report.wrong:
