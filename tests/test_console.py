@@ -170,11 +170,12 @@ def test_level_words_are_coloured_but_json_is_not(monkeypatch):
     assert other.getvalue() == "ERROR"
 
 
-ORDERS = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+ORDERS = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ud800-\udfff]")
 
 
 @pytest.mark.parametrize("text", [
-    "\x1b]0;another title\x07", "\x1b[2J\x1b[H", "\x1b[8mhidden", "safe\rover it", "\x9b2J", "\x08\x7f", "invoice\u202efdp.exe", "\u2066a\u2069"])
+    "\x1b]0;another title\x07", "\x1b[2J\x1b[H", "\x1b[8mhidden", "safe\rover it", "\x9b2J", "\x08\x7f", "invoice\u202efdp.exe", "\u2066a\u2069",
+    "caf\udce9", "half of an emoji \ud83d"])
 def test_input_never_acts_on_the_terminal(text, monkeypatch, capsys):
     def refuse(args):
         raise ValueError(text)
@@ -198,7 +199,7 @@ def test_colours_in_the_input_are_text_when_colour_is_off(monkeypatch, capsys):
 
 
 def test_json_output_keeps_its_data(capsys):
-    data = {"name": "a\u202eb\x7f\x1b[31m", "tab": "a\tb"}
+    data = {"name": "a\u202eb\x7f\x1b[31m", "tab": "a\tb", "half": "\ud83d", "byte": "\udce9"}
     console.echo(json.dumps(data, ensure_ascii=False))
     assert json.loads(capsys.readouterr().out) == data
 

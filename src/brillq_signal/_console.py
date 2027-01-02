@@ -32,8 +32,9 @@ _SYMBOLS = {"ok": ("✓", "+"), "bad": ("✗", "x"), "warn": ("▲", "!"), "dot"
             "arrow": ("→", "->"), "full": ("█", "#"), "empty": ("░", "."), "rule": ("─", "-")}
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _STYLE = "|".join(sorted(["0", *_CODES.values()], key=len, reverse=True))
-# What a terminal obeys instead of showing: control characters, and marks that turn the reading direction.
-_ORDERS = re.compile(rf"(\x1b\[(?:{_STYLE})(?:;(?:{_STYLE}))*m)|[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+# What a terminal obeys instead of showing (control characters, and marks that turn the reading direction), and half of a
+# surrogate pair, which stands for a byte that is not UTF-8 or for half of an emoji and cannot be written at all.
+_ORDERS = re.compile(rf"(\x1b\[(?:{_STYLE})(?:;(?:{_STYLE}))*m)|[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ud800-\udfff]")
 _LEVELS = [
     (re.compile(r"(?<![A-Za-z])(ERROR|FAILED|FAIL|REJECTED|DENY|DENIED|CRITICAL|INVALID)(?![A-Za-z])"), ("red", "bold")),
     (re.compile(r"(?<![A-Za-z])(WARNING|WARN|ASK|RELOCATED|MERGED|UNKNOWN)(?![A-Za-z])"), ("yellow",)),
@@ -100,7 +101,7 @@ def clip(text: str, limit: int = 90) -> str:
 
 def harmless(text: str) -> str:
     """The text with everything that a terminal would obey written out (an escape character as \\u001b), so that
-    input can never move the cursor, change the window or hide words. The colours of this module stay."""
+    input can never move the cursor, change the window, hide words or stop the output. The colours of this module stay."""
     colours = colour_on()
     return _ORDERS.sub(lambda found: found[0] if found[1] and colours else f"\\u{ord(found[0][0]):04x}{found[0][1:]}", text)
 
