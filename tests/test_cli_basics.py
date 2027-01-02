@@ -34,6 +34,22 @@ def test_welcome_screen_points_to_the_demo(capsys):
     assert f"{PROG} demo" in out and f"{PROG} --help" in out and ESCAPE not in out
 
 
+def test_help_explains_every_command_and_option(capsys, monkeypatch):
+    monkeypatch.setenv("COLUMNS", "200")
+
+    def told(*command):
+        with pytest.raises(SystemExit) as stop:
+            main([*command, "--help"])
+        assert stop.value.code == 0
+        return capsys.readouterr().out
+
+    commands = re.search(r"\{([a-z,-]+)\}", told())[1].split(",")
+    assert "demo" in commands
+    for command in ([], *([name] for name in commands)):
+        # a line of its own that no explanation follows, neither behind it nor below it
+        assert re.findall(rf"(?m)^ {{2,4}}(?!\{{|{PROG} )(\S+(?: \S+)*)$(?!\n {{10,}}\S)", told(*command)) == [], command
+
+
 def test_demo_runs_on_built_in_data(capsys):
     assert main(["demo"]) == 0
     captured = capsys.readouterr()
