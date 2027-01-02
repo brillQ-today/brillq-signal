@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import runpy
+import shlex
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -48,6 +51,33 @@ def test_help_explains_every_command_and_option(capsys, monkeypatch):
     for command in ([], *([name] for name in commands)):
         # a line of its own that no explanation follows, neither behind it nor below it
         assert re.findall(rf"(?m)^ {{2,4}}(?!\{{|{PROG} )(\S+(?: \S+)*)$(?!\n {{10,}}\S)", told(*command)) == [], command
+
+
+class Understood(BaseException):
+    """The program has read its arguments and found nothing wrong with them."""
+
+
+def test_every_command_in_the_documents_is_understood(capsys, monkeypatch):
+    understand = argparse.ArgumentParser.parse_args
+
+    def only_read(self, arguments=None, namespace=None):
+        understand(self, arguments, namespace)
+        raise Understood
+
+    monkeypatch.setattr(argparse.ArgumentParser, "parse_args", only_read)
+    root, seen = Path(__file__).resolve().parent.parent, 0
+    for document in (root / "README.md", *root.glob("skills/*/SKILL.md")):
+        text = re.sub(r"\\\n\s*", " ", document.read_text(encoding="utf-8"))
+        lines = "\n".join(re.findall(r"(?ms)^ *```\w*\n(.*?)^ *```", text) + re.findall(rf"`({PROG} [^`\n]+)`", text))
+        for line in re.findall(rf"(?m)(?:^|[\s(]){PROG} (.+)$", re.sub(r"<[^<>\n]+>", "1", lines)):
+            words = shlex.split(re.split(r"\s#\s|[|>)]", line)[0])
+            try:
+                main(words)
+            except Understood:
+                seen += 1
+            except SystemExit as stop:  # the name of a command alone, as in a sentence about it, misses its arguments
+                assert not stop.code or (len(words) == 1 and "the following arguments are required" in capsys.readouterr().err), (document.name, line)
+    assert seen >= 5
 
 
 def test_demo_runs_on_built_in_data(capsys):
