@@ -69,7 +69,7 @@ def test_every_command_in_the_documents_is_understood(capsys, monkeypatch):
     for document in (root / "README.md", *root.glob("skills/*/SKILL.md")):
         text = re.sub(r"\\\n\s*", " ", document.read_text(encoding="utf-8"))
         lines = "\n".join(re.findall(r"(?ms)^ *```\w*\n(.*?)^ *```", text) + re.findall(rf"`({PROG} [^`\n]+)`", text))
-        for line in re.findall(rf"(?m)(?:^|[\s(]){PROG} (.+)$", re.sub(r"<[^<>\n]+>", "1", lines)):
+        for line in re.findall(rf"(?m)^(?! *pip )(?:|.*?[\s(]){PROG} (.+)$", re.sub(r"<[^<>\n]+>", "1", lines)):
             words = shlex.split(re.split(r"\s#\s|[|>)]", line)[0])
             try:
                 main(words)

@@ -1,13 +1,13 @@
 name: Release
 
 # A release published on GitHub is built, checked and sent to PyPI.
-# After a push that touches the package page or this workflow, and when started by hand, everything runs but the sending.
+# After a push that touches the package, its tests, its page or this workflow, and when started by hand, everything runs but the sending.
 on:
   release:
     types: [published]
   push:
     branches: [main]
-    paths: ["README.md", "pyproject.toml", "MANIFEST.in", "skills/**", ".github/scripts/for_pypi.py", ".github/workflows/release.yml"]
+    paths: ["README.md", "pyproject.toml", "MANIFEST.in", "src/**", "tests/**", "skills/**", ".github/scripts/for_pypi.py", ".github/workflows/release.yml"]
   workflow_dispatch:
 
 permissions:
